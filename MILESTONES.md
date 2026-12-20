@@ -1,0 +1,81 @@
+# Cape Watch — v1 Milestones
+
+Execute **one phase per session**. Stop after verification so each milestone can be playtested on iPad Safari before moving on.
+
+---
+
+## Phase 1 — Playable Core Loop (Arena, Hero, Auto-Fire & Waves 1–3)
+**Status:** Not Started  
+**Goal:** A fun, tap-to-play browser slice right away—move the Hero around a bright plaza, auto-blast Bugs and Goblins marching down the lane, scoop Coins/XP, defend the HQ Core, and cleanly Restart.
+
+- [ ] Set up `index.html`, `styles.css` (touch locks, rounded system font, `>=48px` buttons), and `src/main.js` with clamped `dt`, DPR scaling (`<=2`), and `visibilitychange` pause.
+- [ ] Build `src/data/config.js`, `enemies.js` (**Bugs** & **Goblins**), `weapons.js` (**Power Blaster** starter), and `waves.js` (Waves 1–3 stubbed cleanly for Phase 1; structure ready for Waves 1–10).
+- [ ] Build pure simulation in `src/core/` (`gameState.js`, `simulation.js`, `combat.js`) covering lane movement, Hero movement inside arena bounds, auto-aim/auto-fire nearest target, Coins & XP drops with magnet pull, HQ Core HP (`20`), Hero 4s recover state, Wave Clear bonus coins, and clean Restart.
+- [ ] Build `src/input/inputManager.js` (floating left virtual thumbstick for touch + `WASD`/Arrows fallback).
+- [ ] Build `src/render/` with readable comic plaza road, portal, HQ Core, Hero (cape + simple walk bob), Bugs, Goblins, projectiles, and pickups (all relative paths `./`).
+- [ ] Build minimal `src/ui/` Title overlay (**PLAY** button), top HUD pills (Wave, Core HP, Hero HP, Coins, XP bar), and Win (after Wave 3 placeholder) / Defeat overlay with **Play Again**.
+
+**Playtest Gate (iPad):** Open link → tap PLAY → drag thumbstick smoothly without Safari scrolling/zooming → watch Power Blaster auto-fire & Coins magnetize → finish Wave 3 or let Core fall → Play Again resets cleanly.
+
+---
+
+## Phase 2 — Fixed Build Pads, Prep Phase & Turret Trio (Waves 1–5)
+**Status:** Not Started  
+**Goal:** Add the *Thronefall* / *Bloons TD* defense layer with calm Prep Phases, 6 glowing build pads, 3 upgradeable turrets, and armored **Rogue Bots**.
+
+- [ ] Add `src/data/turrets.js` (**Zap Coil**, **Frost Emitter**, **Boom Mortar** — Lv 1 to Lv 3 costs, ranges, slow/splash params, 75% sell refund) and add **Rogue Bots** to `src/data/enemies.js`; extend `waves.js` through Wave 5.
+- [ ] Add `prep` ↔ `wave` phase machine in `src/core/simulation.js` (no countdown pressure; **START WAVE** button starts spawning; Wave Clear transitions back to `prep` with bonus Coins + 30% Hero heal).
+- [ ] Place **6 fixed build pads** along lane bends in `src/data/config.js`; draw subtle range circle when inspecting/placing.
+- [ ] Wire tap-on-pad hit testing (plus walk-near-pad convenience) opening a clean, compact Build / Upgrade / Sell popover (`>=48px` buttons, grayed out when short on Coins).
+- [ ] Implement turret targeting/firing in `src/core/combat.js`: Zap Coil fast bolts, Frost Emitter slow pulse (visible chill tint on enemies), Boom Mortar lobbed AoE blast ring.
+
+**Playtest Gate (iPad):** Build all 3 turret types between waves, upgrade one to Lv 2–3, sell one for refund, verify Frost Emitter visibly slows Goblins & Rogue Bots while Boom Mortar splashes packs.
+
+---
+
+## Phase 3 — 3-Card Upgrades, Hero Powers, Dragons & Super Villains (Waves 1–10)
+**Status:** Not Started  
+**Goal:** Complete the full 10-wave *Brotato* × *Bloons* loop with 3-card picks, 4 hero powers, flying **Dragons**, and **Super Villain** bosses.
+
+- [ ] Add `src/data/upgrades.js` (rarity weights, kid-friendly icons & 1-line text) covering New Hero Power, Power Level-Up (Lv 1→5), Hero Stats (Speed, Max HP, Magnet, Damage, Fire Rate), and Turret Tech (Damage, Range, Wave Bonus Coins).
+- [ ] Implement upgrade queue in `src/core/gameState.js` + `simulation.js` (Level-Up pauses combat; Wave Clear queues 1 guaranteed bonus pick—zero overlapping modals).
+- [ ] Implement 3 unlockable auto-fire Hero powers in `src/core/combat.js` + `src/render/sprites.js`: **Bouncing Shield** (ricochet), **Freeze Beam** (ray + slow), **Sonic Boom** (radial pushback).
+- [ ] Add **Dragons** (Wave 5+, winged hover silhouette) and **Super Villains** (*Baron Volt* mini-boss on Wave 5, *Overlord Grime* boss on Wave 10 with telegraphed speed surge + huge Coin/XP shower) in `enemies.js` & `waves.js` (full Waves 1–10).
+- [ ] Build crisp **3-card picker modal** (big emoji/SVG icon, 2–3 word title, 1-line stat, rarity border) and top **Boss HP Bar** during Wave 5 & Wave 10.
+- [ ] Wire full **Wave 10 Victory** screen with run stats (Time, Enemies Defeated, Best Wave) and **Play Again**.
+
+**Playtest Gate (iPad):** Play through Wave 5 mini-boss & verify Dragons appear, level-up and wave-clear cards never overlap, Bouncing Shield/Sonic Boom feel punchy, and Wave 10 Victory triggers cleanly.
+
+---
+
+## Phase 4 — Comic Art Polish, Web Audio Synth, Dev Drawer & iPad Hardening
+**Status:** Not Started  
+**Goal:** Make the game feel lively, crunchy, and effortless to tune alongside kids on an iPad.
+
+- [ ] Upgrade `src/render/sprites.js` with expressive comic outlines/details: Hero cape sway + eyes, distinct Bug legs, Goblin ears + coin sack, Rogue Bot visor, Dragon flapping wings + offset hover shadow, Boss cape & crown, distinct turret silhouettes that visibly evolve Lv 1 → Lv 3.
+- [ ] Add juice (capped pools): hit-flash white tint, tiny squash-stretch bounce, floating damage numbers (`<=40`), Coin/XP sparkle & burst particles (`<=150`), subtle boss/mortar screen shake, Wave Clear & Victory confetti.
+- [ ] Add `src/audio/sfx.js` (Web Audio procedural synth: blaster pew, zap crackle, freeze shimmer, mortar thump, coin chime, level-up chord, boss horn, win fanfare) unlocked on first tap, with a prominent Mute button.
+- [ ] Add collapsible corner `src/ui/devDrawer.js` (`?` / wrench icon): **+100 Coins**, **Skip Wave**, **Heal Core/Hero**, **Spawn Mini-Boss**, **Reset High Score**.
+- [ ] Save best wave / fastest win / mute setting in `localStorage` (wrapped in `try/catch` for restricted Safari contexts).
+- [ ] Final iPad Safari QA pass: portrait-mode gentle rotate hint ("Rotate iPad sideways to play!"), safe-area insets (`env(safe-area-inset-*)`), responsive button sizing, zero scroll/selection leaks.
+
+**Playtest Gate (iPad):** Verify sound unlocks on first tap, mute persists across reload, Dev Drawer speeds up wave testing, portrait prompt shows cleanly if rotated, and 60 fps holds smoothly during Wave 10 chaos.
+
+---
+
+## Post-v1 Backlog (Do Not Build Yet)
+- Economy build pads (Solar Bank / Hero Mine)
+- Difficulty presets (*Heroic* / *Nightmare*) & Endless Mode after Wave 10
+- Unlockable heroes, capes & color palettes
+- Second map / multi-lane plaza
+- 2-player shared-screen / pass-the-iPad mode
+
+---
+
+## Progress Log
+*(Append a short entry when each phase completes.)*
+
+- **Template — Date / Phase X:**
+  - *What changed:* ...
+  - *Verified:* ...
+  - *Known gaps / iPad checks:* ...
