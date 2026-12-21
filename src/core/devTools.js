@@ -1,5 +1,5 @@
 // Pure debug actions used by the dev drawer (no DOM). Each returns nothing and leaves state valid.
-import { startWave, spawn } from './simulation.js?v=mxwswkkm';
+import { startWave, spawn } from './simulation.js?v=mxwt9lm9';
 
 export const DEV_COINS = 100;
 

@@ -1,8 +1,8 @@
-import { HERO, DROP, XP, PADS } from '../data/config.js?v=mxwswkkm';
-import { TURRETS } from '../data/turrets.js?v=mxwswkkm';
-import { ENEMIES } from '../data/enemies.js?v=mxwswkkm';
-import { WEAPONS } from '../data/weapons.js?v=mxwswkkm';
-import { emit, addNum, burst, shake } from './fx.js?v=mxwswkkm';
+import { HERO, DROP, XP, xpToNext, PADS } from '../data/config.js?v=mxwt9lm9';
+import { TURRETS } from '../data/turrets.js?v=mxwt9lm9';
+import { ENEMIES } from '../data/enemies.js?v=mxwt9lm9';
+import { WEAPONS } from '../data/weapons.js?v=mxwt9lm9';
+import { emit, addNum, burst, shake } from './fx.js?v=mxwt9lm9';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -208,7 +208,7 @@ function gainXp(s, v) {
   s.xp += v;
   while (s.xp >= s.xpNext) {
     s.xp -= s.xpNext; s.level++;
-    s.xpNext = XP.base + XP.perLevel * s.level;
+    s.xpNext = xpToNext(s.level);
     s.hero.hp = Math.min(s.hero.maxHp, s.hero.hp + XP.levelHeal);
     s.banner = { text: 'Level ' + s.level + '!', t: 1.2 };
     s.picks.push('level'); emit(s, 'level');

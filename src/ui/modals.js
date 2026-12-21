@@ -1,7 +1,7 @@
-import { TURRETS, TURRET_ORDER } from '../data/turrets.js?v=mxwswkkm';
-import { RARITY, PICK_TITLES } from '../data/upgrades.js?v=mxwswkkm';
-import { upgradeCost, sellValue } from '../core/simulation.js?v=mxwswkkm';
-import { records } from './storage.js?v=mxwswkkm';
+import { TURRETS, TURRET_ORDER } from '../data/turrets.js?v=mxwt9lm9';
+import { RARITY, PICK_TITLES } from '../data/upgrades.js?v=mxwt9lm9';
+import { upgradeCost, sellValue } from '../core/simulation.js?v=mxwt9lm9';
+import { records } from './storage.js?v=mxwt9lm9';
 
 // hooks: { pick(i), build(i, type), upgrade(i), sell(i), close(), anchor(i) -> [clientX, clientY, scale] }
 export function createModals(onPlay, hooks) {

@@ -1,21 +1,25 @@
-import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwswkkm';
-import { ENEMIES } from '../data/enemies.js?v=mxwswkkm';
-import { TURRETS } from '../data/turrets.js?v=mxwswkkm';
-import { drawHero, drawEnemy, drawShot, drawPickup, sparkle } from './sprites.js?v=mxwswkkm';
-import { drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './props.js?v=mxwswkkm';
+import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwt9lm9';
+import { ENEMIES } from '../data/enemies.js?v=mxwt9lm9';
+import { TURRETS } from '../data/turrets.js?v=mxwt9lm9';
+import { drawHero, drawEnemy, drawShot, drawPickup, sparkle } from './sprites.js?v=mxwt9lm9';
+import { drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './props.js?v=mxwt9lm9';
 
+// Portrait: zoom so ~640 logical px fit the width and follow the hero sideways (camera), instead of a tiny letterboxed arena.
+const PORTRAIT_VIEW_W = 640;
 const BLEED = '#3f9a52';  // matches the body background in styles.css
 
 export function createRenderer(canvas, input) {
   const ctx = canvas.getContext('2d');
-  let dpr = 1, W = 0, H = 0, scale = 1, ox = 0, oy = 0;
+  let portrait = false, camX = -1, dpr = 1, W = 0, H = 0, scale = 1, ox = 0, oy = 0;
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    scale = Math.min(W / ARENA.w, H / ARENA.h);
-    ox = (W - ARENA.w * scale) / 2; oy = (H - ARENA.h * scale) / 2;
+    portrait = W < H * 0.9;
+    scale = portrait ? W / PORTRAIT_VIEW_W : Math.min(W / ARENA.w, H / ARENA.h);
+    ox = portrait ? 0 : (W - ARENA.w * scale) / 2; oy = (H - ARENA.h * scale) / 2;
+    camX = -1;
   }
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', resize);
@@ -94,6 +98,11 @@ export function createRenderer(canvas, input) {
     toClient: (x, y) => [ox + x * scale, oy + y * scale, scale],
     draw(s, ui = {}) {
       const t = performance.now() / 1000;
+      if (portrait) {  // smooth camera follow, clamped to the arena
+        const want = Math.max(0, Math.min(ARENA.w - PORTRAIT_VIEW_W, s.hero.x - PORTRAIT_VIEW_W / 2));
+        camX = camX < 0 ? want : camX + (want - camX) * 0.15;
+        ox = -camX * scale;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = BLEED; ctx.fillRect(0, 0, W, H);  // full-bleed fill behind the letterboxed arena
       const sh = s.vfx.shake * scale, jx = sh ? (Math.random() - 0.5) * 2 * sh : 0, jy = sh ? (Math.random() - 0.5) * 2 * sh : 0;

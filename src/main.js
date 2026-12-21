@@ -1,17 +1,17 @@
-import { WAVES } from './data/waves.js?v=mxwswkkm';
-import { MAX_DT, PADS } from './data/config.js?v=mxwswkkm';
-import { createState } from './core/gameState.js?v=mxwswkkm';
-import { choosePick } from './core/picks.js?v=mxwswkkm';
-import { startWave, tick, padAt, padNear, buildTurret, upgradeTurret, sellTurret } from './core/simulation.js?v=mxwswkkm';
-import { createInput } from './input/inputManager.js?v=mxwswkkm';
-import { createRenderer } from './render/renderer.js?v=mxwswkkm';
-import { createHud } from './ui/hud.js?v=mxwswkkm';
-import { createModals } from './ui/modals.js?v=mxwswkkm';
-import { createSfx } from './audio/sfx.js?v=mxwswkkm';
-import { createDevDrawer } from './ui/devDrawer.js?v=mxwswkkm';
-import { updateVfx } from './core/fx.js?v=mxwswkkm';
-import { addCoins, skipWave, healAll, spawnMiniBoss } from './core/devTools.js?v=mxwswkkm';
-import { recordRun, resetRecords } from './ui/storage.js?v=mxwswkkm';
+import { WAVES } from './data/waves.js?v=mxwt9lm9';
+import { MAX_DT, PADS } from './data/config.js?v=mxwt9lm9';
+import { createState } from './core/gameState.js?v=mxwt9lm9';
+import { choosePick } from './core/picks.js?v=mxwt9lm9';
+import { startWave, tick, padAt, padNear, buildTurret, upgradeTurret, sellTurret } from './core/simulation.js?v=mxwt9lm9';
+import { createInput } from './input/inputManager.js?v=mxwt9lm9';
+import { createRenderer } from './render/renderer.js?v=mxwt9lm9';
+import { createHud } from './ui/hud.js?v=mxwt9lm9';
+import { createModals } from './ui/modals.js?v=mxwt9lm9';
+import { createSfx } from './audio/sfx.js?v=mxwt9lm9';
+import { createDevDrawer } from './ui/devDrawer.js?v=mxwt9lm9';
+import { updateVfx } from './core/fx.js?v=mxwt9lm9';
+import { addCoins, skipWave, healAll, spawnMiniBoss } from './core/devTools.js?v=mxwt9lm9';
+import { recordRun, resetRecords } from './ui/storage.js?v=mxwt9lm9';
 
 const canvas = document.getElementById('canvas');
 const input = createInput(canvas);
@@ -22,7 +22,6 @@ const muteBtn = document.getElementById('mute');
 const paintMute = () => { muteBtn.textContent = sfx.isMuted() ? '🔇' : '🔊'; muteBtn.classList.toggle('off', sfx.isMuted()); };
 paintMute();
 muteBtn.addEventListener('click', () => { sfx.toggle(); paintMute(); });
-const portrait = window.matchMedia ? window.matchMedia('(orientation: portrait) and (max-aspect-ratio: 4/5)') : { matches: false };
 let state = createState();
 let playing = false, hidden = document.hidden, last = 0;
 let sel = -1, selBy = null, nearPad = -1;  // selected pad, how it was opened, walk-near tracking
@@ -66,7 +65,7 @@ function frame(now) {
   if (!last) last = now;
   const dt = Math.min((now - last) / 1000, MAX_DT);
   last = now;
-  const paused = hidden || portrait.matches;  // tab hidden, or the "rotate sideways" overlay is up
+  const paused = hidden;
   if (!paused) updateVfx(state, dt);
   if (playing && !paused) {
     tick(state, input.read(), dt);

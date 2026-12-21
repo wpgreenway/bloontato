@@ -1,0 +1,10 @@
+{
+  "name": "Cape Watch",
+  "short_name": "Cape Watch",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#3f9a52",
+  "theme_color": "#3f9a52"
+}

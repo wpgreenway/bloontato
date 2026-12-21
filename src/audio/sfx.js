@@ -1,6 +1,6 @@
 // Procedural Web Audio synth. Nothing loads from the network. The context is created lazily on the first user gesture,
 // and every call is a silent no-op if audio is blocked or unsupported.
-import { isMuted, setMuted } from '../ui/storage.js?v=mxwswkkm';
+import { isMuted, setMuted } from '../ui/storage.js?v=mxwt9lm9';
 
 const GAP = { pew: 0.07, zap: 0.06, frost: 0.15, boom: 0.12, coin: 0.04, level: 0.3, horn: 0.6, win: 1 };  // min seconds between repeats
 const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
