@@ -34,15 +34,15 @@ Execute **one phase per session**. Stop after verification so each milestone can
 ---
 
 ## Phase 3 — 3-Card Upgrades, Hero Powers, Dragons & Super Villains (Waves 1–10)
-**Status:** Not Started  
+**Status:** Complete  
 **Goal:** Complete the full 10-wave *Brotato* × *Bloons* loop with 3-card picks, 4 hero powers, flying **Dragons**, and **Super Villain** bosses.
 
-- [ ] Add `src/data/upgrades.js` (rarity weights, kid-friendly icons & 1-line text) covering New Hero Power, Power Level-Up (Lv 1→5), Hero Stats (Speed, Max HP, Magnet, Damage, Fire Rate), and Turret Tech (Damage, Range, Wave Bonus Coins).
-- [ ] Implement upgrade queue in `src/core/gameState.js` + `simulation.js` (Level-Up pauses combat; Wave Clear queues 1 guaranteed bonus pick—zero overlapping modals).
-- [ ] Implement 3 unlockable auto-fire Hero powers in `src/core/combat.js` + `src/render/sprites.js`: **Bouncing Shield** (ricochet), **Freeze Beam** (ray + slow), **Sonic Boom** (radial pushback).
-- [ ] Add **Dragons** (Wave 5+, winged hover silhouette) and **Super Villains** (*Baron Volt* mini-boss on Wave 5, *Overlord Grime* boss on Wave 10 with telegraphed speed surge + huge Coin/XP shower) in `enemies.js` & `waves.js` (full Waves 1–10).
-- [ ] Build crisp **3-card picker modal** (big emoji/SVG icon, 2–3 word title, 1-line stat, rarity border) and top **Boss HP Bar** during Wave 5 & Wave 10.
-- [ ] Wire full **Wave 10 Victory** screen with run stats (Time, Enemies Defeated, Best Wave) and **Play Again**.
+- [x] Add `src/data/upgrades.js` (rarity weights, kid-friendly icons & 1-line text) covering New Hero Power, Power Level-Up (Lv 1→5), Hero Stats (Speed, Max HP, Magnet, Damage, Fire Rate), and Turret Tech (Damage, Range, Wave Bonus Coins).
+- [x] Implement upgrade queue in `src/core/gameState.js` + `simulation.js` (Level-Up pauses combat; Wave Clear queues 1 guaranteed bonus pick—zero overlapping modals).
+- [x] Implement 3 unlockable auto-fire Hero powers in `src/core/combat.js` + `src/render/sprites.js`: **Bouncing Shield** (ricochet), **Freeze Beam** (ray + slow), **Sonic Boom** (radial pushback).
+- [x] Add **Dragons** (Wave 5+, winged hover silhouette) and **Super Villains** (*Baron Volt* mini-boss on Wave 5, *Overlord Grime* boss on Wave 10 with telegraphed speed surge + huge Coin/XP shower) in `enemies.js` & `waves.js` (full Waves 1–10).
+- [x] Build crisp **3-card picker modal** (big emoji/SVG icon, 2–3 word title, 1-line stat, rarity border) and top **Boss HP Bar** during Wave 5 & Wave 10.
+- [x] Wire full **Wave 10 Victory** screen with run stats (Time, Enemies Defeated, Best Wave) and **Play Again**.
 
 **Playtest Gate (iPad):** Play through Wave 5 mini-boss & verify Dragons appear, level-up and wave-clear cards never overlap, Bouncing Shield/Sonic Boom feel punchy, and Wave 10 Victory triggers cleanly.
 
@@ -91,3 +91,8 @@ Execute **one phase per session**. Stop after verification so each milestone can
   - *Known gaps / iPad checks:* Not tested on a real iPhone/iPad; turret balance is untuned; hero blaster is weak vs armor (by design); building is prep-only.
 
 - **2026-12-21 / Tooling:** Added `bump-version.mjs` (run `node bump-version.mjs` before each push) to rewrite `?v=` cache-busters on all relative imports, script and stylesheet tags.
+
+- **2026-12-21 / Phase 3:**
+  - *What changed:* Added upgrades.js + core/picks.js (rarity-weighted 3-card picks, FIFO queue that pauses combat), Shield/Freeze/Sonic powers (Lv1-5), Mini Drakes, Baron Volt & Overlord Grime (telegraphed surge, big drops), Waves 6-10, card picker, Boss HP bar, Wave 10 Victory with run stats.
+  - *Verified:* `node --check` on all JS; temp headless script (deleted) covered pick ordering, all 3 powers, Wave 5/10 dragons+bosses, Victory, reset, no NaN; Playwright check of 3 cards at 568x320.
+  - *Known gaps / iPad checks:* Not tested on real iPhone/iPad; Waves 6-10 and boss HP are untuned; picks have a 0.35s tap guard.

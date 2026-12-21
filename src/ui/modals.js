@@ -1,10 +1,20 @@
-import { TURRETS, TURRET_ORDER } from '../data/turrets.js?v=mxwno48i';
-import { upgradeCost, sellValue } from '../core/simulation.js?v=mxwno48i';
+import { TURRETS, TURRET_ORDER } from '../data/turrets.js?v=mxwnycod';
+import { RARITY, PICK_TITLES } from '../data/upgrades.js?v=mxwnycod';
+import { upgradeCost, sellValue } from '../core/simulation.js?v=mxwnycod';
 
-// hooks: { build(i, type), upgrade(i), sell(i), close(), anchor(i) -> [clientX, clientY, scale] }
+// hooks: { pick(i), build(i, type), upgrade(i), sell(i), close(), anchor(i) -> [clientX, clientY, scale] }
 export function createModals(onPlay, hooks) {
   const m = document.getElementById('modal'), pop = document.getElementById('pop');
-  let kind = null, padIdx = -1, key = '';
+  const cards = document.getElementById('cards');
+  let kind = null, padIdx = -1, key = '', offer = null, shownAt = 0;
+  const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const statsHtml = s => `<div class="stats"><div class="stat">⏱️ Time<b>${fmt(s.time)}</b></div>` +
+    `<div class="stat">👾 Enemies Defeated<b>${s.kills}</b></div><div class="stat">🌊 Wave Reached<b>${s.wave}</b></div></div>`;
+  // one delegated listener; a short grace period stops stray thumbstick taps from picking a card
+  cards.addEventListener('click', e => {
+    const b = e.target.closest('.card');
+    if (b && offer && performance.now() - shownAt > 350) hooks.pick(+b.dataset.i);
+  });
   const show = (html) => {
     m.innerHTML = html; m.classList.add('show');
     m.querySelector('button').addEventListener('click', onPlay, { once: true });
@@ -49,9 +59,18 @@ export function createModals(onPlay, hooks) {
     end(result, s) {
       if (kind === result) return; kind = result;
       show(result === 'win'
-        ? `<h1>🎉 Victory!</h1><p>You held the line through Wave 5! Baddies beaten: ${s.kills}</p><button class="btn">Play Again</button>`
-        : `<h1>Core Down!</h1><p>The bad guys got through. Try again!</p><button class="btn">Play Again</button>`);
+        ? `<h1>🎉 Victory!</h1><p>Overlord Grime is beaten! You saved the city!</p>${statsHtml(s)}<button class="btn">Play Again</button>`
+        : `<h1>Core Down!</h1><p>The bad guys got through. Try again!</p>${statsHtml(s)}<button class="btn">Play Again</button>`);
     },
+    pick(o) {  // dirty-checked: DOM is rebuilt only when a different offer appears
+      if (o === offer) return;
+      offer = o; shownAt = performance.now();
+      cards.classList.toggle('show', !!o);
+      cards.innerHTML = !o ? '' : `<h2>${PICK_TITLES[o.src]}</h2><div class="row">` + o.cards.map((c, i) =>
+        `<button class="card ${c.rarity}" style="--rc:${RARITY[c.rarity].color}" data-i="${i}"><span class="rr">${RARITY[c.rarity].label}</span>` +
+        `<span class="ic">${c.icon}</span><span class="nm">${c.title}</span><span class="ds">${c.desc}</span></button>`).join('') + '</div>';
+    },
+    picking: () => !!offer,
     hide() { kind = null; m.classList.remove('show'); m.innerHTML = ''; },
     openPad(s, i) { padIdx = i; key = ''; this.refresh(s); },
     closePad() { padIdx = -1; key = ''; pop.classList.remove('show'); pop.innerHTML = ''; },

@@ -1,7 +1,7 @@
-import { HERO, DROP, XP, PADS } from '../data/config.js?v=mxwno48i';
-import { TURRETS } from '../data/turrets.js?v=mxwno48i';
-import { ENEMIES } from '../data/enemies.js?v=mxwno48i';
-import { WEAPONS } from '../data/weapons.js?v=mxwno48i';
+import { HERO, DROP, XP, PADS } from '../data/config.js?v=mxwnycod';
+import { TURRETS } from '../data/turrets.js?v=mxwnycod';
+import { ENEMIES } from '../data/enemies.js?v=mxwnycod';
+import { WEAPONS } from '../data/weapons.js?v=mxwnycod';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -9,23 +9,71 @@ export function nearestEnemy(s, from, range) {
   let best = null, bd = range;
   for (const e of s.enemies) {
     const d = dist(from, e);
-    if (d < bd) { bd = d; best = e; }
+    if (e.hp > 0 && d < bd) { bd = d; best = e; }
   }
   return best;
 }
 
+function segDist(p, a, b) {  // distance from point p to segment a-b
+  const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1;
+  const u = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+  return Math.hypot(p.x - (a.x + dx * u), p.y - (a.y + dy * u));
+}
+
+// Each power returns true when it fired (then its cooldown restarts).
+const POWERS = {
+  blaster(s, h, w) {
+    const t = nearestEnemy(s, h, w.range);
+    if (!t) return false;
+    const a = Math.atan2(t.y - h.y, t.x - h.x);
+    for (let i = 0; i < w.shots; i++) {
+      const b = a + (i - (w.shots - 1) / 2) * 0.2;
+      s.shots.push({ kind: 'blast', x: h.x, y: h.y, vx: Math.cos(b) * w.speed, vy: Math.sin(b) * w.speed,
+        dmg: w.damage * h.dmgMul, r: w.radius, life: w.life });
+    }
+    h.face = Math.cos(a) >= 0 ? 1 : -1;
+    return true;
+  },
+  shield(s, h, w) {  // thrown disc that ricochets between nearby enemies
+    const t = nearestEnemy(s, h, w.range);
+    if (!t) return false;
+    const a = Math.atan2(t.y - h.y, t.x - h.x);
+    s.shots.push({ kind: 'shield', x: h.x, y: h.y, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, speed: w.speed,
+      dmg: w.damage * h.dmgMul, r: w.radius, life: w.life, life0: w.life, bounces: w.bounces, bRange: w.bounceRange, hit: [] });
+    return true;
+  },
+  freeze(s, h, w) {  // instant short ray: damages + slows everything along it
+    const t = nearestEnemy(s, h, w.range);
+    if (!t) return false;
+    const a = Math.atan2(t.y - h.y, t.x - h.x), end = { x: h.x + Math.cos(a) * w.range, y: h.y + Math.sin(a) * w.range };
+    for (const e of s.enemies) {
+      if (e.hp <= 0 || segDist(e, h, end) > w.width + e.r) continue;
+      e.slow = Math.max(e.slowT > 0 ? e.slow : 0, w.slow); e.slowT = w.slowTime;
+      damage(s, e, w.damage * h.dmgMul);
+    }
+    addFx(s, { kind: 'beam', x: h.x, y: h.y, x2: end.x, y2: end.y, w: w.width, t: 0.25, max: 0.25 });
+    return true;
+  },
+  sonic(s, h, w) {  // expanding ring: damage + knock enemies back along the lane
+    if (!s.enemies.some(e => e.hp > 0 && dist(h, e) <= w.radius * 0.85 + e.r)) return false;
+    for (const e of s.enemies) {
+      if (e.hp <= 0 || dist(h, e) > w.radius + e.r) continue;
+      e.kb += w.knock * (ENEMIES[e.type].knockMul ?? 1);
+      damage(s, e, w.damage * h.dmgMul);
+    }
+    addFx(s, { kind: 'sonic', x: h.x, y: h.y, r: w.radius, t: 0.5, max: 0.5 });
+    return true;
+  },
+};
+
 export function fireHero(s, dt) {
   const h = s.hero;
-  h.cd -= dt;
-  if (h.koT > 0 || h.cd > 0) return;
-  const w = WEAPONS[h.weapon].levels[h.wlv];
-  const t = nearestEnemy(s, h, w.range);
-  if (!t) return;
-  const d = dist(h, t) || 1;
-  const vx = ((t.x - h.x) / d) * w.speed, vy = ((t.y - h.y) / d) * w.speed;
-  s.shots.push({ x: h.x, y: h.y, vx, vy, dmg: w.damage, r: w.radius, life: w.life });
-  h.cd = w.cooldown;
-  h.face = vx >= 0 ? 1 : -1;
+  for (const p of h.powers) {
+    p.cd = Math.max(0, p.cd - dt);
+    if (h.koT > 0 || p.cd > 0) continue;
+    const w = WEAPONS[p.id].levels[p.lv - 1];
+    if (POWERS[p.id](s, h, w)) p.cd = w.cooldown / h.rateMul;
+  }
 }
 
 const MAX_FX = 60;
@@ -44,7 +92,8 @@ export function updateTurrets(s, dt) {
     if (!t) return;
     t.cd = Math.max(0, t.cd - dt);
     if (t.cd > 0) return;
-    const def = TURRETS[t.type], st = def.levels[t.lv - 1], p = PADS[i];
+    const def = TURRETS[t.type], st0 = def.levels[t.lv - 1], p = PADS[i];
+    const st = { ...st0, range: st0.range * s.tech.range, damage: st0.damage * s.tech.dmg };
     if (t.type === 'frost') {
       let hit = false;
       for (const e of s.enemies) {
@@ -82,13 +131,28 @@ export function updateShots(s, dt) {
   for (const p of s.shots) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
     for (const e of s.enemies) {
-      if (e.hp > 0 && Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) {
-        damage(s, e, p.dmg); p.life = 0; break;
-      }
+      if (e.hp <= 0 || (p.hit && p.hit.includes(e.id)) || Math.hypot(p.x - e.x, p.y - e.y) >= p.r + e.r) continue;
+      damage(s, e, p.dmg);
+      if (p.kind === 'shield') bounce(s, p, e); else p.life = 0;
+      break;
     }
   }
   s.shots = s.shots.filter(p => p.life > 0);
   s.enemies = s.enemies.filter(e => e.hp > 0);
+}
+
+function bounce(s, p, from) {  // redirect the shield to the nearest enemy it has not hit yet
+  p.hit.push(from.id);
+  let best = null, bd = p.bRange;
+  if (p.bounces > 0)
+    for (const e of s.enemies) {
+      const d = dist(from, e);
+      if (e.hp > 0 && !p.hit.includes(e.id) && d < bd) { bd = d; best = e; }
+    }
+  if (!best) { p.life = 0; return; }
+  p.bounces--; p.life = p.life0;
+  const a = Math.atan2(best.y - p.y, best.x - p.x);
+  p.vx = Math.cos(a) * p.speed; p.vy = Math.sin(a) * p.speed;
 }
 
 export function damage(s, e, amt, pierce = false) {
@@ -100,8 +164,9 @@ export function damage(s, e, amt, pierce = false) {
 function killEnemy(s, e) {
   const def = ENEMIES[e.type];
   s.kills++;
-  for (let i = 0; i < def.coins; i++) drop(s, 'coin', e, 1);
-  drop(s, 'xp', e, def.xp);
+  for (let i = 0; i < def.coins; i++) drop(s, 'coin', e, def.coinV || 1);
+  const gems = def.gems || 1;
+  for (let i = 0; i < gems; i++) drop(s, 'xp', e, def.xp / gems);
 }
 
 function drop(s, kind, at, v) {
@@ -136,6 +201,7 @@ function gainXp(s, v) {
     s.xpNext = XP.base + XP.perLevel * s.level;
     s.hero.hp = Math.min(s.hero.maxHp, s.hero.hp + XP.levelHeal);
     s.banner = { text: 'Level ' + s.level + '!', t: 1.2 };
+    s.picks.push('level');
   }
 }
 

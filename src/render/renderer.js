@@ -1,7 +1,7 @@
-import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwno48i';
-import { ENEMIES } from '../data/enemies.js?v=mxwno48i';
-import { TURRETS } from '../data/turrets.js?v=mxwno48i';
-import { drawHero, drawEnemy, drawShot, drawPickup, drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './sprites.js?v=mxwno48i';
+import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwnycod';
+import { ENEMIES } from '../data/enemies.js?v=mxwnycod';
+import { TURRETS } from '../data/turrets.js?v=mxwnycod';
+import { drawHero, drawEnemy, drawShot, drawPickup, drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './sprites.js?v=mxwnycod';
 
 export function createRenderer(canvas, input) {
   const ctx = canvas.getContext('2d');
@@ -40,7 +40,7 @@ export function createRenderer(canvas, input) {
     });
     const sel = s.pads[ui.sel];
     if (sel) {  // subtle range ring while inspecting a turret
-      const rg = TURRETS[sel.type].levels[sel.lv - 1].range, p = PADS[ui.sel];
+      const rg = TURRETS[sel.type].levels[sel.lv - 1].range * s.tech.range, p = PADS[ui.sel];
       ctx.beginPath(); ctx.arc(p.x, p.y, rg, 0, 7);
       ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill();
       ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.stroke(); ctx.setLineDash([]);
