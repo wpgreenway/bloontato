@@ -1,18 +1,66 @@
-export function createModals(onPlay) {
-  const m = document.getElementById('modal');
-  let kind = null;
+import { TURRETS, TURRET_ORDER } from '../data/turrets.js?v=mxwno48i';
+import { upgradeCost, sellValue } from '../core/simulation.js?v=mxwno48i';
+
+// hooks: { build(i, type), upgrade(i), sell(i), close(), anchor(i) -> [clientX, clientY, scale] }
+export function createModals(onPlay, hooks) {
+  const m = document.getElementById('modal'), pop = document.getElementById('pop');
+  let kind = null, padIdx = -1, key = '';
   const show = (html) => {
     m.innerHTML = html; m.classList.add('show');
     m.querySelector('button').addEventListener('click', onPlay, { once: true });
   };
+
+  // Build / Upgrade / Sell popover: one delegated listener, DOM rebuilt only when its key changes
+  pop.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled || padIdx < 0) return;
+    const a = b.dataset.act;
+    if (a === 'build') hooks.build(padIdx, b.dataset.type);
+    else if (a === 'up') hooks.upgrade(padIdx);
+    else if (a === 'sell') hooks.sell(padIdx);
+    else hooks.close();
+  });
+
+  function render(s) {
+    const t = s.pads[padIdx];
+    let html;
+    if (!t) {
+      html = '<div class="ttl">Build a gadget</div><div class="row">' + TURRET_ORDER.map(k => {
+        const d = TURRETS[k], c = d.levels[0].cost;
+        return `<button data-act="build" data-type="${k}" ${s.coins < c ? 'disabled' : ''}>${d.icon} ${d.name.split(' ')[0]}<br>🪙${c}</button>`;
+      }).join('') + '<button class="x" data-act="close">✕</button></div>';
+    } else {
+      const d = TURRETS[t.type], uc = upgradeCost(t);
+      html = `<div class="ttl">${d.icon} ${d.name} · Lv ${t.lv}</div><div class="row">` +
+        (uc === null ? '<button class="up" disabled>MAX<br>Lv 3</button>'
+          : `<button class="up" data-act="up" ${s.coins < uc ? 'disabled' : ''}>⬆ Upgrade<br>🪙${uc}</button>`) +
+        `<button class="sell" data-act="sell">💰 Sell<br>+${sellValue(t)}</button><button class="x" data-act="close">✕</button></div>`;
+    }
+    pop.innerHTML = html; pop.classList.add('show');
+    const [cx, cy, sc] = hooks.anchor(padIdx), w = pop.offsetWidth, h = pop.offsetHeight, gap = 36 * sc;
+    const left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2));
+    let top = cy - gap - h;
+    if (top < 64) top = Math.min(innerHeight - h - 8, cy + gap);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+
   return {
     title() { kind = 'title'; show('<h1>Cape Watch</h1><p>Drag to fly. Your hero fires automatically!</p><button class="btn">PLAY</button>'); },
     end(result, s) {
       if (kind === result) return; kind = result;
       show(result === 'win'
-        ? `<h1>🎉 Victory!</h1><p>You saved the city! Bugs & goblins beaten: ${s.kills}</p><button class="btn">Play Again</button>`
+        ? `<h1>🎉 Victory!</h1><p>You held the line through Wave 5! Baddies beaten: ${s.kills}</p><button class="btn">Play Again</button>`
         : `<h1>Core Down!</h1><p>The bad guys got through. Try again!</p><button class="btn">Play Again</button>`);
     },
     hide() { kind = null; m.classList.remove('show'); m.innerHTML = ''; },
+    openPad(s, i) { padIdx = i; key = ''; this.refresh(s); },
+    closePad() { padIdx = -1; key = ''; pop.classList.remove('show'); pop.innerHTML = ''; },
+    refresh(s) {
+      if (padIdx < 0) return;
+      const t = s.pads[padIdx];
+      const k = [padIdx, t ? t.type + t.lv : '-', TURRET_ORDER.map(q => s.coins >= TURRETS[q].levels[0].cost ? 1 : 0).join(''),
+        t && upgradeCost(t) !== null && s.coins >= upgradeCost(t) ? 1 : 0, innerWidth, innerHeight].join('|');
+      if (k !== key) { key = k; render(s); }
+    },
   };
 }

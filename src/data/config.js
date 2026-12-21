@@ -11,5 +11,13 @@ export const HERO = {
 };
 export const DROP = { coinScatter: 70, magnetSpeed: 520, friction: 4 };
 export const XP = { base: 5, perLevel: 4, levelHeal: 2 };
-export const WAVE_BREAK = 3;
+export const START_COINS = 70;
+export const WAVE_CLEAR_HEAL = 0.3;
+// 6 fixed build pads tucked along the lane bends (inside/outside corners)
+export const PADS = [
+  { x: 300, y: 260 }, { x: 480, y: 260 }, { x: 520, y: 450 },
+  { x: 680, y: 635 }, { x: 690, y: 440 }, { x: 900, y: 440 },
+];
+// r = drawn radius, hitR = generous tap radius (logical px), nearR = walk-near radius
+export const PAD = { r: 28, hitR: 66, nearR: 56 };
 export const MAX_DT = 0.05;

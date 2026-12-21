@@ -20,14 +20,14 @@ Execute **one phase per session**. Stop after verification so each milestone can
 ---
 
 ## Phase 2 — Fixed Build Pads, Prep Phase & Turret Trio (Waves 1–5)
-**Status:** Not Started  
+**Status:** Complete  
 **Goal:** Add the *Thronefall* / *Bloons TD* defense layer with calm Prep Phases, 6 glowing build pads, 3 upgradeable turrets, and armored **Rogue Bots**.
 
-- [ ] Add `src/data/turrets.js` (**Zap Coil**, **Frost Emitter**, **Boom Mortar** — Lv 1 to Lv 3 costs, ranges, slow/splash params, 75% sell refund) and add **Rogue Bots** to `src/data/enemies.js`; extend `waves.js` through Wave 5.
-- [ ] Add `prep` ↔ `wave` phase machine in `src/core/simulation.js` (no countdown pressure; **START WAVE** button starts spawning; Wave Clear transitions back to `prep` with bonus Coins + 30% Hero heal).
-- [ ] Place **6 fixed build pads** along lane bends in `src/data/config.js`; draw subtle range circle when inspecting/placing.
-- [ ] Wire tap-on-pad hit testing (plus walk-near-pad convenience) opening a clean, compact Build / Upgrade / Sell popover (`>=48px` buttons, grayed out when short on Coins).
-- [ ] Implement turret targeting/firing in `src/core/combat.js`: Zap Coil fast bolts, Frost Emitter slow pulse (visible chill tint on enemies), Boom Mortar lobbed AoE blast ring.
+- [x] Add `src/data/turrets.js` (**Zap Coil**, **Frost Emitter**, **Boom Mortar** — Lv 1 to Lv 3 costs, ranges, slow/splash params, 75% sell refund) and add **Rogue Bots** to `src/data/enemies.js`; extend `waves.js` through Wave 5.
+- [x] Add `prep` ↔ `wave` phase machine in `src/core/simulation.js` (no countdown pressure; **START WAVE** button starts spawning; Wave Clear transitions back to `prep` with bonus Coins + 30% Hero heal).
+- [x] Place **6 fixed build pads** along lane bends in `src/data/config.js`; draw subtle range circle when inspecting/placing.
+- [x] Wire tap-on-pad hit testing (plus walk-near-pad convenience) opening a clean, compact Build / Upgrade / Sell popover (`>=48px` buttons, grayed out when short on Coins).
+- [x] Implement turret targeting/firing in `src/core/combat.js`: Zap Coil fast bolts, Frost Emitter slow pulse (visible chill tint on enemies), Boom Mortar lobbed AoE blast ring.
 
 **Playtest Gate (iPad):** Build all 3 turret types between waves, upgrade one to Lv 2–3, sell one for refund, verify Frost Emitter visibly slows Goblins & Rogue Bots while Boom Mortar splashes packs.
 
@@ -84,3 +84,10 @@ Execute **one phase per session**. Stop after verification so each milestone can
   - *What changed:* Added index.html, styles.css, and src/ (main, core, data, input, render, ui) for the arena, hero, auto-fire, Bugs/Goblins, drops, HUD, and Title/Win/Defeat overlays.
   - *Verified:* `node --check` on all JS; headless ticks showed spawns, hits, drops, wave clear, Win, hero KO/revive, restart reset, and no NaN.
   - *Known gaps / iPad checks:* Not yet tested on a real iPad; waves auto-advance after a 3s break (no Prep/Start button until Phase 2); level-ups only heal (cards in Phase 3).
+
+- **2026-12-21 / Phase 2:**
+  - *What changed:* Added turrets.js (Zap/Frost/Boom Lv1-3, 75% sell), Tin Bots + Waves 4-5, prep↔wave machine with START WAVE, 6 pads with tap/walk-near Build/Upgrade/Sell popover and range ring, turret firing, chill tint, new sprites/FX.
+  - *Verified:* `node --check` on all JS; temp headless script (deleted) covered phases, coin math, bot spawns, all 3 turret attacks, Wave 5 win, reset, no NaN; Playwright phone-size smoke test had no console errors.
+  - *Known gaps / iPad checks:* Not tested on a real iPhone/iPad; turret balance is untuned; hero blaster is weak vs armor (by design); building is prep-only.
+
+- **2026-12-21 / Tooling:** Added `bump-version.mjs` (run `node bump-version.mjs` before each push) to rewrite `?v=` cache-busters on all relative imports, script and stylesheet tags.

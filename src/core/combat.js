@@ -1,6 +1,7 @@
-import { HERO, DROP, XP } from '../data/config.js';
-import { ENEMIES } from '../data/enemies.js';
-import { WEAPONS } from '../data/weapons.js';
+import { HERO, DROP, XP, PADS } from '../data/config.js?v=mxwno48i';
+import { TURRETS } from '../data/turrets.js?v=mxwno48i';
+import { ENEMIES } from '../data/enemies.js?v=mxwno48i';
+import { WEAPONS } from '../data/weapons.js?v=mxwno48i';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -27,6 +28,56 @@ export function fireHero(s, dt) {
   h.face = vx >= 0 ? 1 : -1;
 }
 
+const MAX_FX = 60;
+const addFx = (s, f) => { s.fx.push(f); if (s.fx.length > MAX_FX) s.fx.shift(); };
+
+// furthest-along living enemy in range (the one closest to the HQ Core)
+function pickLead(s, from, range) {
+  let best = null;
+  for (const e of s.enemies)
+    if (e.hp > 0 && dist(from, e) <= range + e.r && (!best || e.dist > best.dist)) best = e;
+  return best;
+}
+
+export function updateTurrets(s, dt) {
+  s.pads.forEach((t, i) => {
+    if (!t) return;
+    t.cd = Math.max(0, t.cd - dt);
+    if (t.cd > 0) return;
+    const def = TURRETS[t.type], st = def.levels[t.lv - 1], p = PADS[i];
+    if (t.type === 'frost') {
+      let hit = false;
+      for (const e of s.enemies) {
+        if (e.hp <= 0 || dist(p, e) > st.range + e.r) continue;
+        hit = true; e.slow = Math.max(e.slowT > 0 ? e.slow : 0, st.slow); e.slowT = st.slowTime;
+      }
+      if (hit) { t.cd = st.cooldown; addFx(s, { kind: 'frost', x: p.x, y: p.y, r: st.range, t: 0.55, max: 0.55 }); }
+      return;
+    }
+    const tgt = pickLead(s, p, st.range);
+    if (!tgt) return;
+    t.cd = st.cooldown; t.aim = Math.atan2(tgt.y - p.y, tgt.x - p.x);
+    if (t.type === 'zap') {
+      addFx(s, { kind: 'zap', x: p.x, y: p.y - 22, x2: tgt.x, y2: tgt.y, t: 0.12, max: 0.12 });
+      damage(s, tgt, st.damage, true);
+    } else {
+      s.shells.push({ sx: p.x, sy: p.y, tx: tgt.x + tgt.vx * st.flight, ty: tgt.y + tgt.vy * st.flight,
+        t: 0, dur: st.flight, dmg: st.damage, splash: st.splash });
+    }
+  });
+  for (const sh of s.shells) {
+    sh.t += dt;
+    if (sh.t < sh.dur) continue;
+    sh.done = true;
+    for (const e of s.enemies)
+      if (e.hp > 0 && Math.hypot(e.x - sh.tx, e.y - sh.ty) <= sh.splash + e.r) damage(s, e, sh.dmg);
+    addFx(s, { kind: 'blast', x: sh.tx, y: sh.ty, r: sh.splash, t: 0.45, max: 0.45 });
+  }
+  s.shells = s.shells.filter(sh => !sh.done);
+  for (const f of s.fx) f.t -= dt;
+  s.fx = s.fx.filter(f => f.t > 0);
+}
+
 export function updateShots(s, dt) {
   for (const p of s.shots) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
@@ -40,7 +91,8 @@ export function updateShots(s, dt) {
   s.enemies = s.enemies.filter(e => e.hp > 0);
 }
 
-export function damage(s, e, amt) {
+export function damage(s, e, amt, pierce = false) {
+  if (!pierce) amt = Math.max(amt * 0.25, amt - (ENEMIES[e.type].armor || 0));
   e.hp -= amt; e.flash = 0.1;
   if (e.hp <= 0) killEnemy(s, e);
 }

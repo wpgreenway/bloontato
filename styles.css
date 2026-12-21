@@ -27,3 +27,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2a41;
 .btn { min-width: 160px; min-height: 64px; padding: 0 36px; font: inherit; font-size: 30px; font-weight: 900; color: #111;
   background: #39d353; border: 4px solid #111; border-radius: 32px; box-shadow: 0 6px 0 #111; cursor: pointer; }
 .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #111; }
+
+#start { position: absolute; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px);
+  min-height: 56px; font-size: 24px; padding: 0 26px; background: #ffd23f; z-index: 2; }
+#start[hidden] { display: none; }
+#pop { position: absolute; display: none; z-index: 3; padding: 6px; gap: 6px; flex-direction: column; align-items: center;
+  background: rgba(255, 255, 255, .96); border: 3px solid #111; border-radius: 16px; box-shadow: 0 4px 0 #111; color: #111; }
+#pop.show { display: flex; }
+#pop .ttl { font-size: 14px; font-weight: 900; line-height: 1; }
+#pop .row { display: flex; gap: 6px; }
+#pop button { min-width: 64px; min-height: 52px; padding: 2px 8px; font: inherit; font-size: 13px; font-weight: 900; line-height: 1.15;
+  color: #111; background: #39d353; border: 3px solid #111; border-radius: 12px; box-shadow: 0 3px 0 #111; cursor: pointer; }
+#pop button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #111; }
+#pop button.up { background: #6bd3ff; } #pop button.sell { background: #ffb347; }
+#pop button.x { min-width: 48px; background: #e5e7eb; font-size: 18px; }
+#pop button:disabled { opacity: .4; filter: grayscale(.8); cursor: default; }
+@media (max-height: 460px) { #start { min-height: 52px; font-size: 20px; } }

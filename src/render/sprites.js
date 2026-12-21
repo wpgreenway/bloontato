@@ -29,6 +29,15 @@ export function drawEnemy(ctx, e, def, t) {
     ctx.beginPath(); ctx.ellipse(0, 0, 13, 11, 0, 0, 7); body(ctx, fill);
     ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke();
     circle(ctx, 8, -6, 4, '#fff'); circle(ctx, 9, -6, 1.5, OUT);
+  } else if (e.type === 'bot') {  // Tin Bot: chunky steel square, glowing visor, antenna
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -17); ctx.lineTo(0, -26); ctx.stroke(); circle(ctx, 0, -27, 4, '#ff5252');
+    ctx.beginPath(); ctx.rect(-14, 12, 9, 7 + wob * 0.5); body(ctx, '#5c6773', 2);
+    ctx.beginPath(); ctx.rect(5, 12, 9, 7 - wob * 0.5); body(ctx, '#5c6773', 2);
+    ctx.beginPath(); ctx.rect(-19, -17, 38, 32); body(ctx, fill, 4);
+    ctx.beginPath(); ctx.rect(-12, -9, 24, 9); body(ctx, '#111', 2);
+    ctx.fillStyle = '#39f5ff'; ctx.fillRect(-9 + Math.sin(t * 3) * 2, -7, 18, 5);
+    ctx.fillStyle = '#6b7785'; for (const x of [-14, 12]) ctx.fillRect(x, 6, 3, 3);
   } else {
     ctx.beginPath(); ctx.ellipse(0, 6 + wob, 12, 11, 0, 0, 7); body(ctx, '#8d6e3f');
     ctx.beginPath(); ctx.moveTo(-14, -6); ctx.lineTo(-24, -14); ctx.lineTo(-10, -12); ctx.closePath(); body(ctx, fill, 2);
@@ -36,6 +45,11 @@ export function drawEnemy(ctx, e, def, t) {
     circle(ctx, 0, -4, 14, fill);
     circle(ctx, -5, -6, 3, '#fff'); circle(ctx, 5, -6, 3, '#fff');
     ctx.beginPath(); ctx.arc(0, -1, 6, 0.2, Math.PI - 0.2); ctx.stroke();
+  }
+  if (e.slowT > 0) {  // chill tint + frost sparkles
+    ctx.globalAlpha = 0.45; circle(ctx, 0, 0, def.r + 3, '#8fe3ff'); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff';
+    for (let k = 0; k < 3; k++) { const a = t * 2 + k * 2.1; ctx.fillRect(Math.cos(a) * def.r - 2, Math.sin(a) * def.r - 2, 4, 4); }
   }
   ctx.restore();
 }
@@ -67,6 +81,77 @@ export function drawPortal(ctx, x, y, t) {
   for (let i = 0; i < 3; i++) {
     ctx.beginPath(); ctx.ellipse(0, 0, 34 - i * 8, 52 - i * 12, t * (i % 2 ? 1 : -1), 0, 7);
     body(ctx, ['#6a0dad', '#a64dff', '#e0b3ff'][i], 3);
+  }
+  ctx.restore();
+}
+
+// ---- Build pads, turrets & effects (Phase 2) ----
+export function drawPad(ctx, p, r, t, open, selected) {
+  ctx.save(); ctx.translate(p.x, p.y);
+  if (open || selected) {
+    ctx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 4);
+    circle(ctx, 0, 0, r + 12, '#fff3a8'); ctx.globalAlpha = 1;
+  }
+  circle(ctx, 0, 0, r, selected ? '#fff3a8' : '#ffe27a');
+  ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(0, 0, r - 7, 0, 7); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+  if (open) {
+    ctx.fillStyle = OUT; ctx.fillRect(-9, -3, 18, 6); ctx.fillRect(-3, -9, 6, 18);
+  }
+  ctx.restore();
+}
+
+export function drawTurret(ctx, x, y, tu, t) {
+  ctx.save(); ctx.translate(x, y);
+  circle(ctx, 0, 4, 22, '#6b7280');
+  const lv = tu.lv;
+  if (tu.type === 'zap') {  // stacked copper coil + sparking orb
+    for (let k = 0; k < lv; k++) { ctx.beginPath(); ctx.ellipse(0, 4 - k * 9, 14 - k, 6, 0, 0, 7); body(ctx, '#d98b3a', 3); }
+    const f = 0.7 + 0.3 * Math.sin(t * 20);
+    circle(ctx, 0, -8 - lv * 9, 7 * f + 3, '#fff27a');
+  } else if (tu.type === 'frost') {  // ice crystal cluster
+    const spikes = [[0, 1.0], [-11, 0.65], [11, 0.65]].slice(0, lv);
+    for (const [dx, k] of spikes) {
+      ctx.beginPath(); ctx.moveTo(dx, 8); ctx.lineTo(dx - 9 * k, -4); ctx.lineTo(dx, -30 * k - 4); ctx.lineTo(dx + 9 * k, -4); ctx.closePath();
+      body(ctx, '#8fe3ff', 3);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(-2, -14, 3, 8);
+  } else {  // mortar: dark barrel that tracks its target
+    circle(ctx, 0, 2, 15, '#7a4a2b');
+    ctx.rotate(tu.aim || 0);
+    ctx.beginPath(); ctx.rect(0, -7 - lv, 28 + lv * 3, 14 + lv * 2); body(ctx, '#3b3f4a', 3);
+    ctx.beginPath(); ctx.rect(26 + lv * 3, -9 - lv, 7, 18 + lv * 2); body(ctx, '#ff8a3d', 3);
+    ctx.rotate(-(tu.aim || 0));
+  }
+  for (let k = 0; k < lv; k++) circle(ctx, (k - (lv - 1) / 2) * 11, 24, 4, '#ffd23f');
+  ctx.restore();
+}
+
+export function drawShell(ctx, sh) {
+  const k = Math.min(1, sh.t / sh.dur), x = sh.sx + (sh.tx - sh.sx) * k, y = sh.sy + (sh.ty - sh.sy) * k;
+  ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.ellipse(x, y, 8, 4, 0, 0, 7); ctx.fillStyle = OUT; ctx.fill(); ctx.globalAlpha = 1;
+  circle(ctx, x, y - Math.sin(Math.PI * k) * 80, 8, '#2d2f36');
+}
+
+export function drawFx(ctx, f) {
+  const a = Math.max(0, f.t / f.max), prog = 1 - a;
+  ctx.save();
+  if (f.kind === 'zap') {
+    ctx.strokeStyle = '#fff27a'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(f.x, f.y);
+    const n = 4, nx = -(f.y2 - f.y), ny = f.x2 - f.x, nl = Math.hypot(nx, ny) || 1;
+    for (let i = 1; i < n; i++) {
+      const u = i / n, j = ((i * 37 + Math.floor(f.t * 100)) % 11 - 5) * 1.6;
+      ctx.lineTo(f.x + (f.x2 - f.x) * u + nx / nl * j, f.y + (f.y2 - f.y) * u + ny / nl * j);
+    }
+    ctx.lineTo(f.x2, f.y2); ctx.stroke();
+  } else if (f.kind === 'frost') {
+    ctx.globalAlpha = a * 0.5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * prog, 0, 7);
+    ctx.fillStyle = '#bff0ff'; ctx.fill();
+    ctx.globalAlpha = a; ctx.lineWidth = 5; ctx.strokeStyle = '#4fc3f7'; ctx.stroke();
+  } else {  // Boom Mortar AoE blast ring
+    const r = f.r * (0.35 + 0.65 * prog);
+    ctx.globalAlpha = a * 0.55; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 7); ctx.fillStyle = '#ffb347'; ctx.fill();
+    ctx.globalAlpha = a; ctx.lineWidth = 6; ctx.strokeStyle = '#ff5722'; ctx.stroke();
   }
   ctx.restore();
 }

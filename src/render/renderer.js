@@ -1,6 +1,7 @@
-import { ARENA, PATH, ROAD_WIDTH } from '../data/config.js';
-import { ENEMIES } from '../data/enemies.js';
-import { drawHero, drawEnemy, drawShot, drawPickup, drawCore, drawPortal } from './sprites.js';
+import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwno48i';
+import { ENEMIES } from '../data/enemies.js?v=mxwno48i';
+import { TURRETS } from '../data/turrets.js?v=mxwno48i';
+import { drawHero, drawEnemy, drawShot, drawPickup, drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './sprites.js?v=mxwno48i';
 
 export function createRenderer(canvas, input) {
   const ctx = canvas.getContext('2d');
@@ -25,22 +26,36 @@ export function createRenderer(canvas, input) {
     ctx.setLineDash([22, 22]); ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
   }
 
-  function arena(s, t) {
+  function arena(s, t, ui) {
     ctx.fillStyle = '#5ec26a'; ctx.fillRect(0, 0, ARENA.w, ARENA.h);
     ctx.fillStyle = '#52b15e';
     for (let i = 0; i < 40; i++) ctx.fillRect((i * 337) % ARENA.w, (i * 211) % ARENA.h, 26, 8);
     road();
     drawPortal(ctx, PATH[0].x, PATH[0].y, t);
     drawCore(ctx, s.core, t);
+    PADS.forEach((p, i) => {
+      const tu = s.pads[i];
+      drawPad(ctx, p, PAD.r, t, s.phase === 'prep' && !tu, ui.sel === i);
+      if (tu) drawTurret(ctx, p.x, p.y, tu, t);
+    });
+    const sel = s.pads[ui.sel];
+    if (sel) {  // subtle range ring while inspecting a turret
+      const rg = TURRETS[sel.type].levels[sel.lv - 1].range, p = PADS[ui.sel];
+      ctx.beginPath(); ctx.arc(p.x, p.y, rg, 0, 7);
+      ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill();
+      ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.stroke(); ctx.setLineDash([]);
+    }
     for (const p of s.pickups) drawPickup(ctx, p, t);
     for (const e of s.enemies) drawEnemy(ctx, e, ENEMIES[e.type], t);
     for (const p of s.shots) drawShot(ctx, p);
+    for (const f of s.fx) drawFx(ctx, f);
+    for (const sh of s.shells) drawShell(ctx, sh);
     drawHero(ctx, s.hero, t);
   }
 
   function stick() {
     const k = input.stick;
-    if (!k.active) return;
+    if (!k.active || Math.hypot(k.x - k.ox, k.y - k.oy) < 10) return;
     const dx = k.x - k.ox, dy = k.y - k.oy, m = Math.hypot(dx, dy) || 1, c = Math.min(m, input.stickR) / m;
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.fillStyle = 'rgba(255,255,255,.2)';
     ctx.beginPath(); ctx.arc(k.ox, k.oy, input.stickR, 0, 7); ctx.fill(); ctx.stroke();
@@ -50,13 +65,15 @@ export function createRenderer(canvas, input) {
 
   return {
     resize,
-    draw(s) {
+    toLogical: (cx, cy) => [(cx - ox) / scale, (cy - oy) / scale],
+    toClient: (x, y) => [ox + x * scale, oy + y * scale, scale],
+    draw(s, ui = {}) {
       const t = performance.now() / 1000;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#1b2a41'; ctx.fillRect(0, 0, W, H);
       ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
       ctx.beginPath(); ctx.rect(0, 0, ARENA.w, ARENA.h); ctx.clip();
-      arena(s, t);
+      arena(s, t, ui);
       ctx.restore();
       stick();
     },

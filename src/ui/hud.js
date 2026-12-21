@@ -1,15 +1,17 @@
-import { WAVES } from '../data/waves.js';
+import { WAVES } from '../data/waves.js?v=mxwno48i';
 
 export function createHud() {
   const $ = id => document.getElementById(id);
   const el = { wave: $('p-wave'), core: $('p-core'), hero: $('p-hero'), coins: $('p-coins'),
-    lv: $('p-lv'), xp: $('xp-fill'), banner: $('banner') };
+    lv: $('p-lv'), xp: $('xp-fill'), banner: $('banner'), start: $('start') };
   const last = {};
   const set = (k, v, fn) => { if (last[k] !== v) { last[k] = v; fn(v); } };
 
   return {
     update(s) {
-      set('wave', s.wave, v => el.wave.textContent = `🌊 Wave ${v}/${WAVES.length}`);
+      const prep = s.phase === 'prep' && !s.result;
+      set('wave', s.wave + (prep ? 'p' : ''), () => el.wave.textContent = `🌊 Wave ${s.wave}/${WAVES.length}${prep ? ' · Prep' : ''}`);
+      set('start', prep, v => el.start.hidden = !v);
       set('core', s.core.hp, v => el.core.textContent = `🏰 Core ${v}/${s.core.maxHp}`);
       const h = s.hero, hv = h.koT > 0 ? 'KO' + Math.ceil(h.koT) : h.hp;
       set('hero', hv, () => el.hero.textContent = h.koT > 0 ? `💫 Recovering ${Math.ceil(h.koT)}s` : `🦸 ${h.hp}/${h.maxHp}`);
