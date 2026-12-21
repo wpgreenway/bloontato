@@ -69,3 +69,12 @@ At the end of every phase:
 2. If `src/core/` or `src/data/` changed, run a lightweight headless Node script checking several simulated ticks (spawns, auto-fire damage, pad build, wave clear, restart reset, and zero `NaN` values). Delete any scratch test script afterward unless asked to keep it.
 3. Update `MILESTONES.md`: check off completed items and append a concise 3–5 line entry to the **Progress Log** (`What changed`, `Verified`, `Known gaps / iPad checks`).
 4. Report clearly what the user should tap-test on iPad Safari.
+
+## 7. Gotchas & Lessons Learned
+- **iPhone Silent switch:** set `navigator.audioSession.type = 'playback'` (feature-checked, try/catch) *before* creating the `AudioContext`, and create/`resume()` it inside a real `pointerdown`/`touchend`/`keydown` handler (capture phase) or Safari keeps it suspended.
+- **Sim stays pure:** core code emits sound cues into `state.vfx.ev` (capped); `main.js` drains them into `sfx.flush()` each frame. Same pattern for juice pools in `core/fx.js` (caps live in `VFX` in `data/config.js`).
+- **Safari storage:** `localStorage` can throw on read *and* write (private/blocked); wrap every access and keep an in-memory copy (`ui/storage.js`).
+- **Portrait overlay:** gate it with CSS `@media (orientation: portrait) and (max-aspect-ratio: 4/5)` and read the same query via `matchMedia` in JS to pause the sim; never rely on `screen.orientation` (missing on iOS).
+- **Full-bleed letterbox:** fill the whole canvas with the arena-matching colour *before* the scaled/clipped arena, and set the same colour on `html, body` + `theme-color`, so no seam shows in the safe-area bars.
+- **Flipping sprites:** `ctx.scale(face, 1)` with art drawn facing +x; `scale(-face)` made the hero face backwards.
+- **Capped pools:** shift the oldest item when full instead of skipping new ones, so effects never silently stop.

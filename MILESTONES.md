@@ -49,15 +49,15 @@ Execute **one phase per session**. Stop after verification so each milestone can
 ---
 
 ## Phase 4 — Comic Art Polish, Web Audio Synth, Dev Drawer & iPad Hardening
-**Status:** Not Started  
+**Status:** Complete  
 **Goal:** Make the game feel lively, crunchy, and effortless to tune alongside kids on an iPad.
 
-- [ ] Upgrade `src/render/sprites.js` with expressive comic outlines/details: Hero cape sway + eyes, distinct Bug legs, Goblin ears + coin sack, Rogue Bot visor, Dragon flapping wings + offset hover shadow, Boss cape & crown, distinct turret silhouettes that visibly evolve Lv 1 → Lv 3.
-- [ ] Add juice (capped pools): hit-flash white tint, tiny squash-stretch bounce, floating damage numbers (`<=40`), Coin/XP sparkle & burst particles (`<=150`), subtle boss/mortar screen shake, Wave Clear & Victory confetti.
-- [ ] Add `src/audio/sfx.js` (Web Audio procedural synth: blaster pew, zap crackle, freeze shimmer, mortar thump, coin chime, level-up chord, boss horn, win fanfare) unlocked on first tap, with a prominent Mute button.
-- [ ] Add collapsible corner `src/ui/devDrawer.js` (`?` / wrench icon): **+100 Coins**, **Skip Wave**, **Heal Core/Hero**, **Spawn Mini-Boss**, **Reset High Score**.
-- [ ] Save best wave / fastest win / mute setting in `localStorage` (wrapped in `try/catch` for restricted Safari contexts).
-- [ ] Final iPad Safari QA pass: portrait-mode gentle rotate hint ("Rotate iPad sideways to play!"), safe-area insets (`env(safe-area-inset-*)`), responsive button sizing, zero scroll/selection leaks.
+- [x] Upgrade `src/render/sprites.js` with expressive comic outlines/details: Hero cape sway + eyes, distinct Bug legs, Goblin ears + coin sack, Rogue Bot visor, Dragon flapping wings + offset hover shadow, Boss cape & crown, distinct turret silhouettes that visibly evolve Lv 1 → Lv 3.
+- [x] Add juice (capped pools): hit-flash white tint, tiny squash-stretch bounce, floating damage numbers (`<=40`), Coin/XP sparkle & burst particles (`<=150`), subtle boss/mortar screen shake, Wave Clear & Victory confetti.
+- [x] Add `src/audio/sfx.js` (Web Audio procedural synth: blaster pew, zap crackle, freeze shimmer, mortar thump, coin chime, level-up chord, boss horn, win fanfare) unlocked on first tap, with a prominent Mute button.
+- [x] Add collapsible corner `src/ui/devDrawer.js` (`?` / wrench icon): **+100 Coins**, **Skip Wave**, **Heal Core/Hero**, **Spawn Mini-Boss**, **Reset High Score**.
+- [x] Save best wave / fastest win / mute setting in `localStorage` (wrapped in `try/catch` for restricted Safari contexts).
+- [x] Final iPad Safari QA pass: portrait-mode gentle rotate hint ("Rotate iPad sideways to play!"), safe-area insets (`env(safe-area-inset-*)`), responsive button sizing, zero scroll/selection leaks.
 
 **Playtest Gate (iPad):** Verify sound unlocks on first tap, mute persists across reload, Dev Drawer speeds up wave testing, portrait prompt shows cleanly if rotated, and 60 fps holds smoothly during Wave 10 chaos.
 
@@ -96,3 +96,18 @@ Execute **one phase per session**. Stop after verification so each milestone can
   - *What changed:* Added upgrades.js + core/picks.js (rarity-weighted 3-card picks, FIFO queue that pauses combat), Shield/Freeze/Sonic powers (Lv1-5), Mini Drakes, Baron Volt & Overlord Grime (telegraphed surge, big drops), Waves 6-10, card picker, Boss HP bar, Wave 10 Victory with run stats.
   - *Verified:* `node --check` on all JS; temp headless script (deleted) covered pick ordering, all 3 powers, Wave 5/10 dragons+bosses, Victory, reset, no NaN; Playwright check of 3 cards at 568x320.
   - *Known gaps / iPad checks:* Not tested on real iPhone/iPad; Waves 6-10 and boss HP are untuned; picks have a 0.35s tap guard.
+
+- **2026-12-21 / Phase 4 — Planned vs. Actual:**
+  - *Planned:* Comic sprite polish, capped juice, Web Audio synth + Mute, dev drawer, localStorage records, iPhone/iPad QA pass.
+  - *Actual:* All six items. New `core/fx.js` (capped particle/number/shake/confetti pools + SFX cue queue), `core/devTools.js`, `audio/sfx.js`, `ui/devDrawer.js`, `ui/storage.js`, `render/props.js`. Title/end screens show Best Wave + Fastest Win (with NEW! badges). Rotate overlay pauses play; mute button top-right; dev wrench bottom-left.
+  - *Deviations & Why:* Phase 3 was not on this branch, so `origin/claude/blissful-bell-ccob97` was fast-forward merged first (Phase 4 needs Dragons/bosses). Pad/turret/core/FX drawing moved from `sprites.js` into `props.js` to stay <350 lines. Fixed hero facing (art was mirrored vs. move direction). Mini-Boss in dev drawer is Baron Volt and works in Prep too (practice target). Particles/numbers/confetti share the 150/40 caps from `VFX` in `config.js`.
+  - *Verification:* `node --check` on all JS; temp headless Node script (deleted) covered caps (150 particles / 40 numbers), +100 Coins, Skip Wave to Victory, Heal, Spawn Mini-Boss, throwing/absent `localStorage` fallback, zero NaN; Playwright smoke at 844x390 + 1200x700 (turrets Lv1-3, dev drawer, mute persisted, rotate overlay at 390x700) had no console errors.
+  - *Files Touched:* index.html, styles.css, src/main.js, src/core/{combat,simulation,gameState,fx,devTools}.js, src/data/config.js, src/render/{sprites,props,renderer}.js, src/ui/{modals,devDrawer,storage}.js, src/audio/sfx.js, CLAUDE.md, MILESTONES.md.
+  - *Device Checks:* Not yet tested on real iPhone/iPad (sound unlock, Silent switch, 60 fps in Wave 10, safe-area insets).
+
+## Playtest & Tuning Log
+*(Fill in after each playtest: date, device, what felt off, what changed.)*
+
+- _Date / Device:_ ...
+  - *Felt:* ...
+  - *Tuned:* ...

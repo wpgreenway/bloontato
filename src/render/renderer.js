@@ -1,7 +1,10 @@
-import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwnycod';
-import { ENEMIES } from '../data/enemies.js?v=mxwnycod';
-import { TURRETS } from '../data/turrets.js?v=mxwnycod';
-import { drawHero, drawEnemy, drawShot, drawPickup, drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './sprites.js?v=mxwnycod';
+import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwswkkm';
+import { ENEMIES } from '../data/enemies.js?v=mxwswkkm';
+import { TURRETS } from '../data/turrets.js?v=mxwswkkm';
+import { drawHero, drawEnemy, drawShot, drawPickup, sparkle } from './sprites.js?v=mxwswkkm';
+import { drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './props.js?v=mxwswkkm';
+
+const BLEED = '#3f9a52';  // matches the body background in styles.css
 
 export function createRenderer(canvas, input) {
   const ctx = canvas.getContext('2d');
@@ -51,6 +54,28 @@ export function createRenderer(canvas, input) {
     for (const f of s.fx) drawFx(ctx, f);
     for (const sh of s.shells) drawShell(ctx, sh);
     drawHero(ctx, s.hero, t);
+    parts(s.vfx.parts);
+    nums(s.vfx.nums);
+  }
+
+  function parts(list) {  // sparkles, bursts and confetti (pool is capped in core/fx.js)
+    for (const p of list) {
+      ctx.globalAlpha = Math.min(1, p.t / p.max * 1.6); ctx.fillStyle = p.c;
+      if (p.kind === 'conf') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r); ctx.restore(); }
+      else if (p.kind === 'star') sparkle(ctx, p.x, p.y, p.r * 1.8);
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function nums(list) {  // floating damage numbers
+    ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#111';
+    for (const n of list) {
+      const k = n.t / n.max;
+      ctx.globalAlpha = Math.min(1, k * 2.5); ctx.font = `900 ${n.big ? 26 : 18}px "Trebuchet MS", system-ui, sans-serif`;
+      ctx.fillStyle = n.big ? '#ffd23f' : '#fff'; ctx.strokeText(n.text, n.x, n.y); ctx.fillText(n.text, n.x, n.y);
+    }
+    ctx.globalAlpha = 1;
   }
 
   function stick() {
@@ -70,8 +95,9 @@ export function createRenderer(canvas, input) {
     draw(s, ui = {}) {
       const t = performance.now() / 1000;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = '#1b2a41'; ctx.fillRect(0, 0, W, H);
-      ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+      ctx.fillStyle = BLEED; ctx.fillRect(0, 0, W, H);  // full-bleed fill behind the letterboxed arena
+      const sh = s.vfx.shake * scale, jx = sh ? (Math.random() - 0.5) * 2 * sh : 0, jy = sh ? (Math.random() - 0.5) * 2 * sh : 0;
+      ctx.save(); ctx.translate(ox + jx, oy + jy); ctx.scale(scale, scale);
       ctx.beginPath(); ctx.rect(0, 0, ARENA.w, ARENA.h); ctx.clip();
       arena(s, t, ui);
       ctx.restore();

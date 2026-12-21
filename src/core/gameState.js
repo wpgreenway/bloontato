@@ -1,6 +1,7 @@
-import { CORE, HERO, XP, PADS, START_COINS } from '../data/config.js?v=mxwnycod';
-import { STARTER_WEAPON } from '../data/weapons.js?v=mxwnycod';
-import { makeRng } from './rng.js?v=mxwnycod';
+import { CORE, HERO, XP, PADS, START_COINS } from '../data/config.js?v=mxwswkkm';
+import { STARTER_WEAPON } from '../data/weapons.js?v=mxwswkkm';
+import { makeRng } from './rng.js?v=mxwswkkm';
+import { initVfx } from './fx.js?v=mxwswkkm';
 
 export function createState(seed = (Math.random() * 1e9) | 0) {
   return {
@@ -14,6 +15,7 @@ export function createState(seed = (Math.random() * 1e9) | 0) {
     enemies: [], shots: [], pickups: [], kills: 0,
     pads: PADS.map(() => null), shells: [], fx: [],
     tech: { dmg: 1, range: 1, coins: 0 },  // Turret Tech upgrades
+    vfx: initVfx(),
     picks: [], pick: null,                 // pending pick sources ('level' | 'wave') and the one on screen
   };
 }

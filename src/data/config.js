@@ -21,3 +21,6 @@ export const PADS = [
 // r = drawn radius, hitR = generous tap radius (logical px), nearR = walk-near radius
 export const PAD = { r: 28, hitR: 66, nearR: 56 };
 export const MAX_DT = 0.05;
+// Phase 4 juice caps & feel (tune here, not in render code)
+export const VFX = { maxParticles: 150, maxNumbers: 40, maxEvents: 24, numLife: 0.8, maxShake: 14, shakeDecay: 40,
+  confettiWave: 70, confettiWin: 150 };
