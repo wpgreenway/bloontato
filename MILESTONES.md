@@ -89,3 +89,5 @@ Execute **one phase per session**. Stop after verification so each milestone can
   - *What changed:* Added turrets.js (Zap/Frost/Boom Lv1-3, 75% sell), Tin Bots + Waves 4-5, prep↔wave machine with START WAVE, 6 pads with tap/walk-near Build/Upgrade/Sell popover and range ring, turret firing, chill tint, new sprites/FX.
   - *Verified:* `node --check` on all JS; temp headless script (deleted) covered phases, coin math, bot spawns, all 3 turret attacks, Wave 5 win, reset, no NaN; Playwright phone-size smoke test had no console errors.
   - *Known gaps / iPad checks:* Not tested on a real iPhone/iPad; turret balance is untuned; hero blaster is weak vs armor (by design); building is prep-only.
+
+- **2026-12-21 / Tooling:** Added `bump-version.mjs` (run `node bump-version.mjs` before each push) to rewrite `?v=` cache-busters on all relative imports, script and stylesheet tags.

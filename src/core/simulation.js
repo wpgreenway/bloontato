@@ -1,8 +1,8 @@
-import { PATH, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL } from '../data/config.js';
-import { TURRETS, SELL_REFUND } from '../data/turrets.js';
-import { ENEMIES } from '../data/enemies.js';
-import { WAVES } from '../data/waves.js';
-import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js';
+import { PATH, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL } from '../data/config.js?v=mxwno48i';
+import { TURRETS, SELL_REFUND } from '../data/turrets.js?v=mxwno48i';
+import { ENEMIES } from '../data/enemies.js?v=mxwno48i';
+import { WAVES } from '../data/waves.js?v=mxwno48i';
+import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js?v=mxwno48i';
 
 const CUM = [0];
 for (let i = 1; i < PATH.length; i++)

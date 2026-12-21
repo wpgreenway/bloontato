@@ -1,6 +1,6 @@
-import { CORE, HERO, XP, PADS, START_COINS } from '../data/config.js';
-import { STARTER_WEAPON } from '../data/weapons.js';
-import { makeRng } from './rng.js';
+import { CORE, HERO, XP, PADS, START_COINS } from '../data/config.js?v=mxwno48i';
+import { STARTER_WEAPON } from '../data/weapons.js?v=mxwno48i';
+import { makeRng } from './rng.js?v=mxwno48i';
 
 export function createState(seed = (Math.random() * 1e9) | 0) {
   return {

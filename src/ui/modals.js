@@ -1,5 +1,5 @@
-import { TURRETS, TURRET_ORDER } from '../data/turrets.js';
-import { upgradeCost, sellValue } from '../core/simulation.js';
+import { TURRETS, TURRET_ORDER } from '../data/turrets.js?v=mxwno48i';
+import { upgradeCost, sellValue } from '../core/simulation.js?v=mxwno48i';
 
 // hooks: { build(i, type), upgrade(i), sell(i), close(), anchor(i) -> [clientX, clientY, scale] }
 export function createModals(onPlay, hooks) {

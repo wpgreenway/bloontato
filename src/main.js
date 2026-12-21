@@ -1,10 +1,10 @@
-import { MAX_DT, PADS } from './data/config.js';
-import { createState } from './core/gameState.js';
-import { startWave, tick, padAt, padNear, buildTurret, upgradeTurret, sellTurret } from './core/simulation.js';
-import { createInput } from './input/inputManager.js';
-import { createRenderer } from './render/renderer.js';
-import { createHud } from './ui/hud.js';
-import { createModals } from './ui/modals.js';
+import { MAX_DT, PADS } from './data/config.js?v=mxwno48i';
+import { createState } from './core/gameState.js?v=mxwno48i';
+import { startWave, tick, padAt, padNear, buildTurret, upgradeTurret, sellTurret } from './core/simulation.js?v=mxwno48i';
+import { createInput } from './input/inputManager.js?v=mxwno48i';
+import { createRenderer } from './render/renderer.js?v=mxwno48i';
+import { createHud } from './ui/hud.js?v=mxwno48i';
+import { createModals } from './ui/modals.js?v=mxwno48i';
 
 const canvas = document.getElementById('canvas');
 const input = createInput(canvas);

@@ -1,7 +1,7 @@
-import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js';
-import { ENEMIES } from '../data/enemies.js';
-import { TURRETS } from '../data/turrets.js';
-import { drawHero, drawEnemy, drawShot, drawPickup, drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './sprites.js';
+import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwno48i';
+import { ENEMIES } from '../data/enemies.js?v=mxwno48i';
+import { TURRETS } from '../data/turrets.js?v=mxwno48i';
+import { drawHero, drawEnemy, drawShot, drawPickup, drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './sprites.js?v=mxwno48i';
 
 export function createRenderer(canvas, input) {
   const ctx = canvas.getContext('2d');

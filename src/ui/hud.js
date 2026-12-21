@@ -1,4 +1,4 @@
-import { WAVES } from '../data/waves.js';
+import { WAVES } from '../data/waves.js?v=mxwno48i';
 
 export function createHud() {
   const $ = id => document.getElementById(id);

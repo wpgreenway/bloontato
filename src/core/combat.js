@@ -1,7 +1,7 @@
-import { HERO, DROP, XP, PADS } from '../data/config.js';
-import { TURRETS } from '../data/turrets.js';
-import { ENEMIES } from '../data/enemies.js';
-import { WEAPONS } from '../data/weapons.js';
+import { HERO, DROP, XP, PADS } from '../data/config.js?v=mxwno48i';
+import { TURRETS } from '../data/turrets.js?v=mxwno48i';
+import { ENEMIES } from '../data/enemies.js?v=mxwno48i';
+import { WEAPONS } from '../data/weapons.js?v=mxwno48i';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
