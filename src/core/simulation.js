@@ -1,8 +1,9 @@
-import { PATH, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL } from '../data/config.js?v=mxwno48i';
-import { TURRETS, SELL_REFUND } from '../data/turrets.js?v=mxwno48i';
-import { ENEMIES } from '../data/enemies.js?v=mxwno48i';
-import { WAVES } from '../data/waves.js?v=mxwno48i';
-import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js?v=mxwno48i';
+import { PATH, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL } from '../data/config.js?v=mxwnycod';
+import { TURRETS, SELL_REFUND } from '../data/turrets.js?v=mxwnycod';
+import { ENEMIES } from '../data/enemies.js?v=mxwnycod';
+import { WAVES } from '../data/waves.js?v=mxwnycod';
+import { nextPick } from './picks.js?v=mxwnycod';
+import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js?v=mxwnycod';
 
 const CUM = [0];
 for (let i = 1; i < PATH.length; i++)
@@ -28,7 +29,9 @@ export function startWave(s) {
 
 function spawn(s, type) {
   const d = ENEMIES[type], p = posAt(0);
-  s.enemies.push({ id: s.nextId++, type, hp: d.hp, r: d.r, x: p.x, y: p.y, dist: 0, flash: 0, slow: 0, slowT: 0, vx: 0, vy: 0 });
+  s.enemies.push({ id: s.nextId++, type, hp: d.hp, r: d.r, x: p.x, y: p.y, dist: 0, flash: 0, slow: 0, slowT: 0, vx: 0, vy: 0,
+    kb: 0, sg: 0, sc: d.surge ? d.surge.every : 0 });
+  if (d.boss) s.banner = { text: '⚠ ' + d.name + ' appears!', t: 2.2 };
 }
 
 function moveHero(s, input, dt) {
@@ -47,8 +50,19 @@ function moveEnemies(s, dt) {
   for (const e of s.enemies) {
     e.flash = Math.max(0, e.flash - dt);
     e.slowT = Math.max(0, e.slowT - dt);
-    const ox = e.x, oy = e.y;
-    e.dist += ENEMIES[e.type].speed * (e.slowT > 0 ? 1 - e.slow : 1) * dt;
+    const ox = e.x, oy = e.y, def = ENEMIES[e.type];
+    let sp = def.speed;
+    const g = def.surge;
+    if (g) {  // boss surge cycle: 0 walk -> 1 telegraph (rears back) -> 2 speed burst -> 0
+      e.sc -= dt;
+      if (e.sc <= 0) {
+        e.sg = (e.sg + 1) % 3; e.sc = [g.every, g.telegraph, g.dur][e.sg];
+        if (e.sg === 1) s.banner = { text: '⚠ ' + def.name + ' is charging!', t: 1.4 };
+      }
+      sp *= e.sg === 1 ? g.windup : e.sg === 2 ? g.mul : 1;
+    }
+    if (e.kb > 0) { const k = Math.min(e.kb, 500 * dt); e.kb -= k; e.dist = Math.max(0, e.dist - k); }
+    e.dist += sp * (e.slowT > 0 ? 1 - e.slow * (def.slowResist ?? 1) : 1) * dt;
     if (e.dist >= PATH_LEN) {
       s.core.hp = Math.max(0, s.core.hp - ENEMIES[e.type].contact);
       e.hp = 0; e.reached = true;
@@ -62,6 +76,8 @@ function moveEnemies(s, dt) {
 
 export function tick(s, input, dt) {
   if (s.result) return;
+  nextPick(s);
+  if (s.pick) return;  // an upgrade modal is open: combat is paused
   s.time += dt;
   if (s.banner && (s.banner.t -= dt) <= 0) s.banner = null;
   moveHero(s, input, dt);
@@ -78,11 +94,11 @@ export function tick(s, input, dt) {
   updatePickups(s, dt);
   if (s.core.hp <= 0) { s.result = 'lose'; return; }
   if (s.phase === 'wave' && !s.queue.length && !s.enemies.length) {
-    const bonus = WAVES[s.wave - 1].bonusCoins;
+    const bonus = WAVES[s.wave - 1].bonusCoins + s.tech.coins;
     s.coins += bonus;
     if (s.hero.koT <= 0) s.hero.hp = Math.min(s.hero.maxHp, s.hero.hp + Math.ceil(s.hero.maxHp * WAVE_CLEAR_HEAL));
     if (s.wave >= WAVES.length) { s.result = 'win'; return; }
-    s.wave++; s.phase = 'prep';
+    s.wave++; s.phase = 'prep'; s.picks.push('wave');
     s.banner = { text: 'Wave Clear! +' + bonus + ' 🪙', t: 3 };
   }
 }

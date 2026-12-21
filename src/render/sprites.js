@@ -23,7 +23,9 @@ export function drawEnemy(ctx, e, def, t) {
   ctx.save(); ctx.translate(e.x, e.y);
   const wob = Math.sin(t * 14 + e.id) * 2;
   const fill = e.flash > 0 ? '#fff' : def.color;
-  if (e.type === 'bug') {
+  if (def.boss) { ctx.save(); drawBoss(ctx, e, def, t); ctx.restore(); }
+  else if (e.type === 'dragon') drawDragon(ctx, e, def, t, fill);
+  else if (e.type === 'bug') {
     ctx.strokeStyle = OUT; ctx.lineWidth = 3;
     for (const s of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(s * 7, 4); ctx.lineTo(s * 13, 12 + wob * s); ctx.stroke(); }
     ctx.beginPath(); ctx.ellipse(0, 0, 13, 11, 0, 0, 7); body(ctx, fill);
@@ -54,7 +56,53 @@ export function drawEnemy(ctx, e, def, t) {
   ctx.restore();
 }
 
+// Mini Drake: winged silhouette hovering over a ground shadow
+function drawDragon(ctx, e, def, t, fill) {
+  ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.ellipse(0, 20, 17, 6, 0, 0, 7); ctx.fillStyle = OUT; ctx.fill(); ctx.globalAlpha = 1;
+  ctx.save(); ctx.translate(0, -14 + Math.sin(t * 3 + e.id) * 3);
+  const fl = Math.sin(t * 11 + e.id);
+  for (const d of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(d * 6, -4); ctx.lineTo(d * 36, -20 - fl * 11); ctx.lineTo(d * 27, -2 - fl * 5);
+    ctx.lineTo(d * 31, 8 - fl * 4); ctx.lineTo(d * 8, 8); ctx.closePath(); body(ctx, e.flash > 0 ? '#fff' : '#ff8a80', 3);
+  }
+  ctx.beginPath(); ctx.moveTo(-5, 10); ctx.lineTo(0, 26); ctx.lineTo(5, 10); ctx.closePath(); body(ctx, fill, 2);
+  ctx.beginPath(); ctx.ellipse(0, 2, 14, 15, 0, 0, 7); body(ctx, fill);
+  ctx.beginPath(); ctx.ellipse(0, 8, 8, 8, 0, 0, 7); body(ctx, '#ffcc80', 2);
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 8, -12); ctx.lineTo(d * 13, -22); ctx.lineTo(d * 3, -14); ctx.closePath(); body(ctx, '#fff3c4', 2); }
+  circle(ctx, -5, -6, 3.5, '#fff'); circle(ctx, 5, -6, 3.5, '#fff'); circle(ctx, -5, -6, 1.4, OUT); circle(ctx, 5, -6, 1.4, OUT);
+  ctx.restore();
+}
+
+// Super Villains: oversized cape + crown/helm; telegraph ring + "!" before a speed surge, speed lines during it
+function drawBoss(ctx, e, def, t) {
+  const k = def.r / 34, volt = e.type === 'volt';
+  if (e.sg === 1) {
+    ctx.globalAlpha = 0.35 + 0.3 * Math.sin(t * 24); circle(ctx, 0, 0, def.r + 14, '#ff3b30'); ctx.globalAlpha = 1;
+    ctx.translate(Math.sin(t * 50) * 2, 0);
+  }
+  ctx.scale(k, k);
+  if (e.sg === 2) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(-40, i * 18); ctx.lineTo(-62 - (i & 1) * 10, i * 18); ctx.stroke(); } }
+  const fill = e.flash > 0 ? '#fff' : def.color, bob = Math.sin(t * 5 + e.id) * 2;
+  ctx.beginPath(); ctx.moveTo(-14, -10); ctx.lineTo(-40, 30 + bob); ctx.lineTo(-12, 22); ctx.lineTo(0, 34); ctx.lineTo(12, 22); ctx.lineTo(40, 30 + bob); ctx.lineTo(14, -10); ctx.closePath();
+  body(ctx, volt ? '#2a7de1' : '#b3123f', 4);
+  circle(ctx, 0, 4, 28, fill);
+  if (volt) { ctx.beginPath(); ctx.moveTo(4, -8); ctx.lineTo(-8, 6); ctx.lineTo(0, 6); ctx.lineTo(-5, 20); ctx.lineTo(10, 2); ctx.lineTo(2, 2); ctx.closePath(); body(ctx, '#fff', 2); }
+  else { ctx.beginPath(); ctx.rect(-14, 6, 28, 12); body(ctx, '#2d1b4e', 3); ctx.fillStyle = '#ff5252'; for (const x of [-9, -2, 5]) ctx.fillRect(x, 9, 4, 6); }
+  circle(ctx, 0, -20, 15, volt ? '#ffd9b3' : '#9ad1a0');
+  ctx.beginPath(); ctx.rect(-12, -24, 24, 7); body(ctx, '#111', 2);
+  ctx.fillStyle = e.sg === 1 ? '#ff3b30' : '#fff'; ctx.fillRect(-9, -23, 7, 4); ctx.fillRect(2, -23, 7, 4);
+  ctx.beginPath();  // crown / spiked helm
+  ctx.moveTo(-14, -32); ctx.lineTo(-14, -46); ctx.lineTo(-7, -38); ctx.lineTo(0, -50); ctx.lineTo(7, -38); ctx.lineTo(14, -46); ctx.lineTo(14, -32); ctx.closePath();
+  body(ctx, volt ? '#ffd23f' : '#c0c7d1', 3);
+  if (e.sg === 1) { ctx.fillStyle = '#ff3b30'; ctx.font = '900 34px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeText('!', 0, -56); ctx.fillText('!', 0, -56); }
+}
+
 export function drawShot(ctx, p) {
+  if (p.kind === 'shield') {  // spinning comic shield disc
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.x * 0.06 + p.y * 0.06);
+    circle(ctx, 0, 0, p.r, '#e63946'); circle(ctx, 0, 0, p.r * 0.62, '#fff'); circle(ctx, 0, 0, p.r * 0.34, '#2a7de1');
+    ctx.restore(); return;
+  }
   ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); body(ctx, '#7df9ff', 2);
 }
 
@@ -148,6 +196,17 @@ export function drawFx(ctx, f) {
     ctx.globalAlpha = a * 0.5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * prog, 0, 7);
     ctx.fillStyle = '#bff0ff'; ctx.fill();
     ctx.globalAlpha = a; ctx.lineWidth = 5; ctx.strokeStyle = '#4fc3f7'; ctx.stroke();
+  } else if (f.kind === 'beam') {  // Freeze Beam ray
+    ctx.lineCap = 'round'; ctx.globalAlpha = a;
+    ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x2, f.y2);
+    ctx.strokeStyle = '#111'; ctx.lineWidth = f.w * 2 + 6; ctx.stroke();
+    ctx.strokeStyle = '#7fdcff'; ctx.lineWidth = f.w * 2; ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = f.w * 0.7; ctx.stroke();
+  } else if (f.kind === 'sonic') {  // Sonic Boom expanding ring
+    const r = f.r * (0.2 + 0.8 * prog);
+    ctx.globalAlpha = a * 0.2; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.globalAlpha = a; ctx.lineWidth = 9; ctx.strokeStyle = '#111'; ctx.stroke();
+    ctx.lineWidth = 5; ctx.strokeStyle = '#ffd23f'; ctx.stroke();
   } else {  // Boom Mortar AoE blast ring
     const r = f.r * (0.35 + 0.65 * prog);
     ctx.globalAlpha = a * 0.55; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 7); ctx.fillStyle = '#ffb347'; ctx.fill();
