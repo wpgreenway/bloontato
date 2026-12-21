@@ -5,15 +5,15 @@ Execute **one phase per session**. Stop after verification so each milestone can
 ---
 
 ## Phase 1 — Playable Core Loop (Arena, Hero, Auto-Fire & Waves 1–3)
-**Status:** Not Started  
+**Status:** Complete  
 **Goal:** A fun, tap-to-play browser slice right away—move the Hero around a bright plaza, auto-blast Bugs and Goblins marching down the lane, scoop Coins/XP, defend the HQ Core, and cleanly Restart.
 
-- [ ] Set up `index.html`, `styles.css` (touch locks, rounded system font, `>=48px` buttons), and `src/main.js` with clamped `dt`, DPR scaling (`<=2`), and `visibilitychange` pause.
-- [ ] Build `src/data/config.js`, `enemies.js` (**Bugs** & **Goblins**), `weapons.js` (**Power Blaster** starter), and `waves.js` (Waves 1–3 stubbed cleanly for Phase 1; structure ready for Waves 1–10).
-- [ ] Build pure simulation in `src/core/` (`gameState.js`, `simulation.js`, `combat.js`) covering lane movement, Hero movement inside arena bounds, auto-aim/auto-fire nearest target, Coins & XP drops with magnet pull, HQ Core HP (`20`), Hero 4s recover state, Wave Clear bonus coins, and clean Restart.
-- [ ] Build `src/input/inputManager.js` (floating left virtual thumbstick for touch + `WASD`/Arrows fallback).
-- [ ] Build `src/render/` with readable comic plaza road, portal, HQ Core, Hero (cape + simple walk bob), Bugs, Goblins, projectiles, and pickups (all relative paths `./`).
-- [ ] Build minimal `src/ui/` Title overlay (**PLAY** button), top HUD pills (Wave, Core HP, Hero HP, Coins, XP bar), and Win (after Wave 3 placeholder) / Defeat overlay with **Play Again**.
+- [x] Set up `index.html`, `styles.css` (touch locks, rounded system font, `>=48px` buttons), and `src/main.js` with clamped `dt`, DPR scaling (`<=2`), and `visibilitychange` pause.
+- [x] Build `src/data/config.js`, `enemies.js` (**Bugs** & **Goblins**), `weapons.js` (**Power Blaster** starter), and `waves.js` (Waves 1–3 stubbed cleanly for Phase 1; structure ready for Waves 1–10).
+- [x] Build pure simulation in `src/core/` (`gameState.js`, `simulation.js`, `combat.js`) covering lane movement, Hero movement inside arena bounds, auto-aim/auto-fire nearest target, Coins & XP drops with magnet pull, HQ Core HP (`20`), Hero 4s recover state, Wave Clear bonus coins, and clean Restart.
+- [x] Build `src/input/inputManager.js` (floating left virtual thumbstick for touch + `WASD`/Arrows fallback).
+- [x] Build `src/render/` with readable comic plaza road, portal, HQ Core, Hero (cape + simple walk bob), Bugs, Goblins, projectiles, and pickups (all relative paths `./`).
+- [x] Build minimal `src/ui/` Title overlay (**PLAY** button), top HUD pills (Wave, Core HP, Hero HP, Coins, XP bar), and Win (after Wave 3 placeholder) / Defeat overlay with **Play Again**.
 
 **Playtest Gate (iPad):** Open link → tap PLAY → drag thumbstick smoothly without Safari scrolling/zooming → watch Power Blaster auto-fire & Coins magnetize → finish Wave 3 or let Core fall → Play Again resets cleanly.
 
@@ -79,3 +79,8 @@ Execute **one phase per session**. Stop after verification so each milestone can
   - *What changed:* ...
   - *Verified:* ...
   - *Known gaps / iPad checks:* ...
+
+- **2026-12-21 / Phase 1:**
+  - *What changed:* Added index.html, styles.css, and src/ (main, core, data, input, render, ui) for the arena, hero, auto-fire, Bugs/Goblins, drops, HUD, and Title/Win/Defeat overlays.
+  - *Verified:* `node --check` on all JS; headless ticks showed spawns, hits, drops, wave clear, Win, hero KO/revive, restart reset, and no NaN.
+  - *Known gaps / iPad checks:* Not yet tested on a real iPad; waves auto-advance after a 3s break (no Prep/Start button until Phase 2); level-ups only heal (cards in Phase 3).
