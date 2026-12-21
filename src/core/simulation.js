@@ -1,7 +1,8 @@
-import { PATH, ARENA, HERO, WAVE_BREAK } from '../data/config.js';
+import { PATH, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL } from '../data/config.js';
+import { TURRETS, SELL_REFUND } from '../data/turrets.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WAVES } from '../data/waves.js';
-import { fireHero, updateShots, updatePickups, heroContact, reviveHero } from './combat.js';
+import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js';
 
 const CUM = [0];
 for (let i = 1; i < PATH.length; i++)
@@ -21,13 +22,13 @@ export function startWave(s) {
   for (const g of def.groups)
     for (let i = 0; i < g.count; i++) s.queue.push({ at: g.delay + i * g.interval, type: g.type });
   s.queue.sort((a, b) => a.at - b.at);
-  s.waveT = 0; s.phase = 'wave';
+  s.waveT = 0; s.phase = 'wave'; s.banner = null;
   s.banner = { text: 'Wave ' + s.wave, t: 1.5 };
 }
 
 function spawn(s, type) {
   const d = ENEMIES[type], p = posAt(0);
-  s.enemies.push({ id: s.nextId++, type, hp: d.hp, r: d.r, x: p.x, y: p.y, dist: 0, flash: 0 });
+  s.enemies.push({ id: s.nextId++, type, hp: d.hp, r: d.r, x: p.x, y: p.y, dist: 0, flash: 0, slow: 0, slowT: 0, vx: 0, vy: 0 });
 }
 
 function moveHero(s, input, dt) {
@@ -45,11 +46,16 @@ function moveHero(s, input, dt) {
 function moveEnemies(s, dt) {
   for (const e of s.enemies) {
     e.flash = Math.max(0, e.flash - dt);
-    e.dist += ENEMIES[e.type].speed * dt;
+    e.slowT = Math.max(0, e.slowT - dt);
+    const ox = e.x, oy = e.y;
+    e.dist += ENEMIES[e.type].speed * (e.slowT > 0 ? 1 - e.slow : 1) * dt;
     if (e.dist >= PATH_LEN) {
       s.core.hp = Math.max(0, s.core.hp - ENEMIES[e.type].contact);
       e.hp = 0; e.reached = true;
-    } else Object.assign(e, posAt(e.dist));
+    } else {
+      Object.assign(e, posAt(e.dist));
+      if (dt > 0) { e.vx = (e.x - ox) / dt; e.vy = (e.y - oy) / dt; }
+    }
   }
   s.enemies = s.enemies.filter(e => e.hp > 0);
 }
@@ -63,9 +69,10 @@ export function tick(s, input, dt) {
   if (s.phase === 'wave') {
     s.waveT += dt;
     while (s.queue.length && s.queue[0].at <= s.waveT) spawn(s, s.queue.shift().type);
-  } else if ((s.breakT -= dt) <= 0) { s.wave++; startWave(s); }
+  }
   moveEnemies(s, dt);
   fireHero(s, dt);
+  updateTurrets(s, dt);
   updateShots(s, dt);
   heroContact(s, dt);
   updatePickups(s, dt);
@@ -73,9 +80,47 @@ export function tick(s, input, dt) {
   if (s.phase === 'wave' && !s.queue.length && !s.enemies.length) {
     const bonus = WAVES[s.wave - 1].bonusCoins;
     s.coins += bonus;
-    s.hero.hp = Math.min(s.hero.maxHp, s.hero.hp + Math.ceil(s.hero.maxHp * 0.2));
+    if (s.hero.koT <= 0) s.hero.hp = Math.min(s.hero.maxHp, s.hero.hp + Math.ceil(s.hero.maxHp * WAVE_CLEAR_HEAL));
     if (s.wave >= WAVES.length) { s.result = 'win'; return; }
-    s.phase = 'break'; s.breakT = WAVE_BREAK;
-    s.banner = { text: 'Wave Clear! +' + bonus, t: WAVE_BREAK };
+    s.wave++; s.phase = 'prep';
+    s.banner = { text: 'Wave Clear! +' + bonus + ' 🪙', t: 3 };
   }
+}
+
+// ---- Build pads & turret economy (prep phase only) ----
+export function padAt(x, y) {
+  let best = -1, bd = PAD.hitR;
+  PADS.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+export function padNear(h) {
+  if (h.koT > 0) return -1;
+  let best = -1, bd = PAD.nearR;
+  PADS.forEach((p, i) => { const d = Math.hypot(p.x - h.x, p.y - h.y); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+export const upgradeCost = t => (t.lv < TURRETS[t.type].levels.length ? TURRETS[t.type].levels[t.lv].cost : null);
+export const sellValue = t => Math.floor(t.invested * SELL_REFUND);
+
+export function buildTurret(s, i, type) {
+  const def = TURRETS[type];
+  if (s.phase !== 'prep' || !def || s.pads[i]) return false;
+  const c = def.levels[0].cost;
+  if (s.coins < c) return false;
+  s.coins -= c; s.pads[i] = { type, lv: 1, cd: 0, invested: c, aim: 0 };
+  return true;
+}
+export function upgradeTurret(s, i) {
+  const t = s.pads[i];
+  if (s.phase !== 'prep' || !t) return false;
+  const c = upgradeCost(t);
+  if (c === null || s.coins < c) return false;
+  s.coins -= c; t.lv++; t.invested += c;
+  return true;
+}
+export function sellTurret(s, i) {
+  const t = s.pads[i];
+  if (s.phase !== 'prep' || !t) return false;
+  s.coins += sellValue(t); s.pads[i] = null;
+  return true;
 }

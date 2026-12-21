@@ -4,29 +4,37 @@ const KEYS = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', Ar
 export function createInput(canvas) {
   const keys = new Set();
   const stick = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
+  const api = { onTap: null };
+  let down = null;
   const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 
   canvas.addEventListener('pointerdown', e => {
     if (stick.active) return;
     const [x, y] = local(e);
     Object.assign(stick, { active: true, id: e.pointerId, ox: x, oy: y, x, y });
+    down = { id: e.pointerId, x, y, t: performance.now(), moved: false };
     canvas.setPointerCapture?.(e.pointerId);
     e.preventDefault();
   });
   canvas.addEventListener('pointermove', e => {
     if (!stick.active || e.pointerId !== stick.id) return;
     [stick.x, stick.y] = local(e);
+    if (down && Math.hypot(stick.x - down.x, stick.y - down.y) > 12) down.moved = true;
     e.preventDefault();
   });
-  const end = e => { if (e.pointerId === stick.id) { stick.active = false; stick.id = null; } };
-  canvas.addEventListener('pointerup', end);
+  const end = e => { if (e.pointerId === stick.id) { stick.active = false; stick.id = null; down = null; } };
+  // a quick, barely-moving press counts as a tap (pad hit testing) as well as a stick touch
+  canvas.addEventListener('pointerup', e => {
+    if (down && e.pointerId === down.id && !down.moved && performance.now() - down.t < 450) api.onTap?.(down.x, down.y);
+    end(e);
+  });
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   window.addEventListener('keydown', e => { if (KEYS[e.code]) { keys.add(KEYS[e.code]); e.preventDefault(); } });
   window.addEventListener('keyup', e => keys.delete(KEYS[e.code]));
   window.addEventListener('blur', () => { keys.clear(); stick.active = false; });
 
-  return {
+  return Object.assign(api, {
     stick, stickR: STICK_R,
     read() {
       let x = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0);
@@ -37,6 +45,6 @@ export function createInput(canvas) {
       }
       return { x, y };
     },
-    reset() { keys.clear(); stick.active = false; },
-  };
+    reset() { keys.clear(); stick.active = false; down = null; },
+  });
 }
