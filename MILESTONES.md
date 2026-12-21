@@ -113,3 +113,20 @@ Execute **one phase per session**. Stop after verification so each milestone can
   - *Tuned:* ...
 
 - **2026-12-21 / Phase 4 follow-up:** Portrait is now playable (rotate overlay removed; portrait zooms to ~640 logical px wide and the camera follows the Hero; cards stack vertically). Added `manifest.webmanifest` + black-translucent status bar for Add to Home Screen (fullscreen, no Safari bars). Level-up XP curve now scaled by `XP.mult = 3.5` in `config.js` (`xpToNext()`); full leveling revamp still pending.
+## Phase 5 — Central Plaza, 4-Side Edge Spawns, 8 Pads & Cover Props
+**Status:** Not Started  
+**Goal:** Replace the single left-to-right road with a chaotic central-defense plaza where enemies converge from all 4 directions and the map perimeter, supported by 8 fixed build pads and walk-around cover props ready for Phase 6 enemy lasers.
+
+- [ ] Move HQ Power Core to the center `(600, 350)` in `src/data/config.js`.
+- [ ] Replace the single lane with **4-direction plaza paths** (N, S, E, W converging to center) **plus** an outer-edge spawn ring for perimeter spawns on active waves.
+- [ ] Add pulsing edge warning arrows during Prep Phase indicating which sides/portals will spawn on the upcoming wave.
+- [ ] Expand fixed build pads from 6 → **8** (4 inner plaza ring pads + 4 outer flank pads) with generous tap hit radii.
+- [ ] Add **6 static cover props** (planters/bollards/barriers in `src/data/config.js`) with simple circle/rect push-out collision for Hero movement and enemy steering (no projectile blocking yet—seam ready for Phase 6).
+- [ ] Rebalance `src/data/waves.js` (Waves 1–10) to start readable on Wave 1 (1–2 sides) and escalate into 4-side + perimeter edge chaos by Waves 5–10.
+- [ ] Keep all existing turrets, Hero powers, 3-card upgrades, bosses, audio, Dev Drawer, and iPhone/iPad touch locks intact.
+
+**Playtest Gate (iPhone/iPad):** Confirm central core readability, 8 pads are easy to tap without blocking thumbstick space, walking around cover props feels smooth (no snagging), and side-to-side/top-to-bottom sprinting feels fun and chaotic without unfair instant losses.
+
+## Phase 6 — Enemy Lasers, Projectiles & Cover Blocking (Next — Do Not Build Yet)
+- [ ] Give Rogue Bots, Dragons, and Super Villains telegraphed ranged attacks / laser shots.
+- [ ] Upgrade Phase 5 cover props to block enemy projectiles/lasers so the Hero can duck behind cover.
