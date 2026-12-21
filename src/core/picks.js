@@ -1,6 +1,6 @@
 // 3-card upgrade offers: build the pool, roll cards, apply the chosen one. Pure (no DOM).
-import { WEAPONS, HERO_SLOTS, MAX_POWER_LV } from '../data/weapons.js?v=mxwt9lm9';
-import { RARITY, WAVE_LUCK, NEW_POWER_BOOST, NEW_POWER_RARITY, POWER_LV_RARITY, STATS } from '../data/upgrades.js?v=mxwt9lm9';
+import { WEAPONS, HERO_SLOTS, MAX_POWER_LV } from '../data/weapons.js?v=mxxdf8wm';
+import { RARITY, WAVE_LUCK, NEW_POWER_BOOST, NEW_POWER_RARITY, POWER_LV_RARITY, STATS } from '../data/upgrades.js?v=mxxdf8wm';
 
 function pool(s) {
   const own = s.hero.powers, c = [];

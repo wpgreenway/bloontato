@@ -15,8 +15,8 @@ A bright, comic-book **Super Hero vs. Everything** plaza defense game. Between w
 ---
 
 ## 2. Core Loop
-1. **Prep Phase (between waves):** Calm pause with no stressful countdown timer. Glowing build pads sit along the path bends. Walk near or tap a pad to build/upgrade a turret with Coins. Tap the big **START WAVE** button when ready.
-2. **Wave Phase (combat):** Enemies spawn from left-side portal(s) and march along the visible lane toward the **HQ Power Core** on the right.
+1. **Prep Phase (between waves):** Calm pause with no stressful countdown timer. Glowing build pads ring the plaza. Walk near or tap a pad to build/upgrade a turret with Coins. Tap the big **START WAVE** button when ready.
+2. **Wave Phase (combat):** Enemies spawn from the lane portals and the arena perimeter and march in toward the central **HQ Power Core**.
    - The **Hero** moves freely anywhere in the arena via floating virtual thumbstick (or WASD / Arrow keys) and **auto-aims + auto-fires** all equipped powers.
    - **Turrets** auto-target and fire at enemies in range.
    - Defeated enemies burst into **Coins** (turret currency) and **XP Gems** (hero level-up) with generous magnetic pull toward the Hero.
@@ -32,8 +32,8 @@ A bright, comic-book **Super Hero vs. Everything** plaza defense game. Between w
 
 ## 3. Arena & Controls
 - **Logical coordinate space:** `1200 × 700` landscape canvas, uniformly scaled to fit any iPad/desktop viewport cleanly.
-- **Map layout (v1):** One bright city-park plaza with a single winding road (2–3 broad curves) from 1–2 left-side Villain Portals to the **HQ Power Core** on the right.
-- **Fixed Build Pads:** **6 glowing circular pads** tucked along the inside/outside corners of lane bends so turrets get strong coverage without fiddly grid dragging.
+- **Map layout (v1):** One bright central plaza with the **HQ Power Core** at the center `(600, 350)`. Four straight approach lanes (N/E/S/W) converge on it, and some enemies also spawn at random points around the arena perimeter. Six static cover props (planters, bollards, barriers) sit around the approaches; the Hero slides around them and walkers steer around them (flyers glide over). Early waves use 1–2 sides, later waves open all four plus the perimeter; Prep shows pulsing arrows for the next wave's sides.
+- **Fixed Build Pads:** **8 glowing circular pads** (4 inner plaza-corner pads + 4 outer flank pads beside the approaches) so turrets get strong coverage without fiddly grid dragging.
 - **Touch controls (iPad primary):**
   - Floating **virtual thumbstick** appears wherever you touch inside the left combat area (avoiding buttons/pads).
   - **Tap a Build Pad** directly during Prep Phase (or walk within pad range and tap the icon) to open a compact build/upgrade popover.
@@ -68,7 +68,7 @@ Players can also sell a turret back for **75% refund** if they want to swap comb
 ---
 
 ## 6. Enemy Roster (All 5 Enemy Families + Bosses)
-All v1 enemies follow the lane waypoints toward the HQ Core, keeping pathing reliable and readable while giving each family a distinct silhouette, color, speed, and reward.
+All v1 enemies walk (or fly) straight toward the HQ Core, steering around cover, keeping pathing reliable and readable while giving each family a distinct silhouette, color, speed, and reward.
 
 | Family | Variant Name | Intro Wave | Look & Silhouette | Behavior / Feel |
 | :--- | :--- | :--- | :--- | :--- |

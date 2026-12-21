@@ -1,5 +1,5 @@
 // Arena props & effects: HQ core, portal, build pads, evolving turrets, mortar shells, ability FX.
-import { OUT, body, circle } from './sprites.js?v=mxwt9lm9';
+import { OUT, body, circle } from './sprites.js?v=mxxdf8wm';
 
 export function drawCore(ctx, c, t) {
   ctx.save(); ctx.translate(c.x, c.y);

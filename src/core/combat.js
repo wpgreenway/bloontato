@@ -1,8 +1,8 @@
-import { HERO, DROP, XP, xpToNext, PADS } from '../data/config.js?v=mxwt9lm9';
-import { TURRETS } from '../data/turrets.js?v=mxwt9lm9';
-import { ENEMIES } from '../data/enemies.js?v=mxwt9lm9';
-import { WEAPONS } from '../data/weapons.js?v=mxwt9lm9';
-import { emit, addNum, burst, shake } from './fx.js?v=mxwt9lm9';
+import { HERO, DROP, XP, xpToNext, PADS } from '../data/config.js?v=mxxdf8wm';
+import { TURRETS } from '../data/turrets.js?v=mxxdf8wm';
+import { ENEMIES } from '../data/enemies.js?v=mxxdf8wm';
+import { WEAPONS } from '../data/weapons.js?v=mxxdf8wm';
+import { emit, addNum, burst, shake } from './fx.js?v=mxxdf8wm';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -58,7 +58,7 @@ const POWERS = {
     addFx(s, { kind: 'beam', x: h.x, y: h.y, x2: end.x, y2: end.y, w: w.width, t: 0.25, max: 0.25 });
     return true;
   },
-  sonic(s, h, w) {  // expanding ring: damage + knock enemies back along the lane
+  sonic(s, h, w) {  // expanding ring: damage + knock enemies back away from the Core
     if (!s.enemies.some(e => e.hp > 0 && dist(h, e) <= w.radius * 0.85 + e.r)) return false;
     for (const e of s.enemies) {
       if (e.hp <= 0 || dist(h, e) > w.radius + e.r) continue;
@@ -88,7 +88,7 @@ const addFx = (s, f) => { s.fx.push(f); if (s.fx.length > MAX_FX) s.fx.shift(); 
 function pickLead(s, from, range) {
   let best = null;
   for (const e of s.enemies)
-    if (e.hp > 0 && dist(from, e) <= range + e.r && (!best || e.dist > best.dist)) best = e;
+    if (e.hp > 0 && dist(from, e) <= range + e.r && (!best || e.toCore < best.toCore)) best = e;
   return best;
 }
 

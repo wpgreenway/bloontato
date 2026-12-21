@@ -1,12 +1,13 @@
-import { CORE, HERO, xpToNext, PADS, START_COINS } from '../data/config.js?v=mxwt9lm9';
-import { STARTER_WEAPON } from '../data/weapons.js?v=mxwt9lm9';
-import { makeRng } from './rng.js?v=mxwt9lm9';
-import { initVfx } from './fx.js?v=mxwt9lm9';
+import { CORE, HERO, xpToNext, PADS, START_COINS } from '../data/config.js?v=mxxdf8wm';
+import { STARTER_WEAPON } from '../data/weapons.js?v=mxxdf8wm';
+import { waveSides } from '../data/waves.js?v=mxxdf8wm';
+import { makeRng } from './rng.js?v=mxxdf8wm';
+import { initVfx } from './fx.js?v=mxxdf8wm';
 
 export function createState(seed = (Math.random() * 1e9) | 0) {
   return {
     rng: makeRng(seed), time: 0, result: null, phase: 'prep', wave: 1,
-    queue: [], waveT: 0, nextId: 1, banner: { text: 'Build turrets, then START WAVE!', t: 3.5 },
+    queue: [], waveT: 0, warn: waveSides(1), nextId: 1, banner: { text: 'Build turrets, then START WAVE!', t: 3.5 },
     core: { ...CORE, maxHp: CORE.hp },
     hero: { x: HERO.x, y: HERO.y, r: HERO.r, hp: HERO.hp, maxHp: HERO.hp, koT: 0, hurtT: 0,
       face: 1, moving: false, powers: [{ id: STARTER_WEAPON, lv: 1, cd: 0 }], dmgMul: 1, rateMul: 1,

@@ -1,37 +1,38 @@
-import { PATH, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL, VFX } from '../data/config.js?v=mxwt9lm9';
-import { TURRETS, SELL_REFUND } from '../data/turrets.js?v=mxwt9lm9';
-import { ENEMIES } from '../data/enemies.js?v=mxwt9lm9';
-import { WAVES } from '../data/waves.js?v=mxwt9lm9';
-import { emit, shake, confetti } from './fx.js?v=mxwt9lm9';
-import { nextPick } from './picks.js?v=mxwt9lm9';
-import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js?v=mxwt9lm9';
-
-const CUM = [0];
-for (let i = 1; i < PATH.length; i++)
-  CUM.push(CUM[i - 1] + Math.hypot(PATH[i].x - PATH[i - 1].x, PATH[i].y - PATH[i - 1].y));
-export const PATH_LEN = CUM[CUM.length - 1];
-
-export function posAt(d) {
-  let i = 1;
-  while (i < PATH.length - 1 && d > CUM[i]) i++;
-  const t = Math.min(1, Math.max(0, (d - CUM[i - 1]) / (CUM[i] - CUM[i - 1])));
-  return { x: PATH[i - 1].x + (PATH[i].x - PATH[i - 1].x) * t, y: PATH[i - 1].y + (PATH[i].y - PATH[i - 1].y) * t };
-}
+import { LANES, LANE_KEYS, SPAWN, CORE, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL, VFX } from '../data/config.js?v=mxxdf8wm';
+import { TURRETS, SELL_REFUND } from '../data/turrets.js?v=mxxdf8wm';
+import { ENEMIES } from '../data/enemies.js?v=mxxdf8wm';
+import { WAVES, waveSides } from '../data/waves.js?v=mxxdf8wm';
+import { emit, shake, confetti } from './fx.js?v=mxxdf8wm';
+import { pushOut, steer } from './cover.js?v=mxxdf8wm';
+import { nextPick } from './picks.js?v=mxxdf8wm';
+import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js?v=mxxdf8wm';
 
 export function startWave(s) {
   const def = WAVES[s.wave - 1];
   s.queue = [];
   for (const g of def.groups)
-    for (let i = 0; i < g.count; i++) s.queue.push({ at: g.delay + i * g.interval, type: g.type });
+    for (let i = 0; i < g.count; i++) s.queue.push({ at: g.delay + i * g.interval, type: g.type, from: g.from });
   s.queue.sort((a, b) => a.at - b.at);
-  s.waveT = 0; s.phase = 'wave'; s.banner = null;
+  s.waveT = 0; s.phase = 'wave'; s.warn = null;
   s.banner = { text: 'Wave ' + s.wave, t: 1.5 };
 }
 
-export function spawn(s, type) {
-  const d = ENEMIES[type], p = posAt(0);
-  s.enemies.push({ id: s.nextId++, type, hp: d.hp, r: d.r, x: p.x, y: p.y, dist: 0, flash: 0, slow: 0, slowT: 0, vx: 0, vy: 0,
-    kb: 0, sg: 0, sc: d.surge ? d.surge.every : 0 });
+// Spawn point for a side: a lane mouth ('N' 'E' 'S' 'W', small jitter) or a random point on the perimeter ('edge').
+export function spawnPoint(s, from) {
+  const w = ARENA.w, h = ARENA.h, i = SPAWN.edgeInset, c = SPAWN.edgeCorner, j = (s.rng() - 0.5) * 2 * SPAWN.jitter;
+  if (from === 'edge') {
+    const side = LANE_KEYS[(s.rng() * 4) | 0], u = s.rng();
+    return side === 'N' ? { x: c + u * (w - 2 * c), y: i } : side === 'S' ? { x: c + u * (w - 2 * c), y: h - i }
+      : side === 'W' ? { x: i, y: c + u * (h - 2 * c) } : { x: w - i, y: c + u * (h - 2 * c) };
+  }
+  const lane = LANES[from] || LANES[LANE_KEYS[(s.rng() * 4) | 0]], p = lane[0];
+  return lane[0].x === lane[1].x ? { x: p.x + j, y: p.y } : { x: p.x, y: p.y + j };
+}
+
+export function spawn(s, type, from) {
+  const d = ENEMIES[type], p = spawnPoint(s, from);
+  s.enemies.push({ id: s.nextId++, type, hp: d.hp, r: d.r, x: p.x, y: p.y, toCore: Math.hypot(CORE.x - p.x, CORE.y - p.y),
+    hx: 0, hy: 0, flash: 0, slow: 0, slowT: 0, vx: 0, vy: 0, kb: 0, sg: 0, sc: d.surge ? d.surge.every : 0 });
   if (d.boss) { s.banner = { text: '⚠ ' + d.name + ' appears!', t: 2.2 }; emit(s, 'horn'); shake(s, 8); }
 }
 
@@ -44,6 +45,12 @@ function moveHero(s, input, dt) {
   h.moving = m > 0.05;
   h.x = Math.min(ARENA.w - HERO.margin, Math.max(HERO.margin, h.x + mx * h.speed * dt));
   h.y = Math.min(ARENA.h - HERO.margin, Math.max(HERO.margin, h.y + my * h.speed * dt));
+  let po = pushOut(h.x, h.y, h.r);  // slide around cover props
+  if ((po.nx || po.ny) && m > 0.05) {  // walking straight into a prop: nudge sideways so the Hero never snags
+    const tx = -po.ny, ty = po.nx, dot = mx * tx + my * ty;
+    if (Math.abs(dot) < 0.4) { const k = (dot < 0 ? -1 : 1) * 0.6 * h.speed * dt; po = pushOut(po.x + tx * k, po.y + ty * k, h.r); }
+  }
+  h.x = po.x; h.y = po.y;
   if (Math.abs(mx) > 0.1) h.face = mx > 0 ? 1 : -1;
 }
 
@@ -63,21 +70,27 @@ function moveEnemies(s, dt) {
       }
       sp *= e.sg === 1 ? g.windup : e.sg === 2 ? g.mul : 1;
     }
-    if (e.kb > 0) { const k = Math.min(e.kb, 500 * dt); e.kb -= k; e.dist = Math.max(0, e.dist - k); }
-    e.dist += sp * (e.slowT > 0 ? 1 - e.slow * (def.slowResist ?? 1) : 1) * dt;
-    if (e.dist >= PATH_LEN) {
-      s.core.hp = Math.max(0, s.core.hp - ENEMIES[e.type].contact);
-      e.hp = 0; e.reached = true;
-    } else {
-      Object.assign(e, posAt(e.dist));
-      if (dt > 0) { e.vx = (e.x - ox) / dt; e.vy = (e.y - oy) / dt; }
+    const cx = s.core.x - e.x, cy = s.core.y - e.y, cd = Math.hypot(cx, cy) || 1;
+    if (cd <= CORE.r + e.r * 0.5) {  // reached the HQ Core
+      s.core.hp = Math.max(0, s.core.hp - def.contact);
+      e.hp = 0; e.reached = true; continue;
     }
+    // heading: straight at the Core, bent around cover (flyers glide over everything)
+    const [hx, hy] = def.flying ? [cx / cd, cy / cd] : steer(e, cx / cd, cy / cd);
+    e.hx = hx; e.hy = hy;
+    if (e.kb > 0) { const k = Math.min(e.kb, 500 * dt); e.kb -= k; e.x -= hx * k; e.y -= hy * k; }  // Sonic Boom: shove back
+    const v = sp * (e.slowT > 0 ? 1 - e.slow * (def.slowResist ?? 1) : 1) * dt;
+    e.x = Math.min(ARENA.w - 4, Math.max(4, e.x + hx * v)); e.y = Math.min(ARENA.h - 4, Math.max(4, e.y + hy * v));
+    if (!def.flying) Object.assign(e, pushOut(e.x, e.y, e.r * 0.8));
+    e.toCore = Math.hypot(s.core.x - e.x, s.core.y - e.y);
+    if (dt > 0) { e.vx = (e.x - ox) / dt; e.vy = (e.y - oy) / dt; }
   }
   s.enemies = s.enemies.filter(e => e.hp > 0);
 }
 
 export function tick(s, input, dt) {
   if (s.result) return;
+  s.warn = s.phase === 'prep' ? waveSides(s.wave) : null;  // Prep Phase warning-arrow flags
   nextPick(s);
   if (s.pick) return;  // an upgrade modal is open: combat is paused
   s.time += dt;
@@ -86,7 +99,7 @@ export function tick(s, input, dt) {
   reviveHero(s, dt);
   if (s.phase === 'wave') {
     s.waveT += dt;
-    while (s.queue.length && s.queue[0].at <= s.waveT) spawn(s, s.queue.shift().type);
+    while (s.queue.length && s.queue[0].at <= s.waveT) { const q = s.queue.shift(); spawn(s, q.type, q.from[(s.rng() * q.from.length) | 0]); }
   }
   moveEnemies(s, dt);
   fireHero(s, dt);

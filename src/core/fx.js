@@ -1,5 +1,5 @@
 // Pure juice pools (no DOM/Canvas): capped particles, floating damage numbers, screen shake, SFX event queue.
-import { VFX } from '../data/config.js?v=mxwt9lm9';
+import { VFX } from '../data/config.js?v=mxxdf8wm';
 
 export const initVfx = () => ({ parts: [], nums: [], shake: 0, ev: [] });
 

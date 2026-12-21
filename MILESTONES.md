@@ -114,19 +114,26 @@ Execute **one phase per session**. Stop after verification so each milestone can
 
 - **2026-12-21 / Phase 4 follow-up:** Portrait is now playable (rotate overlay removed; portrait zooms to ~640 logical px wide and the camera follows the Hero; cards stack vertically). Added `manifest.webmanifest` + black-translucent status bar for Add to Home Screen (fullscreen, no Safari bars). Level-up XP curve now scaled by `XP.mult = 3.5` in `config.js` (`xpToNext()`); full leveling revamp still pending.
 ## Phase 5 — Central Plaza, 4-Side Edge Spawns, 8 Pads & Cover Props
-**Status:** Not Started  
+**Status:** Complete  
 **Goal:** Replace the single left-to-right road with a chaotic central-defense plaza where enemies converge from all 4 directions and the map perimeter, supported by 8 fixed build pads and walk-around cover props ready for Phase 6 enemy lasers.
 
-- [ ] Move HQ Power Core to the center `(600, 350)` in `src/data/config.js`.
-- [ ] Replace the single lane with **4-direction plaza paths** (N, S, E, W converging to center) **plus** an outer-edge spawn ring for perimeter spawns on active waves.
-- [ ] Add pulsing edge warning arrows during Prep Phase indicating which sides/portals will spawn on the upcoming wave.
-- [ ] Expand fixed build pads from 6 → **8** (4 inner plaza ring pads + 4 outer flank pads) with generous tap hit radii.
-- [ ] Add **6 static cover props** (planters/bollards/barriers in `src/data/config.js`) with simple circle/rect push-out collision for Hero movement and enemy steering (no projectile blocking yet—seam ready for Phase 6).
-- [ ] Rebalance `src/data/waves.js` (Waves 1–10) to start readable on Wave 1 (1–2 sides) and escalate into 4-side + perimeter edge chaos by Waves 5–10.
-- [ ] Keep all existing turrets, Hero powers, 3-card upgrades, bosses, audio, Dev Drawer, and iPhone/iPad touch locks intact.
+- [x] Move HQ Power Core to the center `(600, 350)` in `src/data/config.js`.
+- [x] Replace the single lane with **4-direction plaza paths** (N, S, E, W converging to center) **plus** an outer-edge spawn ring for perimeter spawns on active waves.
+- [x] Add pulsing edge warning arrows during Prep Phase indicating which sides/portals will spawn on the upcoming wave.
+- [x] Expand fixed build pads from 6 → **8** (4 inner plaza ring pads + 4 outer flank pads) with generous tap hit radii.
+- [x] Add **6 static cover props** (planters/bollards/barriers in `src/data/config.js`) with simple circle/rect push-out collision for Hero movement and enemy steering (no projectile blocking yet—seam ready for Phase 6).
+- [x] Rebalance `src/data/waves.js` (Waves 1–10) to start readable on Wave 1 (1–2 sides) and escalate into 4-side + perimeter edge chaos by Waves 5–10.
+- [x] Keep all existing turrets, Hero powers, 3-card upgrades, bosses, audio, Dev Drawer, and iPhone/iPad touch locks intact.
 
 **Playtest Gate (iPhone/iPad):** Confirm central core readability, 8 pads are easy to tap without blocking thumbstick space, walking around cover props feels smooth (no snagging), and side-to-side/top-to-bottom sprinting feels fun and chaotic without unfair instant losses.
 
 ## Phase 6 — Enemy Lasers, Projectiles & Cover Blocking (Next — Do Not Build Yet)
 - [ ] Give Rogue Bots, Dragons, and Super Villains telegraphed ranged attacks / laser shots.
 - [ ] Upgrade Phase 5 cover props to block enemy projectiles/lasers so the Hero can duck behind cover.
+
+- **2026-12-21 / Phase 5 — Planned vs. Actual:**
+  - *Planned:* Core to (600,350), 4 lanes + perimeter spawns, Prep warning arrows, 8 pads, 6 cover props with push-out/steering, Waves 1-10 rebalance.
+  - *Actual:* All items. `config.js` now has `LANES`/`SPAWN`/`PLAZA`/`COVER` + 8 `PADS`; waves carry `from: ['N','E','S','W','edge']` per group (W1 West only, W2 W+E, W3 N/W/E, W4 all 4 lanes, W5-10 lanes + perimeter; bosses/dragons come down lanes). New `core/cover.js` (circle/AABB push-out + steering; Hero gets a sideways nudge when walking dead-on into a prop; flyers ignore cover) and `render/plaza.js` (courtyard, lanes, portals, cover art with shadows, pulsing warning arrows). `state.warn` holds N/E/S/W/edge flags during Prep.
+  - *Deviations & Why:* Enemies no longer follow a path distance (`e.dist` removed): they walk straight at the Core with steering, and turrets/"lead" targeting use `e.toCore`. Sonic Boom knocks enemies back along their heading. Enemy sprites now flip when marching west. Prop gaps kept >= 100px so bosses (Ø~70) can't wedge. Hero start moved to (600,440); N pad sits at y=140 to clear the top HUD on phones.
+  - *Verified:* `node --check` on all JS; temp headless script (deleted): Core position, 8 non-overlapping pads, 6 props, Hero push-out over a 17k-point grid (no NaN/inside-prop), Waves 1-10 spawn sides + clears, 470 perimeter walkers incl. Volt/Grime reach the Core, knockback, restart reset; Playwright 844x390 smoke had no console errors.
+  - *Known gaps / iPad checks:* Not tested on a real iPhone/iPad; wave balance with 4-way pressure is untuned; cover does not block shots yet (Phase 6).

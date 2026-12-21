@@ -35,6 +35,7 @@ export function drawEnemy(ctx, e, def, t) {
   const hit = Math.min(1, e.flash / 0.1), idle = Math.sin(t * 14 + e.id) * 0.05;
   const sx = 1 + hit * 0.2 - idle, sy = 1 - hit * 0.2 + idle;  // squash on hit, gentle stretch-bounce while walking
   ctx.save(); ctx.translate(e.x, e.y);
+  if (e.hx < 0) ctx.scale(-1, 1);  // art faces +x: flip when marching west
   if (!def.boss && e.type !== 'dragon') { ctx.translate(0, def.r); ctx.scale(sx, sy); ctx.translate(0, -def.r); }
   const wob = Math.sin(t * 14 + e.id) * 2;
   const fill = e.flash > 0 ? '#fff' : def.color;

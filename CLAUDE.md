@@ -20,6 +20,7 @@ src/
   core/                 # PURE simulation — NO window, document, Canvas, or Audio imports
     gameState.js        # Canonical state factory & clean reset
     simulation.js       # Tick update: prep/wave phases, spawns, movement, drops, upgrades
+    cover.js            # Cover-prop push-out & enemy steering (pure)
     combat.js           # Targeting, auto-fire powers, turrets, collisions, damage
     rng.js              # Simple seeded/deterministic helper if needed
   data/                 # Balance & roster tables (tune here, never hardcode in render/UI)
@@ -33,6 +34,7 @@ src/
     inputManager.js     # Left floating virtual thumbstick, WASD/Arrows, canvas tap coords
   render/
     renderer.js         # DPR-scaled viewport fit, arena, pads, particles, floating numbers
+    plaza.js            # Courtyard, lanes, cover props, Prep warning arrows
     sprites.js          # Vector comic drawing for hero, turrets, enemies, bosses, pickups
   audio/
     sfx.js              # Lazy-unlocked Web Audio synth SFX + mute state

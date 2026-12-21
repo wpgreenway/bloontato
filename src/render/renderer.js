@@ -1,8 +1,9 @@
-import { ARENA, PATH, ROAD_WIDTH, PADS, PAD } from '../data/config.js?v=mxwt9lm9';
-import { ENEMIES } from '../data/enemies.js?v=mxwt9lm9';
-import { TURRETS } from '../data/turrets.js?v=mxwt9lm9';
-import { drawHero, drawEnemy, drawShot, drawPickup, sparkle } from './sprites.js?v=mxwt9lm9';
-import { drawCore, drawPortal, drawPad, drawTurret, drawShell, drawFx } from './props.js?v=mxwt9lm9';
+import { ARENA, PADS, PAD } from '../data/config.js?v=mxxdf8wm';
+import { ENEMIES } from '../data/enemies.js?v=mxxdf8wm';
+import { TURRETS } from '../data/turrets.js?v=mxxdf8wm';
+import { drawHero, drawEnemy, drawShot, drawPickup, sparkle } from './sprites.js?v=mxxdf8wm';
+import { drawPlaza, drawCover, drawWarnings } from './plaza.js?v=mxxdf8wm';
+import { drawCore, drawPad, drawTurret, drawShell, drawFx } from './props.js?v=mxxdf8wm';
 
 // Portrait: zoom so ~640 logical px fit the width and follow the hero sideways (camera), instead of a tiny letterboxed arena.
 const PORTRAIT_VIEW_W = 640;
@@ -25,26 +26,18 @@ export function createRenderer(canvas, input) {
   window.addEventListener('orientationchange', resize);
   resize();
 
-  function road() {
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.beginPath(); PATH.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-    ctx.strokeStyle = '#111'; ctx.lineWidth = ROAD_WIDTH + 10; ctx.stroke();
-    ctx.strokeStyle = '#8c8f9a'; ctx.lineWidth = ROAD_WIDTH; ctx.stroke();
-    ctx.setLineDash([22, 22]); ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
-  }
-
   function arena(s, t, ui) {
     ctx.fillStyle = '#5ec26a'; ctx.fillRect(0, 0, ARENA.w, ARENA.h);
     ctx.fillStyle = '#52b15e';
     for (let i = 0; i < 40; i++) ctx.fillRect((i * 337) % ARENA.w, (i * 211) % ARENA.h, 26, 8);
-    road();
-    drawPortal(ctx, PATH[0].x, PATH[0].y, t);
+    drawPlaza(ctx, t);
     drawCore(ctx, s.core, t);
     PADS.forEach((p, i) => {
       const tu = s.pads[i];
       drawPad(ctx, p, PAD.r, t, s.phase === 'prep' && !tu, ui.sel === i);
       if (tu) drawTurret(ctx, p.x, p.y, tu, t);
     });
+    drawCover(ctx);
     const sel = s.pads[ui.sel];
     if (sel) {  // subtle range ring while inspecting a turret
       const rg = TURRETS[sel.type].levels[sel.lv - 1].range * s.tech.range, p = PADS[ui.sel];
@@ -58,6 +51,7 @@ export function createRenderer(canvas, input) {
     for (const f of s.fx) drawFx(ctx, f);
     for (const sh of s.shells) drawShell(ctx, sh);
     drawHero(ctx, s.hero, t);
+    if (s.phase === 'prep' && !s.result) drawWarnings(ctx, s.warn, t);
     parts(s.vfx.parts);
     nums(s.vfx.nums);
   }
