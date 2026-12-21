@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cape Watch</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="canvas"></canvas>
+  <div id="hud">
+    <div class="pill" id="p-wave"></div>
+    <div class="pill" id="p-core"></div>
+    <div class="pill" id="p-hero"></div>
+    <div class="pill" id="p-coins"></div>
+    <div class="pill xp"><span id="p-lv"></span><div class="bar"><i id="xp-fill"></i></div></div>
+  </div>
+  <div id="banner"></div>
+  <div id="modal" class="show"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
