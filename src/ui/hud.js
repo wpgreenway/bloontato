@@ -1,5 +1,5 @@
-import { ENEMIES } from '../data/enemies.js?v=mxwnycod';
-import { WAVES } from '../data/waves.js?v=mxwnycod';
+import { ENEMIES } from '../data/enemies.js?v=mxwt9lm9';
+import { WAVES } from '../data/waves.js?v=mxwt9lm9';
 
 export function createHud() {
   const $ = id => document.getElementById(id);

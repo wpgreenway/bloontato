@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cape Watch">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#3f9a52">
 <title>Cape Watch</title>
-<link rel="stylesheet" href="./styles.css?v=mxwnycod">
+<link rel="stylesheet" href="./styles.css?v=mxwt9lm9">
 </head>
 <body>
 <div id="game">
@@ -22,8 +27,10 @@
   <div id="pop"></div>
   <button id="start" class="btn" hidden>START WAVE</button>
   <div id="cards"></div>
+  <button id="mute" aria-label="Sound on/off">🔊</button>
+  <div id="dev"></div>
   <div id="modal" class="show"></div>
 </div>
-<script type="module" src="./src/main.js?v=mxwnycod"></script>
+<script type="module" src="./src/main.js?v=mxwt9lm9"></script>
 </body>
 </html>

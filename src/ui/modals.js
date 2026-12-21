@@ -1,6 +1,7 @@
-import { TURRETS, TURRET_ORDER } from '../data/turrets.js?v=mxwnycod';
-import { RARITY, PICK_TITLES } from '../data/upgrades.js?v=mxwnycod';
-import { upgradeCost, sellValue } from '../core/simulation.js?v=mxwnycod';
+import { TURRETS, TURRET_ORDER } from '../data/turrets.js?v=mxwt9lm9';
+import { RARITY, PICK_TITLES } from '../data/upgrades.js?v=mxwt9lm9';
+import { upgradeCost, sellValue } from '../core/simulation.js?v=mxwt9lm9';
+import { records } from './storage.js?v=mxwt9lm9';
 
 // hooks: { pick(i), build(i, type), upgrade(i), sell(i), close(), anchor(i) -> [clientX, clientY, scale] }
 export function createModals(onPlay, hooks) {
@@ -8,6 +9,8 @@ export function createModals(onPlay, hooks) {
   const cards = document.getElementById('cards');
   let kind = null, padIdx = -1, key = '', offer = null, shownAt = 0;
   const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const recHtml = (fresh = {}) => { const r = records();
+    return `<p class="rec">🏆 Best wave: <b>${r.best || '–'}</b>${fresh.best ? ' ✨ NEW!' : ''} · ⚡ Fastest win: <b>${r.fast ? fmt(r.fast) : '–'}</b>${fresh.fast ? ' ✨ NEW!' : ''}</p>`; };
   const statsHtml = s => `<div class="stats"><div class="stat">⏱️ Time<b>${fmt(s.time)}</b></div>` +
     `<div class="stat">👾 Enemies Defeated<b>${s.kills}</b></div><div class="stat">🌊 Wave Reached<b>${s.wave}</b></div></div>`;
   // one delegated listener; a short grace period stops stray thumbstick taps from picking a card
@@ -55,12 +58,12 @@ export function createModals(onPlay, hooks) {
   }
 
   return {
-    title() { kind = 'title'; show('<h1>Cape Watch</h1><p>Drag to fly. Your hero fires automatically!</p><button class="btn">PLAY</button>'); },
-    end(result, s) {
+    title() { kind = 'title'; show('<h1>Cape Watch</h1><p>Drag to fly. Your hero fires automatically!</p>' + recHtml() + '<button class="btn">PLAY</button>'); },
+    end(result, s, fresh) {
       if (kind === result) return; kind = result;
       show(result === 'win'
-        ? `<h1>🎉 Victory!</h1><p>Overlord Grime is beaten! You saved the city!</p>${statsHtml(s)}<button class="btn">Play Again</button>`
-        : `<h1>Core Down!</h1><p>The bad guys got through. Try again!</p>${statsHtml(s)}<button class="btn">Play Again</button>`);
+        ? `<h1>🎉 Victory!</h1><p>Overlord Grime is beaten! You saved the city!</p>${statsHtml(s)}${recHtml(fresh)}<button class="btn">Play Again</button>`
+        : `<h1>Core Down!</h1><p>The bad guys got through. Try again!</p>${statsHtml(s)}${recHtml(fresh)}<button class="btn">Play Again</button>`);
     },
     pick(o) {  // dirty-checked: DOM is rebuilt only when a different offer appears
       if (o === offer) return;

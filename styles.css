@@ -1,14 +1,14 @@
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2a41;
+html, body { margin: 0; height: 100%; overflow: hidden; background: #3f9a52; overscroll-behavior: none; -webkit-text-size-adjust: 100%;
   font-family: "Trebuchet MS", "Avenir Next Rounded", ui-rounded, system-ui, sans-serif; color: #fff; }
-#game, #canvas, #hud, #modal, #cards, #boss, button {
+#game, #canvas, #hud, #modal, #cards, #boss, #dev, button {
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent; }
 #game { position: fixed; inset: 0; }
 #canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #hud { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 8px; flex-wrap: wrap;
   padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);
-  pointer-events: none; }
+  pointer-events: none; padding-right: calc(env(safe-area-inset-right) + 70px); }
 .pill { min-height: 48px; min-width: 48px; padding: 0 16px; display: flex; align-items: center; gap: 8px;
   border: 3px solid #111; border-radius: 24px; background: #ffd23f; color: #111; font-weight: 800; font-size: 20px;
   box-shadow: 0 3px 0 #111; }
@@ -78,4 +78,42 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2a41;
   #modal { gap: 8px; padding: 8px; } #modal h1 { font-size: 36px; } #modal p { font-size: 16px; }
   #modal .stat { min-width: 92px; padding: 4px 10px; font-size: 13px; } #modal .stat b { font-size: 20px; }
   #boss { top: calc(env(safe-area-inset-top) + 58px); min-height: 34px; font-size: 15px; } #boss .bar { height: 16px; }
+}
+
+/* ---- Phase 4: mute, dev drawer, safe areas, compact sizing ---- */
+html { -webkit-user-select: none; user-select: none; }
+#mute { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 10px);
+  width: 56px; height: 56px; padding: 0; font-size: 30px; line-height: 1; background: #fff; color: #111; border: 4px solid #111;
+  border-radius: 50%; box-shadow: 0 4px 0 #111; cursor: pointer; }
+#mute:active { transform: translateY(3px); box-shadow: 0 1px 0 #111; }
+#mute.off { background: #ffb3b3; }
+#dev { position: absolute; z-index: 5; left: calc(env(safe-area-inset-left) + 10px); bottom: calc(env(safe-area-inset-bottom) + 10px);
+  display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
+.dev-toggle { width: 48px; height: 48px; padding: 0; font-size: 24px; background: rgba(255,255,255,.85); color: #111;
+  border: 3px solid #111; border-radius: 14px; opacity: .8; cursor: pointer; }
+.dev-panel { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: rgba(255,255,255,.96); border: 3px solid #111; border-radius: 14px; }
+.dev-panel[hidden] { display: none; }
+.dev-panel button { min-height: 48px; min-width: 48px; padding: 0 14px; font: inherit; font-size: 15px; font-weight: 900; text-align: left;
+  color: #111; background: #ffd23f; border: 3px solid #111; border-radius: 12px; cursor: pointer; }
+.dev-panel button:active { background: #fff3a8; }
+.dev-msg { min-height: 16px; font-size: 13px; font-weight: 800; color: #1b7a2c; }
+#modal .rec { font-size: 18px; } #modal .rec b { color: #ffd23f; }
+#modal { padding-left: calc(env(safe-area-inset-left) + 20px); padding-right: calc(env(safe-area-inset-right) + 20px); }
+@media (max-height: 500px) {  /* iPhone landscape: compact HUD & controls, still >= 48px targets */
+  .pill { min-height: 48px; padding: 0 10px; font-size: 16px; gap: 5px; border-width: 2px; box-shadow: 0 2px 0 #111; }
+  .bar { width: 80px; height: 12px; }
+  #hud { gap: 5px; padding-top: calc(env(safe-area-inset-top) + 4px); padding-right: calc(env(safe-area-inset-right) + 64px); }
+  #mute { width: 52px; height: 52px; font-size: 26px; top: calc(env(safe-area-inset-top) + 4px); }
+  #banner { font-size: 30px; top: 26%; -webkit-text-stroke-width: 1.5px; text-shadow: 0 3px 0 #111; }
+  .btn { min-height: 52px; font-size: 22px; padding: 0 24px; }
+  .dev-panel button { font-size: 13px; }
+}
+@media (orientation: portrait) {  /* portrait: HUD stays compact, boss bar sits under it */
+  .pill { min-height: 48px; padding: 0 10px; font-size: 16px; gap: 5px; border-width: 2px; }
+  .bar { width: 80px; }
+  #banner { font-size: 32px; }
+  #cards .row { flex-direction: column; align-items: center; max-width: 340px; gap: 10px; }
+  .card { flex-direction: row; max-width: 340px; width: 100%; text-align: left; align-items: center; padding: 8px 12px; gap: 10px; }
+  .card .ic { font-size: 38px; } .card .nm { font-size: 18px; } .card .ds { font-size: 13px; }
+  #boss { top: calc(env(safe-area-inset-top) + 124px); } #boss .bar { width: 46vw; }
 }

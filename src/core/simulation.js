@@ -1,9 +1,10 @@
-import { PATH, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL } from '../data/config.js?v=mxwnycod';
-import { TURRETS, SELL_REFUND } from '../data/turrets.js?v=mxwnycod';
-import { ENEMIES } from '../data/enemies.js?v=mxwnycod';
-import { WAVES } from '../data/waves.js?v=mxwnycod';
-import { nextPick } from './picks.js?v=mxwnycod';
-import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js?v=mxwnycod';
+import { PATH, ARENA, HERO, PADS, PAD, WAVE_CLEAR_HEAL, VFX } from '../data/config.js?v=mxwt9lm9';
+import { TURRETS, SELL_REFUND } from '../data/turrets.js?v=mxwt9lm9';
+import { ENEMIES } from '../data/enemies.js?v=mxwt9lm9';
+import { WAVES } from '../data/waves.js?v=mxwt9lm9';
+import { emit, shake, confetti } from './fx.js?v=mxwt9lm9';
+import { nextPick } from './picks.js?v=mxwt9lm9';
+import { fireHero, updateTurrets, updateShots, updatePickups, heroContact, reviveHero } from './combat.js?v=mxwt9lm9';
 
 const CUM = [0];
 for (let i = 1; i < PATH.length; i++)
@@ -27,11 +28,11 @@ export function startWave(s) {
   s.banner = { text: 'Wave ' + s.wave, t: 1.5 };
 }
 
-function spawn(s, type) {
+export function spawn(s, type) {
   const d = ENEMIES[type], p = posAt(0);
   s.enemies.push({ id: s.nextId++, type, hp: d.hp, r: d.r, x: p.x, y: p.y, dist: 0, flash: 0, slow: 0, slowT: 0, vx: 0, vy: 0,
     kb: 0, sg: 0, sc: d.surge ? d.surge.every : 0 });
-  if (d.boss) s.banner = { text: '⚠ ' + d.name + ' appears!', t: 2.2 };
+  if (d.boss) { s.banner = { text: '⚠ ' + d.name + ' appears!', t: 2.2 }; emit(s, 'horn'); shake(s, 8); }
 }
 
 function moveHero(s, input, dt) {
@@ -57,6 +58,7 @@ function moveEnemies(s, dt) {
       e.sc -= dt;
       if (e.sc <= 0) {
         e.sg = (e.sg + 1) % 3; e.sc = [g.every, g.telegraph, g.dur][e.sg];
+        if (e.sg === 1) { emit(s, 'horn'); shake(s, 4); }
         if (e.sg === 1) s.banner = { text: '⚠ ' + def.name + ' is charging!', t: 1.4 };
       }
       sp *= e.sg === 1 ? g.windup : e.sg === 2 ? g.mul : 1;
@@ -97,9 +99,10 @@ export function tick(s, input, dt) {
     const bonus = WAVES[s.wave - 1].bonusCoins + s.tech.coins;
     s.coins += bonus;
     if (s.hero.koT <= 0) s.hero.hp = Math.min(s.hero.maxHp, s.hero.hp + Math.ceil(s.hero.maxHp * WAVE_CLEAR_HEAL));
-    if (s.wave >= WAVES.length) { s.result = 'win'; return; }
+    if (s.wave >= WAVES.length) { s.result = 'win'; emit(s, 'win'); confetti(s, VFX.confettiWin, ARENA.w); return; }
     s.wave++; s.phase = 'prep'; s.picks.push('wave');
     s.banner = { text: 'Wave Clear! +' + bonus + ' 🪙', t: 3 };
+    emit(s, 'level'); confetti(s, VFX.confettiWave, ARENA.w);
   }
 }
 

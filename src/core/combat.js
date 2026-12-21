@@ -1,7 +1,8 @@
-import { HERO, DROP, XP, PADS } from '../data/config.js?v=mxwnycod';
-import { TURRETS } from '../data/turrets.js?v=mxwnycod';
-import { ENEMIES } from '../data/enemies.js?v=mxwnycod';
-import { WEAPONS } from '../data/weapons.js?v=mxwnycod';
+import { HERO, DROP, XP, xpToNext, PADS } from '../data/config.js?v=mxwt9lm9';
+import { TURRETS } from '../data/turrets.js?v=mxwt9lm9';
+import { ENEMIES } from '../data/enemies.js?v=mxwt9lm9';
+import { WEAPONS } from '../data/weapons.js?v=mxwt9lm9';
+import { emit, addNum, burst, shake } from './fx.js?v=mxwt9lm9';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -32,6 +33,7 @@ const POWERS = {
         dmg: w.damage * h.dmgMul, r: w.radius, life: w.life });
     }
     h.face = Math.cos(a) >= 0 ? 1 : -1;
+    emit(s, 'pew');
     return true;
   },
   shield(s, h, w) {  // thrown disc that ricochets between nearby enemies
@@ -40,6 +42,7 @@ const POWERS = {
     const a = Math.atan2(t.y - h.y, t.x - h.x);
     s.shots.push({ kind: 'shield', x: h.x, y: h.y, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, speed: w.speed,
       dmg: w.damage * h.dmgMul, r: w.radius, life: w.life, life0: w.life, bounces: w.bounces, bRange: w.bounceRange, hit: [] });
+    emit(s, 'pew');
     return true;
   },
   freeze(s, h, w) {  // instant short ray: damages + slows everything along it
@@ -51,6 +54,7 @@ const POWERS = {
       e.slow = Math.max(e.slowT > 0 ? e.slow : 0, w.slow); e.slowT = w.slowTime;
       damage(s, e, w.damage * h.dmgMul);
     }
+    emit(s, 'frost');
     addFx(s, { kind: 'beam', x: h.x, y: h.y, x2: end.x, y2: end.y, w: w.width, t: 0.25, max: 0.25 });
     return true;
   },
@@ -61,6 +65,7 @@ const POWERS = {
       e.kb += w.knock * (ENEMIES[e.type].knockMul ?? 1);
       damage(s, e, w.damage * h.dmgMul);
     }
+    emit(s, 'boom'); shake(s, 3);
     addFx(s, { kind: 'sonic', x: h.x, y: h.y, r: w.radius, t: 0.5, max: 0.5 });
     return true;
   },
@@ -100,7 +105,7 @@ export function updateTurrets(s, dt) {
         if (e.hp <= 0 || dist(p, e) > st.range + e.r) continue;
         hit = true; e.slow = Math.max(e.slowT > 0 ? e.slow : 0, st.slow); e.slowT = st.slowTime;
       }
-      if (hit) { t.cd = st.cooldown; addFx(s, { kind: 'frost', x: p.x, y: p.y, r: st.range, t: 0.55, max: 0.55 }); }
+      if (hit) { t.cd = st.cooldown; emit(s, 'frost'); addFx(s, { kind: 'frost', x: p.x, y: p.y, r: st.range, t: 0.55, max: 0.55 }); }
       return;
     }
     const tgt = pickLead(s, p, st.range);
@@ -108,7 +113,7 @@ export function updateTurrets(s, dt) {
     t.cd = st.cooldown; t.aim = Math.atan2(tgt.y - p.y, tgt.x - p.x);
     if (t.type === 'zap') {
       addFx(s, { kind: 'zap', x: p.x, y: p.y - 22, x2: tgt.x, y2: tgt.y, t: 0.12, max: 0.12 });
-      damage(s, tgt, st.damage, true);
+      emit(s, 'zap'); damage(s, tgt, st.damage, true);
     } else {
       s.shells.push({ sx: p.x, sy: p.y, tx: tgt.x + tgt.vx * st.flight, ty: tgt.y + tgt.vy * st.flight,
         t: 0, dur: st.flight, dmg: st.damage, splash: st.splash });
@@ -120,6 +125,7 @@ export function updateTurrets(s, dt) {
     sh.done = true;
     for (const e of s.enemies)
       if (e.hp > 0 && Math.hypot(e.x - sh.tx, e.y - sh.ty) <= sh.splash + e.r) damage(s, e, sh.dmg);
+    emit(s, 'boom'); shake(s, 5);
     addFx(s, { kind: 'blast', x: sh.tx, y: sh.ty, r: sh.splash, t: 0.45, max: 0.45 });
   }
   s.shells = s.shells.filter(sh => !sh.done);
@@ -158,12 +164,15 @@ function bounce(s, p, from) {  // redirect the shield to the nearest enemy it ha
 export function damage(s, e, amt, pierce = false) {
   if (!pierce) amt = Math.max(amt * 0.25, amt - (ENEMIES[e.type].armor || 0));
   e.hp -= amt; e.flash = 0.1;
+  addNum(s, e.x, e.y - e.r, amt, ENEMIES[e.type].boss);
   if (e.hp <= 0) killEnemy(s, e);
 }
 
 function killEnemy(s, e) {
   const def = ENEMIES[e.type];
   s.kills++;
+  burst(s, e.x, e.y, def.boss ? 24 : 8, [def.color, '#fff', '#ffd23f'], def.boss ? 260 : 150);
+  if (def.boss) { shake(s, 12); emit(s, 'boom'); }
   for (let i = 0; i < def.coins; i++) drop(s, 'coin', e, def.coinV || 1);
   const gems = def.gems || 1;
   for (let i = 0; i < gems; i++) drop(s, 'xp', e, def.xp / gems);
@@ -188,7 +197,8 @@ export function updatePickups(s, dt) {
     }
     if (can && d < HERO.pickupR) {
       p.got = true;
-      if (p.kind === 'coin') s.coins += p.v; else gainXp(s, p.v);
+      burst(s, p.x, p.y, 4, p.kind === 'coin' ? ['#ffd23f', '#fff6b0'] : ['#b983ff', '#e6d0ff'], 90, 'star');
+      if (p.kind === 'coin') { s.coins += p.v; emit(s, 'coin'); } else gainXp(s, p.v);
     }
   }
   s.pickups = s.pickups.filter(p => !p.got);
@@ -198,10 +208,10 @@ function gainXp(s, v) {
   s.xp += v;
   while (s.xp >= s.xpNext) {
     s.xp -= s.xpNext; s.level++;
-    s.xpNext = XP.base + XP.perLevel * s.level;
+    s.xpNext = xpToNext(s.level);
     s.hero.hp = Math.min(s.hero.maxHp, s.hero.hp + XP.levelHeal);
     s.banner = { text: 'Level ' + s.level + '!', t: 1.2 };
-    s.picks.push('level');
+    s.picks.push('level'); emit(s, 'level');
   }
 }
 

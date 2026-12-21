@@ -10,7 +10,9 @@ export const HERO = {
   koTime: 4, reviveHpFrac: 0.6, hurtCooldown: 1, margin: 24,
 };
 export const DROP = { coinScatter: 70, magnetSpeed: 520, friction: 4 };
-export const XP = { base: 5, perLevel: 4, levelHeal: 2 };
+// XP to reach the next level = (base + perLevel * level) * mult. mult 3.5 = ~3.5x fewer level-ups (tune here).
+export const XP = { base: 5, perLevel: 4, mult: 3.5, levelHeal: 2 };
+export const xpToNext = lv => Math.round((XP.base + XP.perLevel * lv) * XP.mult);
 export const START_COINS = 70;
 export const WAVE_CLEAR_HEAL = 0.3;
 // 6 fixed build pads tucked along the lane bends (inside/outside corners)
@@ -21,3 +23,6 @@ export const PADS = [
 // r = drawn radius, hitR = generous tap radius (logical px), nearR = walk-near radius
 export const PAD = { r: 28, hitR: 66, nearR: 56 };
 export const MAX_DT = 0.05;
+// Phase 4 juice caps & feel (tune here, not in render code)
+export const VFX = { maxParticles: 150, maxNumbers: 40, maxEvents: 24, numLife: 0.8, maxShake: 14, shakeDecay: 40,
+  confettiWave: 70, confettiWin: 150 };
