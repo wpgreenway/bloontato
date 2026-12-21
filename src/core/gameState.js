@@ -1,0 +1,15 @@
+import { CORE, HERO, XP } from '../data/config.js';
+import { STARTER_WEAPON } from '../data/weapons.js';
+import { makeRng } from './rng.js';
+
+export function createState(seed = (Math.random() * 1e9) | 0) {
+  return {
+    rng: makeRng(seed), time: 0, result: null, phase: 'wave', wave: 1, breakT: 0,
+    queue: [], waveT: 0, nextId: 1, banner: null,
+    core: { ...CORE, maxHp: CORE.hp },
+    hero: { x: HERO.x, y: HERO.y, r: HERO.r, hp: HERO.hp, maxHp: HERO.hp, koT: 0, hurtT: 0,
+      cd: 0, face: 1, moving: false, weapon: STARTER_WEAPON, wlv: 0, magnet: HERO.magnet, speed: HERO.speed },
+    coins: 0, xp: 0, level: 1, xpNext: XP.base + XP.perLevel,
+    enemies: [], shots: [], pickups: [], kills: 0,
+  };
+}
