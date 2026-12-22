@@ -66,7 +66,7 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 ## Next Version (direction agreed, phases not yet planned)
 See `DESIGN.md` §10: tower-led play, looser swarm lanes, a movable Base, slowing barricades, three starter towers, about 10 rounds per map.
 
-- [ ] Compare rough map sketches (lanes and Base position) before any game code.
+- [x] Compare rough map sketches before any game code. First map: the Bastion (`DESIGN.md` §10).
 - [ ] Settle the open questions in `DESIGN.md` §10 that the first new map depends on.
 - [ ] Plan the build phases.
 

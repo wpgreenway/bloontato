@@ -124,11 +124,17 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 - **Run length:** about 10 rounds per map.
 - **Deferred:** tower unlocks and endless mode.
 
+**First new map: the Bastion (chosen 2026-12-22 from rough sketches; positions are starting points, logical 1200×700)**
+- Base against the right edge, about (1100, 350).
+- Three wide lanes enter from the left at about y = 100, 350 and 610 and close in on the Base. Ground enemies stay in the lanes.
+- About seven tower spots, more than a run can easily fill. The two near the meeting point, about (930, 225) and (930, 480), are the strongest; others sit between lanes further out.
+- One barricade spot per lane, about halfway (x ≈ 640).
+- Main decision: defend each lane early, or mass at the meeting point. The hero covers the weakest lane. **Balance risk:** massing near the Base must not always be best.
+
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
 
 **Open questions**
 - What is the Base, and what is the theme and lore?
-- How many lanes, and where does the Base sit on the first new map?
 - What is the third tower?
 - Are barricades placed in fixed slots, and can they be destroyed? Do heavy enemies treat them differently?
 - How far does the hero's XP shop shrink or shift toward supporting towers?
