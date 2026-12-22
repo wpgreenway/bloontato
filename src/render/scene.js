@@ -1,11 +1,11 @@
-import { ARENA, BOLT, GOLD } from '../data/config.js?v=mxyraret';
-import { BLASTER } from '../data/powers.js?v=mxyraret';
-import { PICKUP_R } from '../data/traits.js?v=mxyraret';
-import { isBlinking } from '../core/pickups.js?v=mxyraret';
-import { createViewport } from './viewport.js?v=mxyraret';
-import { drawDefenses, drawShells } from './defenses.js?v=mxyraret';
-import { drawIndicators } from './indicators.js?v=mxyraret';
-import { COLORS, circle, drawBase, drawBolt, drawDrop, drawEnemy, drawHero, drawShot } from './shapes.js?v=mxyraret';
+import { ARENA, BOLT, GOLD } from '../data/config.js?v=mxysbsau';
+import { BLASTER } from '../data/powers.js?v=mxysbsau';
+import { PICKUP_R } from '../data/traits.js?v=mxysbsau';
+import { isBlinking } from '../core/pickups.js?v=mxysbsau';
+import { createViewport } from './viewport.js?v=mxysbsau';
+import { drawDefenses, drawShells } from './defenses.js?v=mxysbsau';
+import { drawIndicators } from './indicators.js?v=mxysbsau';
+import { COLORS, circle, drawBase, drawBolt, drawDrop, drawEnemy, drawHero, drawShot } from './shapes.js?v=mxysbsau';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');

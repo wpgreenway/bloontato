@@ -1,19 +1,19 @@
-import { MAX_DT } from './data/config.js?v=mxyraret';
-import { createState } from './core/gameState.js?v=mxyraret';
-import { roundCount, skipRound, startRound, tick } from './core/simulation.js?v=mxyraret';
-import { koHero } from './core/combat.js?v=mxyraret';
-import { devAddGold, devAddXp } from './core/progression.js?v=mxyraret';
-import { createInput } from './input/inputManager.js?v=mxyraret';
-import { createScene } from './render/scene.js?v=mxyraret';
-import { createVfx } from './render/vfx.js?v=mxyraret';
-import { createSfx } from './audio/sfx.js?v=mxyraret';
-import { createHud } from './ui/hud.js?v=mxyraret';
-import { createShop } from './ui/shop.js?v=mxyraret';
-import { createDashButton } from './ui/dashButton.js?v=mxyraret';
-import { createSideToggle } from './ui/sideToggle.js?v=mxyraret';
-import { createScreens } from './ui/screens.js?v=mxyraret';
-import { createDevDrawer } from './ui/devDrawer.js?v=mxyraret';
-import { bestRound, recordRound } from './ui/storage.js?v=mxyraret';
+import { MAX_DT } from './data/config.js?v=mxysbsau';
+import { createState } from './core/gameState.js?v=mxysbsau';
+import { roundCount, skipRound, startRound, tick } from './core/simulation.js?v=mxysbsau';
+import { koHero } from './core/combat.js?v=mxysbsau';
+import { devAddGold, devAddXp } from './core/progression.js?v=mxysbsau';
+import { createInput } from './input/inputManager.js?v=mxysbsau';
+import { createScene } from './render/scene.js?v=mxysbsau';
+import { createVfx } from './render/vfx.js?v=mxysbsau';
+import { createSfx } from './audio/sfx.js?v=mxysbsau';
+import { createHud } from './ui/hud.js?v=mxysbsau';
+import { createShop } from './ui/shop.js?v=mxysbsau';
+import { createDashButton } from './ui/dashButton.js?v=mxysbsau';
+import { createSideToggle } from './ui/sideToggle.js?v=mxysbsau';
+import { createScreens } from './ui/screens.js?v=mxysbsau';
+import { createDevDrawer } from './ui/devDrawer.js?v=mxysbsau';
+import { bestRound, recordRound } from './ui/storage.js?v=mxysbsau';
 
 const canvas = document.getElementById('canvas');
 const input = createInput(canvas, () => state.phase === 'combat');
@@ -55,6 +55,8 @@ createDevDrawer({
   kill: () => { if (state.phase === 'combat') koHero(state); },
 });
 
+// iOS Safari can pinch-zoom the page despite the viewport tag
+document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { last = 0; if (document.hidden) input.reset(); });
 
 function frame(now) {

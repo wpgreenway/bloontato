@@ -2,7 +2,7 @@
 export const ARENA = { w: 1200, h: 700 };
 export const MAX_DT = 0.05;
 
-export const BASE = { x: 600, y: 350, r: 46, hp: 250 };
+export const BASE = { x: 600, y: 350, r: 46, hp: 250, lowFrac: 0.25 };  // lowFrac: HUD warning and alarm
 
 export const HERO = {
   spawn: { x: 600, y: 440 },  // also the revive point, next to the Base

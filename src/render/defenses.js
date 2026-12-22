@@ -1,7 +1,7 @@
 // Walls, tower pads, towers, mortar shells and the Base pulse. Shapes differ as well as colours.
-import { PADS, PAD_R, PULSE, TOWERS, WALL, WALL_SLOTS } from '../data/defenses.js?v=mxyraret';
-import { isUnlocked } from '../core/buildings.js?v=mxyraret';
-import { COLORS, circle, polygon } from './shapes.js?v=mxyraret';
+import { PADS, PAD_R, PULSE, TOWERS, WALL, WALL_SLOTS } from '../data/defenses.js?v=mxysbsau';
+import { isUnlocked } from '../core/buildings.js?v=mxysbsau';
+import { COLORS, circle, polygon } from './shapes.js?v=mxysbsau';
 
 const STONE = '#c3a37a', ZAP = '#7df9d0', MORTAR = '#ffffff', MARK = 'rgba(255,214,10,0.9)';
 

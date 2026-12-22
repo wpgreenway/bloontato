@@ -1,12 +1,15 @@
-import { BASE, HERO } from '../data/config.js?v=mxyraret';
-import { SHOP } from '../data/shop.js?v=mxyraret';
-import { makeRng } from './rng.js?v=mxyraret';
+import { BASE, HERO } from '../data/config.js?v=mxysbsau';
+import { ROUNDS } from '../data/rounds.js?v=mxysbsau';
+import { SHOP } from '../data/shop.js?v=mxysbsau';
+import { makeRng } from './rng.js?v=mxysbsau';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
-export function createState(seed = 1) {
+// `rounds` is the run's round list; only the balance soak passes anything but the default.
+export function createState(seed = 1, rounds = ROUNDS) {
   return {
     phase: 'title',
     round: 1,
+    rounds,
     time: 0,
     rng: makeRng(seed),
     nextId: 1,

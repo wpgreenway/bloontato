@@ -1,11 +1,11 @@
-import { ARENA, CAPS } from '../data/config.js?v=mxyraret';
-import { ENEMIES } from '../data/enemies.js?v=mxyraret';
-import { ROUNDS } from '../data/rounds.js?v=mxyraret';
-import { isUnlocked } from './buildings.js?v=mxyraret';
+import { ARENA, CAPS } from '../data/config.js?v=mxysbsau';
+import { ENEMIES } from '../data/enemies.js?v=mxysbsau';
+import { emit } from './events.js?v=mxysbsau';
+import { isUnlocked } from './buildings.js?v=mxysbsau';
 
 export function loadRound(state) {
   const queue = [];
-  for (const group of ROUNDS[state.round - 1].groups) {
+  for (const group of state.rounds[state.round - 1].groups) {
     const gate = ENEMIES[group.type].unlock;
     if (gate && !isUnlocked(gate, state.round)) continue;
     for (let i = 0; i < group.count; i++)
@@ -42,6 +42,7 @@ export function tickSpawner(state, dt) {
     const next = s.queue.shift();
     const edge = next.edges[Math.floor(state.rng() * next.edges.length)];
     const p = edgePoint(state.rng, edge, ENEMIES[next.type].r);
-    spawnEnemy(state, next.type, p.x, p.y, ROUNDS[state.round - 1].hpMul ?? 1);
+    spawnEnemy(state, next.type, p.x, p.y, state.rounds[state.round - 1].hpMul ?? 1);
+    emit(state, 'enemy_spawn', { x: p.x, y: p.y, kind: next.type });
   }
 }

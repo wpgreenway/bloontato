@@ -1,13 +1,13 @@
-import { BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxyraret';
-import { ENEMIES } from '../data/enemies.js?v=mxyraret';
-import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxyraret';
-import { emit } from './events.js?v=mxyraret';
-import { dist, moveProjectile } from './movement.js?v=mxyraret';
-import { hasLineOfSight } from './routing.js?v=mxyraret';
-import { damageWall } from './buildings.js?v=mxyraret';
-import { hurtEnemy } from './pickups.js?v=mxyraret';
-import { explodeEmber } from './powers.js?v=mxyraret';
-import { loseXpOnKo } from './progression.js?v=mxyraret';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxysbsau';
+import { ENEMIES } from '../data/enemies.js?v=mxysbsau';
+import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxysbsau';
+import { emit } from './events.js?v=mxysbsau';
+import { dist, moveProjectile } from './movement.js?v=mxysbsau';
+import { hasLineOfSight } from './routing.js?v=mxysbsau';
+import { damageWall } from './buildings.js?v=mxysbsau';
+import { hurtEnemy } from './pickups.js?v=mxysbsau';
+import { explodeEmber } from './powers.js?v=mxysbsau';
+import { loseXpOnKo } from './progression.js?v=mxysbsau';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 
@@ -19,7 +19,9 @@ export function aim(from, to, speed) {
 export function damageBase(state, amount, x, y) {
   const b = state.base;
   if (b.hp <= 0) return;
+  const low = b.maxHp * BASE.lowFrac, wasAbove = b.hp > low;
   b.hp = Math.max(0, b.hp - amount);
+  if (wasAbove && b.hp <= low && b.hp > 0) emit(state, 'base_low');
   b.hitT = 1;
   emit(state, 'base_hit', { x, y, amount });
 }

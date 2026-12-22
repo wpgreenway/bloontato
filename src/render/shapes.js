@@ -36,27 +36,43 @@ export function drawBase(ctx, b) {
   ctx.fillRect(b.x - w / 2, b.y + b.r + 14, w * frac, 8);
 }
 
+// Outlines in units of the enemy radius, facing +x. Runner: barbed dart. Crusher: horned block.
+const OUTLINE = {
+  runner: [[1.55, 0], [-1, 1.05], [-0.35, 0], [-1, -1.05]],
+  crusher: [[-1, -1], [0.55, -1], [1.35, -0.8], [0.75, -0.35], [0.75, 0.35], [1.35, 0.8], [0.55, 1], [-1, 1]],
+};
+
+// The silhouette of each role, shared with the off-screen markers so they always match.
+export function enemyShape(ctx, type, x, y, r, face, fill, lw = 3) {
+  if (type === 'breaker') return polygon(ctx, x, y, r * 1.2, 5, face, fill, COLORS.ink, lw);
+  const c = Math.cos(face), s = Math.sin(face);
+  const trace = pts => {
+    ctx.beginPath();
+    pts.forEach(([u, v], i) => ctx[i ? 'lineTo' : 'moveTo'](x + (u * c - v * s) * r, y + (u * s + v * c) * r));
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = lw; ctx.strokeStyle = COLORS.ink; ctx.lineJoin = 'round'; ctx.stroke();
+  };
+  if (type === 'shooter') {  // round body with a long barrel
+    trace([[0, -0.38], [1.7, -0.38], [1.7, 0.38], [0, 0.38]]);
+    circle(ctx, x, y, r, fill, COLORS.ink, lw);
+  } else trace(OUTLINE[type]);
+}
+
 export function drawEnemy(ctx, e, base, t) {
   const face = Math.atan2(base.y - e.y, base.x - e.x);
   const fill = e.flashT > 0 ? COLORS.white : COLORS[e.type];
-  if (e.type === 'runner') polygon(ctx, e.x, e.y, e.r * 1.25, 3, face, fill);
-  else if (e.type === 'breaker') {
-    polygon(ctx, e.x, e.y, e.r * 1.2, 5, face, fill, COLORS.ink, 4);
-    // ram bar across the front
+  enemyShape(ctx, e.type, e.x, e.y, e.r, face, fill, e.r > 20 ? 4 : 3);
+  if (e.type === 'breaker') {  // ram bar across the front
     ctx.lineCap = 'round';
     const fx = Math.cos(face), fy = Math.sin(face), bx = e.x + fx * e.r, by = e.y + fy * e.r;
     for (const [w, c] of [[11, COLORS.ink], [6, COLORS.white]]) {
       ctx.lineWidth = w; ctx.strokeStyle = c;
       ctx.beginPath(); ctx.moveTo(bx - fy * e.r, by + fx * e.r); ctx.lineTo(bx + fy * e.r, by - fx * e.r); ctx.stroke();
     }
-  }
-  else if (e.type === 'crusher') {
-    polygon(ctx, e.x, e.y, e.r * 1.2, 4, face + Math.PI / 4, fill, COLORS.ink, 4);
-    polygon(ctx, e.x, e.y, e.r * 0.5, 4, face + Math.PI / 4, COLORS.ink, null);
-  } else {
-    polygon(ctx, e.x, e.y, e.r * 1.2, 4, face, fill);
-    circle(ctx, e.x + Math.cos(face) * 4, e.y + Math.sin(face) * 4, 6, COLORS.bolt, COLORS.white, 2);
-  }
+  } else if (e.type === 'crusher') {
+    polygon(ctx, e.x - Math.cos(face) * 4, e.y - Math.sin(face) * 4, e.r * 0.5, 4, face + Math.PI / 4, COLORS.ink, null);
+  } else if (e.type === 'shooter') circle(ctx, e.x, e.y, 7, COLORS.bolt, COLORS.white, 2);
   if (e.chillT > 0) circle(ctx, e.x, e.y, e.r + 6, 'rgba(159,216,255,0.28)', '#9fd8ff', 3);
   if (e.burnT > 0) polygon(ctx, e.x, e.y - e.r * 0.4, 7 + Math.sin(t * 18 + e.id) * 2, 3, -Math.PI / 2, '#ffb347', COLORS.ink, 2);
   if (e.hp < e.maxHp) {

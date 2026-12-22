@@ -1,9 +1,9 @@
-import { ARENA, HERO } from '../data/config.js?v=mxyraret';
-import { emit } from './events.js?v=mxyraret';
-import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxyraret';
-import { ENEMIES } from '../data/enemies.js?v=mxyraret';
-import { WALL } from '../data/defenses.js?v=mxyraret';
-import { closestOn, hasLineOfSight, wallInWay, waypoint } from './routing.js?v=mxyraret';
+import { ARENA, HERO } from '../data/config.js?v=mxysbsau';
+import { emit } from './events.js?v=mxysbsau';
+import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxysbsau';
+import { ENEMIES } from '../data/enemies.js?v=mxysbsau';
+import { WALL } from '../data/defenses.js?v=mxysbsau';
+import { closestOn, hasLineOfSight, wallInWay, waypoint } from './routing.js?v=mxysbsau';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

@@ -1,6 +1,6 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { CAPS } from '../data/config.js?v=mxyraret';
-import { COLORS, circle } from './shapes.js?v=mxyraret';
+import { BASE, CAPS } from '../data/config.js?v=mxysbsau';
+import { COLORS, circle } from './shapes.js?v=mxysbsau';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];
@@ -23,9 +23,13 @@ export function createVfx() {
     arc: e => push(arcs, CAPS.fx, { points: e.points, t: 0.16 }),
     dash: e => burst(e.x, e.y, COLORS.hero, 12, 140),
     hit: e => burst(e.x, e.y, COLORS.shot, 3, 100),
-    enemy_die: e => { burst(e.x, e.y, COLORS[e.kind], 10); num(e.x, e.y - 14, `+${e.xp} XP`, '#c9a7ff', 18); },
+    enemy_spawn: e => ring(e.x, e.y, e.kind === 'runner' ? 36 : 54, COLORS[e.kind], 0.5),
+    bolt_fire: e => burst(e.x, e.y, COLORS.bolt, 4, 90),
+    mortar_fire: e => burst(e.x, e.y, '#8fa3c8', 5, 80),
+    base_low: () => { num(BASE.x, BASE.y - 70, 'BASE LOW!', COLORS.baseHurt, 34); ring(BASE.x, BASE.y, 110, COLORS.baseHurt, 0.6); shake = Math.max(shake, 10); },
+    enemy_die: e => { burst(e.x, e.y, COLORS[e.kind], e.kind === 'runner' ? 8 : 20, e.kind === 'runner' ? 160 : 220); num(e.x, e.y - 14, `+${e.xp} XP`, '#c9a7ff', 18); },
     gold_pickup: e => { burst(e.x, e.y, COLORS.gold, 6); num(e.x, e.y - 10, `+${e.value}`, COLORS.gold, 26); },
-    gold_despawn: e => burst(e.x, e.y, '#7d8aa5', 4, 60),
+    gold_despawn: e => { burst(e.x, e.y, '#7d8aa5', 4, 60); num(e.x, e.y, '✕', '#7d8aa5', 18); },
     hero_hit: e => { burst(e.x, e.y, COLORS.bolt, 10); num(e.x, e.y - 24, `-${e.amount}`, COLORS.bolt, 28); shake = 8; },
     hero_ko: e => { burst(e.x, e.y, COLORS.cape, 30, 260); num(e.x, e.y - 40, e.xpLost ? `KO! -${e.xpLost} XP` : 'KO!', COLORS.white, 34); shake = 14; },
     hero_revive: e => burst(e.x, e.y, COLORS.hero, 24, 220),

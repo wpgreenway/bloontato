@@ -1,9 +1,8 @@
 // Screen-space edge arrows for off-screen enemies and the Base (portrait camera).
-import { COLORS, circle, polygon } from './shapes.js?v=mxyraret';
+import { COLORS, circle, enemyShape, polygon } from './shapes.js?v=mxysbsau';
 
 const HUD_H = 84;
 const THREAT = ['crusher', 'breaker', 'shooter', 'runner'];  // most dangerous first
-const SHAPE = { runner: [3, -Math.PI / 2], crusher: [4, Math.PI / 4], shooter: [4, 0], breaker: [5, -Math.PI / 2] };
 
 export function drawIndicators(ctx, view, state, t) {
   if (!view.portrait) return;
@@ -44,8 +43,7 @@ export function drawIndicators(ctx, view, state, t) {
     types.forEach((type, i) => {
       const off = (i - (types.length - 1) / 2) * 14;
       const sx = bx + inX * 24 + (inX ? 0 : off), sy = by + inY * 24 + (inX ? off : 0);
-      const [sides, rot] = SHAPE[type];
-      polygon(ctx, sx, sy, 7, sides, rot, COLORS[type], COLORS.ink, 2);
+      enemyShape(ctx, type, sx, sy, 6, -Math.PI / 2, COLORS[type], 2);
     });
   }
 

@@ -15,6 +15,7 @@ Aim for `<350` lines per file.
 
 ```text
 index.html, styles.css
+tools/soak.mjs           # dev-only headless balance soak (scripted players)
 src/
   main.js              # RAF loop (clamped dt), phase wiring, drains frame events
   core/                # PURE simulation: NO window, document, Canvas, or Audio

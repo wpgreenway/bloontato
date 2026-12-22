@@ -1,11 +1,11 @@
 // Built defences in action: Zap Coil, Boom Mortar (lobbed shells) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=mxyraret';
-import { ENEMIES } from '../data/enemies.js?v=mxyraret';
-import { PADS, PULSE, TOWERS } from '../data/defenses.js?v=mxyraret';
-import { emit } from './events.js?v=mxyraret';
-import { dist, clamp } from './movement.js?v=mxyraret';
-import { hurtEnemy } from './pickups.js?v=mxyraret';
-import { hasLineOfSight, wallInWay } from './routing.js?v=mxyraret';
+import { ARENA, CAPS } from '../data/config.js?v=mxysbsau';
+import { ENEMIES } from '../data/enemies.js?v=mxysbsau';
+import { PADS, PULSE, TOWERS } from '../data/defenses.js?v=mxysbsau';
+import { emit } from './events.js?v=mxysbsau';
+import { dist, clamp } from './movement.js?v=mxysbsau';
+import { hurtEnemy } from './pickups.js?v=mxysbsau';
+import { hasLineOfSight, wallInWay } from './routing.js?v=mxysbsau';
 
 // Closest enemy inside `range` that `canHit` accepts.
 function nearest(state, from, range, canHit) {

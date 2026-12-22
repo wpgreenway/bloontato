@@ -1,5 +1,5 @@
 // Walls as geometry: one segment test shared by routing, line of sight and knockback, so they never disagree.
-import { WALL, WALL_SLOTS } from '../data/defenses.js?v=mxyraret';
+import { WALL, WALL_SLOTS } from '../data/defenses.js?v=mxysbsau';
 
 const EPS = 0.5;
 

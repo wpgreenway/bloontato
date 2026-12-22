@@ -1,0 +1,161 @@
+// Headless balance soak (dev tool only, not part of the game).
+//   node tools/soak.mjs [--seeds 60] [--extra] [--only lazy,casual] [--src ./path/to/src]
+// Plays whole runs with scripted players and prints where they lose. --extra adds Rounds 6-7 from data.
+// The players only approximate a person: human playtests are the reference (see MILESTONES.md).
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { resolve, dirname, join } from 'node:path';
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i < 0 ? fallback : args[i + 1]; };
+const src = resolve(opt('src', join(dirname(fileURLToPath(import.meta.url)), '..', 'src')));
+const load = path => import(pathToFileURL(join(src, path)));
+
+const { createState } = await load('core/gameState.js');
+const { startRound, tick } = await load('core/simulation.js');
+const { buyRank } = await load('core/progression.js');
+const B = await load('core/buildings.js');
+const { ROUNDS, EXTRA_ROUNDS = [] } = await load('data/rounds.js');
+const { ENEMIES } = await load('data/enemies.js');
+const { BLASTER } = await load('data/powers.js');
+const { SPEED } = await load('data/traits.js');
+const { PADS, WALL_SLOTS } = await load('data/defenses.js');
+const { SHOP } = await load('data/shop.js');
+
+const rounds = args.includes('--extra') ? [...ROUNDS, ...EXTRA_ROUNDS] : ROUNDS;
+const DT = 1 / 30;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// react: seconds between decisions. dodge: share of bolts noticed. wobble: steering error (radians).
+// goldReach: how far it will go for a coin. spend: how it shops between rounds.
+export const POLICIES = {
+  // Not trying: slow to react, rarely dodges, only picks up nearby Gold, buys whatever is affordable at random.
+  lazy:    { react: 0.55, dodge: 0.25, wobble: 0.6, goldReach: 130, spend: 'random' },
+  // Pays attention but plays loosely. Calibrated to the Phase 3 playtest (lost in Round 4).
+  casual:  { react: 0.40, dodge: 0.55, wobble: 0.35, goldReach: 260, spend: 'simple' },
+  // Dodges well, fetches Gold, builds towers first and repairs when hurt.
+  careful: { react: 0.18, dodge: 0.90, wobble: 0.10, goldReach: 450, spend: 'smart' },
+};
+
+const XP_PLAN = ['ember', 'blaster', 'arc', 'maxHp', 'blaster', 'ember', 'frost', 'arc', 'speed', 'magnet', 'ember', 'arc'];
+
+function shop(state, policy, rng) {
+  const pick = list => list[Math.floor(rng() * list.length)];
+  // XP
+  if (policy.spend === 'smart') {
+    const want = {};
+    for (const id of XP_PLAN) {
+      want[id] = (want[id] ?? (id === 'blaster' ? 1 : 0)) + 1;
+      if (state.ranks[id] < want[id] && !buyRank(state, id)) break;  // save up for the next planned rank
+    }
+  } else {
+    const ids = SHOP.map(i => i.id);
+    for (let n = 0; n < 60; n++) buyRank(state, pick(ids));
+  }
+  // Gold
+  const pads = () => PADS.filter(p => !state.towers[p.id]);
+  const tower = type => { const free = pads(); return !!free.length && B.buildTower(state, free[0].id, type); };
+  const hurt = () => state.base.hp / state.base.maxHp;
+  if (policy.spend === 'random') {
+    const offers = [
+      () => B.repairBase(state), () => B.upgradeBaseHp(state), () => B.upgradePulse(state),
+      () => tower(pick(['zap', 'mortar'])), () => B.buyWall(state, pick(WALL_SLOTS).id),
+    ];
+    for (let n = 0; n < 30; n++) pick(offers)();
+    return;
+  }
+  const count = () => Object.keys(state.towers).length;
+  if (hurt() < (policy.spend === 'smart' ? 0.6 : 0.4)) while (hurt() < 0.75 && B.repairBase(state));
+  if (policy.spend === 'smart') {
+    const order = ['zap', 'mortar', 'mortar', 'zap'];
+    while (count() < 3 && tower(order[count()]));
+    if (count() >= 2) { B.upgradePulse(state); for (const w of WALL_SLOTS) B.buyWall(state, w.id); }
+  } else {
+    if (count() < 2) tower(pick(['zap', 'mortar']));
+    if (count() >= 1) { if (rng() < 0.5) B.upgradePulse(state); else B.buyWall(state, pick(WALL_SLOTS).id); }
+  }
+}
+
+// Steering: returns the stick input the player holds until its next decision.
+function decide(state, policy, memory, rng) {
+  const h = state.hero, base = state.base, speed = SPEED[state.ranks.speed];
+  const toward = (p, stop = 0) => {
+    const d = dist(h, p);
+    if (d <= stop) return { x: 0, y: 0 };
+    return { x: (p.x - h.x) / d, y: (p.y - h.y) / d };
+  };
+  let dir = null, dash = false;
+  for (const b of state.bolts) {
+    if (b.aimedAt !== 'hero') continue;
+    if (!memory.has(b)) memory.set(b, rng() < policy.dodge);
+    if (!memory.get(b)) continue;
+    const v2 = b.vx * b.vx + b.vy * b.vy;
+    const t = ((h.x - b.x) * b.vx + (h.y - b.y) * b.vy) / v2;
+    if (t < 0 || t > 0.9) continue;
+    const cx = b.x + b.vx * t - h.x, cy = b.y + b.vy * t - h.y;
+    if (Math.hypot(cx, cy) > 45) continue;
+    const s = b.vx * cy - b.vy * cx > 0 ? 1 : -1;  // step to the side the bolt will not pass
+    const m = Math.sqrt(v2);
+    dir = { x: s * b.vy / m, y: -s * b.vx / m };
+    dash = t < 0.35;
+    break;
+  }
+  if (!dir) {
+    // most urgent enemy: shortest time to reach the Base, heavy hitters first
+    let threat = null, best = Infinity;
+    for (const e of state.enemies) {
+      const def = ENEMIES[e.type];
+      const eta = Math.max(0, dist(e, base) - (def.ranged ? def.ranged.standoff : base.r)) / def.speed;
+      const score = eta - (def.damage ?? def.ranged.baseDamage) / 8 + dist(h, e) / speed * 0.5;  // shooters have no melee damage
+      if (score < best) { best = score; threat = e; }
+    }
+    let coin = null, near = policy.goldReach;
+    for (const d of state.drops) {
+      const gap = dist(h, d);
+      if (gap < near && gap / speed < d.t) { near = gap; coin = d; }
+    }
+    if (coin && (best > 1 || near < 90)) dir = toward(coin);
+    else if (threat) dir = toward(threat, BLASTER[state.ranks.blaster].range * 0.75);
+    else dir = toward({ x: base.x, y: base.y + 90 }, 20);
+  }
+  const a = (rng() - 0.5) * 2 * policy.wobble, c = Math.cos(a), s = Math.sin(a);
+  return { x: dir.x * c - dir.y * s, y: dir.x * s + dir.y * c, dash };
+}
+
+export function playRun(policy, seed) {
+  let x = seed * 2654435761 >>> 0;
+  const rng = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  const state = createState(seed, rounds);
+  const log = [], memory = new Map();
+  startRound(state);
+  while (state.phase === 'combat') {
+    let input = { x: 0, y: 0 }, wait = 0, t = 0;
+    while (state.phase === 'combat') {
+      if ((wait -= DT) <= 0) { input = decide(state, policy, memory, rng); wait = policy.react; }
+      tick(state, input, DT);
+      input.dash = false;
+      state.events.length = 0;
+      if ((t += DT) > 600) throw new Error(`seed ${seed}: round ${state.round} never ended`);
+      if (!Number.isFinite(state.base.hp + state.hero.x + state.hero.y + state.xp + state.gold)) throw new Error('NaN');
+    }
+    log.push({ round: state.round, base: state.base.hp, gold: state.gold, towers: Object.keys(state.towers).length });
+    if (state.phase !== 'between') break;
+    shop(state, policy, rng);
+    log.at(-1).towersAfter = Object.keys(state.towers).length;
+    startRound(state);
+  }
+  return { state, log };
+}
+
+const seeds = Number(opt('seeds', 60)), only = opt('only', '')?.split(',').filter(Boolean);
+console.log(`${rounds.length} rounds, ${seeds} seeds. Columns: share of runs that survive each round; win %; typical towers by the last round.`);
+for (const [name, policy] of Object.entries(POLICIES)) {
+  if (only.length && !only.includes(name)) continue;
+  const runs = Array.from({ length: seeds }, (_, i) => playRun(policy, i + 1));
+  const survive = rounds.map((_, r) => Math.round(100 * runs.filter(x => x.state.round > r + 1 || x.state.phase === 'won').length / seeds));
+  const hpAfter = rounds.map((_, r) => {
+    const v = runs.map(x => x.log[r]).filter(l => l && l.base > 0).map(l => l.base).sort((a, b) => a - b);
+    return v.length ? v[v.length >> 1] : '-';
+  });
+  const towers = runs.map(x => Object.keys(x.state.towers).length).sort((a, b) => a - b)[seeds >> 1];
+  console.log(`${name.padEnd(8)} survive ${survive.join(' ')} | win ${survive.at(-1)}% | median Base HP ${hpAfter.join(' ')} | towers ${towers}`);
+}

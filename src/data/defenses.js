@@ -6,7 +6,7 @@
 const wall = (id, name, a, b, d1, d2) => ({ id, name, a, b, detours: [d1, d2] });
 const p = (x, y) => ({ x, y });
 
-export const WALL = { half: 11, hp: 200, cost: 30, repairFull: 14, unlock: 'wallSlots' };
+export const WALL = { half: 11, hp: 200, cost: 20, repairFull: 10, unlock: 'wallSlots' };
 
 export const WALL_SLOTS = [
   wall('n', 'North wall', p(500, 165), p(700, 165), p(440, 165), p(760, 165)),
@@ -24,15 +24,15 @@ export const PAD_UNLOCK = 'towerPads';
 
 // Towers cannot be damaged and do not block movement.
 export const TOWERS = {
-  zap: { name: 'Zap Coil', text: 'One target. Walls block it', cost: 90, range: 190, damage: 5, interval: 0.95 },
-  mortar: { name: 'Boom Mortar', text: 'Blast. Lobs over walls', cost: 100, range: 290, damage: 16, interval: 3.0, radius: 75, flight: 0.6 },
+  zap: { name: 'Zap Coil', text: 'One target. Walls block it', cost: 55, range: 190, damage: 5, interval: 0.95 },
+  mortar: { name: 'Boom Mortar', text: 'Blast. Lobs over walls', cost: 70, range: 290, damage: 16, interval: 3.0, radius: 75, flight: 0.6 },
 };
 
-export const REPAIR = { cost: 35, amount: 45 };
+export const REPAIR = { cost: 20, amount: 60 };
 // costs[i] buys level i+1
-export const BASE_HP = { costs: [55, 80], bonus: 60 };
+export const BASE_HP = { costs: [40, 60], bonus: 60 };
 export const PULSE = {
-  costs: [75, 100],
+  costs: [55, 80],
   ranks: [
     null,
     { radius: 140, damage: 14, knock: 70, cooldown: 9 },

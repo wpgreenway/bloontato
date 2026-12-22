@@ -51,12 +51,13 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 **Playtest gate:** Is the split visible and useful? Any stuck or jittering enemies? Is Gold vs risk a real choice?
 
 ## PoC Phase 4 — 5-Round Pacing, Tuning & Polish
-**Status:** Not started
+**Status:** Built 2026-12-22; awaiting playtest
 
-- [ ] Tune Rounds 1–5: teach in 1–2, pressure in 3–5, no unfair wipes.
-- [ ] Headless soak with a defined "lazy player" policy and Rounds 6–7 enabled from data; record where it loses (target ~Round 7). A guide only, confirmed by human play.
-- [ ] Crisp silhouettes, VFX and SFX driven by core event records.
-- [ ] iPhone/iPad Safari QA: sound unlock, Silent switch, safe areas, 60 fps, touch targets.
+- [x] Lower repair and tower costs.
+- [x] Tune Rounds 1–5: teach in 1–2, pressure in 3–5, no unfair wipes. (Scripted players only; needs your playtest.)
+- [x] Headless soak (`tools/soak.mjs`) with a defined "lazy player" policy and Rounds 6–7 enabled from data. The lazy player mostly loses around Round 5, short of the ~Round 7 target (see log).
+- [x] Crisp silhouettes, VFX and SFX driven by core event records.
+- [ ] iPhone/iPad Safari QA: sound unlock, Silent switch, safe areas, 60 fps, touch targets. (Checked in Chromium emulation only; real device pending.)
 
 **Playtest gate:** Full 5-round run on a real device; a careful player can win, a careless one struggles from Round 3.
 
@@ -123,6 +124,20 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
   - *Files touched:* `src/**`, index.html, styles.css, MILESTONES.md.
   - *Device checks / known gaps:* Not run on real iOS Safari. Scripted players are only a guide: they use fixed buying orders and do not kite around walls, so walls alone may be worth more or less to a person.
 
+- **2026-12-22 / PoC Phase 4:**
+  - *Planned:* Arena decision, cheaper Gold costs, Rounds 1–5 tuning, soak with Rounds 6–7, silhouettes, VFX, SFX, Safari QA.
+  - *Actual:* Arena stays open for now (undecided; the four-gate and terrain-lane options can be revisited). Everything else done except real-device QA.
+  - *Costs (old → new, Gold):* Repair 35 for +45 → 20 for +60. Zap Coil 90 → 55. Boom Mortar 100 → 70. Wall 30 → 20 (full repair 14 → 10). Base Max HP 55/80 → 40/60. Pulse 75/100 → 55/80.
+  - *Rounds:* 1–3 unchanged. Round 4 enemy HP x1.15 → x1.0, Round 5 x1.3 → x1.1, both with slightly wider spawn spacing. Enemy counts, XP and Gold budgets unchanged. Disabled Rounds 6–7 (HP x1.25, x1.4) are in `EXTRA_ROUNDS`.
+  - *Soak players* (`node tools/soak.mjs [--extra]`): **lazy** reacts every 0.55s, notices 25% of bolts, only takes nearby Gold, buys at random. **casual** 0.40s, 55%, simple buying; calibrated to the Phase 3 playtest (on that build it survived Round 3 in 86% of runs and Round 4 in 30%). **careful** 0.18s, 90%, towers first.
+  - *Results (300 seeds, % winning 5 rounds / surviving all 7):* lazy 38 / 27, casual 73 / 36, careful 100 / 100. Surviving Round 3: 86 / 94 / 100.
+  - *Deviations & why:* Lazy loses mostly in Rounds 4–5, not ~7. Reaching 7 would need Rounds 4–5 easy enough to remove the pressure. The careful player never loses, even at 7; earlier scripted players over-predicted, so it was not tuned against.
+  - *Polish:* Distinct outlines (dart Runner, horned Crusher, barrelled round Shooter, pentagon Wall-Breaker), shared with the off-screen markers. New `enemy_spawn` and `base_low` events drive spawn rings, a low-Base alarm, a Wall-Breaker arrival growl, a heavier death sound, and bolt and mortar puffs. Pinch gesture blocked.
+  - *Defaults:* Low-Base alarm at 25% HP. The soak takes its round list through `createState`, so the game never loads Rounds 6–7.
+  - *Verified:* `node --check`; headless checks (spawns, auto-fire, pickups/despawn, KO, purchases, gating, low-Base alarm, round clear, restart, 7-round run, no NaN); 832 walled routes with none stuck; 2230 ground-to-ground shots with none across a wall; no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, 667x375, 375x667, 568x320, 1180x820: no errors, no target under 48px or off screen, 60 fps.
+  - *Files touched:* `src/{core,data,render,audio,ui}`, src/main.js, tools/soak.mjs, index.html, README.md, CLAUDE.md, MILESTONES.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari. New sounds were not listened to.
+
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*
 
@@ -137,3 +152,7 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
 - **2026-12-22 / Phase 2 build:**
   - *Felt:* Beat all 5 rounds. Off-screen arrows should summarize, not show every enemy. DASH on the right is awkward for right-handed players, who reach for it with the left hand.
   - *Tuned:* Summary arrows and an action-side setting. Difficulty left for Phase 4.
+
+- **2026-12-22 / iPhone (Phase 3 build):**
+  - *Felt:* Died in Round 4. Some Gold costs should be lower, especially Base repair. Getting more than one tower seems important, so it should be realistically affordable. May want to reconsider the arena: enemies swarming any path vs. guided by the environment, as in Thronefall.
+  - *Tuned:* Phase 4 cost cuts and Rounds 4–5 easing. Arena kept open for now, decision still pending.
