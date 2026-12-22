@@ -8,7 +8,8 @@ Read `CLAUDE.md`, `DESIGN.md`, and `MILESTONES.md` at the start of a session. St
 - **Zero external dependencies:** no `npm install`, bundlers, TypeScript, image packs, or font/CDN URLs.
 - **Visuals & audio:** procedural Canvas 2D (flat, high-contrast geometry; roles differ by shape **and** color) + procedural Web Audio. System font stack.
 - **Git:** work on `main`, no per-session branches, no PRs unless asked. Push only states that load and run.
-- **Cache busting:** run `node bump-version.mjs` before pushing code, and give the playtest URL with the same `?v=`.
+- **Cache busting:** run `node bump-version.mjs` before pushing code.
+- **After pushing:** don't wait for the deploy, check the live site, or give me a URL unless I ask. I play from the home screen app, which refreshes on merges to `main`.
 
 ## 2. Architecture
 Aim for `<350` lines per file.
