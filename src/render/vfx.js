@@ -1,7 +1,7 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { BASE, CAPS } from '../data/config.js?v=mxysbsau';
-import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TRACK } from './theme.js?v=mxysbsau';
-import { circle, ring as drawRing } from './shapes.js?v=mxysbsau';
+import { BASE, CAPS } from '../data/config.js?v=diorama1';
+import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TRACK } from './theme.js?v=diorama1';
+import { circle, ring as drawRing } from './shapes.js?v=diorama1';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];

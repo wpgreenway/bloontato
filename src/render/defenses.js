@@ -1,8 +1,8 @@
 // Walls, tower pads, towers, mortar shells and the Base pulse.
-import { PADS, PAD_R, PULSE, TOWERS, WALL, WALL_SLOTS } from '../data/defenses.js?v=mxysbsau';
-import { isUnlocked } from '../core/buildings.js?v=mxysbsau';
-import { BUILD, DEPTH, FX, INK, LIGHT, MASONRY, SHADOW, TOWER } from './theme.js?v=mxysbsau';
-import { bar, castShadow, circle, ellipse, glow, hpColor, line, local, ring, rimLight, roundPoly, roundRect, solid, TAU } from './shapes.js?v=mxysbsau';
+import { PADS, PAD_R, PULSE, TOWERS, WALL, WALL_SLOTS } from '../data/defenses.js?v=diorama1';
+import { isUnlocked } from '../core/buildings.js?v=diorama1';
+import { BUILD, DEPTH, FX, INK, LIGHT, MASONRY, SHADOW, TOWER } from './theme.js?v=diorama1';
+import { bar, castShadow, circle, ellipse, glow, hpColor, line, local, ring, rimLight, roundPoly, roundRect, solid, TAU } from './shapes.js?v=diorama1';
 
 // Wall footprint as a rectangle: the segment grown by its half thickness.
 function rectOf(w, grow = 0) {

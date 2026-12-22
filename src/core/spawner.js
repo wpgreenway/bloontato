@@ -1,7 +1,7 @@
-import { ARENA, CAPS } from '../data/config.js?v=mxysbsau';
-import { ENEMIES } from '../data/enemies.js?v=mxysbsau';
-import { emit } from './events.js?v=mxysbsau';
-import { isUnlocked } from './buildings.js?v=mxysbsau';
+import { ARENA, CAPS } from '../data/config.js?v=diorama1';
+import { ENEMIES } from '../data/enemies.js?v=diorama1';
+import { emit } from './events.js?v=diorama1';
+import { isUnlocked } from './buildings.js?v=diorama1';
 
 export function loadRound(state) {
   const queue = [];

@@ -1,13 +1,13 @@
-import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxysbsau';
-import { ENEMIES } from '../data/enemies.js?v=mxysbsau';
-import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxysbsau';
-import { emit } from './events.js?v=mxysbsau';
-import { dist, moveProjectile } from './movement.js?v=mxysbsau';
-import { hasLineOfSight } from './routing.js?v=mxysbsau';
-import { damageWall } from './buildings.js?v=mxysbsau';
-import { hurtEnemy } from './pickups.js?v=mxysbsau';
-import { explodeEmber } from './powers.js?v=mxysbsau';
-import { loseXpOnKo } from './progression.js?v=mxysbsau';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=diorama1';
+import { ENEMIES } from '../data/enemies.js?v=diorama1';
+import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=diorama1';
+import { emit } from './events.js?v=diorama1';
+import { dist, moveProjectile } from './movement.js?v=diorama1';
+import { hasLineOfSight } from './routing.js?v=diorama1';
+import { damageWall } from './buildings.js?v=diorama1';
+import { hurtEnemy } from './pickups.js?v=diorama1';
+import { explodeEmber } from './powers.js?v=diorama1';
+import { loseXpOnKo } from './progression.js?v=diorama1';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 

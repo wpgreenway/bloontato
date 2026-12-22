@@ -1,7 +1,7 @@
 // Four miniature silhouettes plus their status looks. All stay close to the enemy's hit radius.
-import { ENEMIES } from '../data/enemies.js?v=mxysbsau';
-import { BAR, BOLT_ART, DEPTH, INK, LIGHT, RAM, ROLE, STATUS } from './theme.js?v=mxysbsau';
-import { bar, castShadow, circle, ellipse, glow, line, local, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxysbsau';
+import { ENEMIES } from '../data/enemies.js?v=diorama1';
+import { BAR, BOLT_ART, DEPTH, INK, LIGHT, RAM, ROLE, STATUS } from './theme.js?v=diorama1';
+import { bar, castShadow, circle, ellipse, glow, line, local, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=diorama1';
 
 // Outlines in units of the radius, facing +x.
 const BODY = {

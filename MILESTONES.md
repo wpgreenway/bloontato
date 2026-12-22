@@ -144,6 +144,11 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
   - *Files touched:* `src/{core,data,render,audio,ui}`, src/main.js, tools/soak.mjs, index.html, README.md, CLAUDE.md, MILESTONES.md.
   - *Device checks / known gaps:* Not run on real iOS Safari. New sounds were not listened to.
 
+- **Post-PoC: storybook diorama restyle (2026-12-22):**
+  - *Actual:* Visuals only, in `src/render/` (colours in `theme.js`): baked island terrain, sculpted keep, walls, towers, hero and enemies, new coins, bolts, rings and popups. Enemy bodies are sprite-cached. Merged to `main` after the user's review.
+  - *Verified:* `node --check`; headless Chromium screenshots with no page errors, about 60 fps in Round 1.
+  - *Known gaps:* HUD, menus and page background (`styles.css`) still use the old dark style. South-edge enemies spawn over the cliff face. 60-enemy frame time not measured on a real device.
+
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*
 

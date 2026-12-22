@@ -1,8 +1,8 @@
 // The static island, baked once per canvas size / DPR. Only the foam pulse is drawn every frame.
-import { ARENA } from '../data/config.js?v=mxysbsau';
-import { COURT, DEPTH, INK, LAND, LIGHT, ROCK, SHADOW, WATER } from './theme.js?v=mxysbsau';
-import { circle, ellipse, line, roundPoly, roundRect, TAU } from './shapes.js?v=mxysbsau';
-import { drawCornerGroves } from './nature.js?v=mxysbsau';
+import { ARENA } from '../data/config.js?v=diorama1';
+import { COURT, DEPTH, INK, LAND, LIGHT, ROCK, SHADOW, WATER } from './theme.js?v=diorama1';
+import { circle, ellipse, line, roundPoly, roundRect, TAU } from './shapes.js?v=diorama1';
+import { drawCornerGroves } from './nature.js?v=diorama1';
 
 const MARGIN = 70;          // world units of sea baked round the arena
 const MAX_PIXELS = 7e6;     // keeps the bitmap well inside iOS Safari's canvas limit

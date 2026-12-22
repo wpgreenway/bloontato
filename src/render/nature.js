@@ -1,6 +1,6 @@
 // Pines and shrubs for the baked terrain. Corners only: enemies never spawn within 90 of a corner.
-import { NATURE, SHADOW } from './theme.js?v=mxysbsau';
-import { circle, ellipse, rimLight, roundPoly, solid } from './shapes.js?v=mxysbsau';
+import { NATURE, SHADOW } from './theme.js?v=diorama1';
+import { circle, ellipse, rimLight, roundPoly, solid } from './shapes.js?v=diorama1';
 
 function pine(ctx, x, y, s) {
   ellipse(ctx, x + 11 * s, y + 9 * s, 19 * s, 10 * s, SHADOW.fill);

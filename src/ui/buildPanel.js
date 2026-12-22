@@ -1,9 +1,9 @@
 // The Base tab of the between-round shop: a see-through map view (tap pads and wall slots, drag to scroll in portrait)
 // and a small dock of Gold purchases for whatever is selected. All validation is in core/buildings.js.
-import { BASE_HP, PADS, PULSE, REPAIR, TOWERS, WALL, WALL_SLOTS } from '../data/defenses.js?v=mxysbsau';
-import { BASE } from '../data/config.js?v=mxysbsau';
-import { buildTower, buyWall, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse, wallOffer } from '../core/buildings.js?v=mxysbsau';
-import { closestOn } from '../core/routing.js?v=mxysbsau';
+import { BASE_HP, PADS, PULSE, REPAIR, TOWERS, WALL, WALL_SLOTS } from '../data/defenses.js?v=diorama1';
+import { BASE } from '../data/config.js?v=diorama1';
+import { buildTower, buyWall, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse, wallOffer } from '../core/buildings.js?v=diorama1';
+import { closestOn } from '../core/routing.js?v=diorama1';
 
 const DRAG_PX = 10, TAP_PX = 34;
 

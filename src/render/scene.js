@@ -1,17 +1,17 @@
-import { BOLT, GOLD } from '../data/config.js?v=mxysbsau';
-import { BLASTER } from '../data/powers.js?v=mxysbsau';
-import { PICKUP_R } from '../data/traits.js?v=mxysbsau';
-import { isBlinking } from '../core/pickups.js?v=mxysbsau';
-import { createViewport } from './viewport.js?v=mxysbsau';
-import { createDefenseArt, drawShells } from './defenses.js?v=mxysbsau';
-import { drawIndicators } from './indicators.js?v=mxysbsau';
-import { createTerrain } from './terrain.js?v=mxysbsau';
-import { drawBase } from './base.js?v=mxysbsau';
-import { drawEnemy } from './enemies.js?v=mxysbsau';
-import { createHeroArt } from './hero.js?v=mxysbsau';
-import { drawBolt, drawDrop, drawShot } from './items.js?v=mxysbsau';
-import { circle, ring } from './shapes.js?v=mxysbsau';
-import { WATER } from './theme.js?v=mxysbsau';
+import { BOLT, GOLD } from '../data/config.js?v=diorama1';
+import { BLASTER } from '../data/powers.js?v=diorama1';
+import { PICKUP_R } from '../data/traits.js?v=diorama1';
+import { isBlinking } from '../core/pickups.js?v=diorama1';
+import { createViewport } from './viewport.js?v=diorama1';
+import { createDefenseArt, drawShells } from './defenses.js?v=diorama1';
+import { drawIndicators } from './indicators.js?v=diorama1';
+import { createTerrain } from './terrain.js?v=diorama1';
+import { drawBase } from './base.js?v=diorama1';
+import { drawEnemy } from './enemies.js?v=diorama1';
+import { createHeroArt } from './hero.js?v=diorama1';
+import { drawBolt, drawDrop, drawShot } from './items.js?v=diorama1';
+import { circle, ring } from './shapes.js?v=diorama1';
+import { WATER } from './theme.js?v=diorama1';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');

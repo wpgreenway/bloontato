@@ -1,5 +1,5 @@
 // Canvas sizing: DPR fit, safe areas, landscape letterbox, portrait follow camera.
-import { ARENA } from '../data/config.js?v=mxysbsau';
+import { ARENA } from '../data/config.js?v=diorama1';
 
 // Base tab: the area round the Base that holds every pad and wall slot, and how far landscape may zoom in on it.
 const BUILD_VIEW = { w: 520, h: 430, maxScale: 0.85 };

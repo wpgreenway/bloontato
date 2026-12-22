@@ -1,6 +1,6 @@
 // The flying hero: detached shadow, swaying two-segment cape, HP track and KO ring.
-import { BAR, CREAM, FONT, HERO_ART, INK, SHADOW, TRACK } from './theme.js?v=mxysbsau';
-import { bar, circle, ellipse, line, local, ring, rimLight, roundPoly, roundRect, solid, TAU } from './shapes.js?v=mxysbsau';
+import { BAR, CREAM, FONT, HERO_ART, INK, SHADOW, TRACK } from './theme.js?v=diorama1';
+import { bar, circle, ellipse, line, local, ring, rimLight, roundPoly, roundRect, solid, TAU } from './shapes.js?v=diorama1';
 
 const HOVER = 7;  // the model floats this far above its gameplay point
 

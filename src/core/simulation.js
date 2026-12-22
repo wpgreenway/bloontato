@@ -1,12 +1,12 @@
-import { HERO } from '../data/config.js?v=mxysbsau';
-import { ROUNDS } from '../data/rounds.js?v=mxysbsau';
-import { emit } from './events.js?v=mxysbsau';
-import { loadRound, tickSpawner } from './spawner.js?v=mxysbsau';
-import { moveEnemies, moveHero } from './movement.js?v=mxysbsau';
-import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxysbsau';
-import { tickPowers, tickStatuses } from './powers.js?v=mxysbsau';
-import { tickPulse, tickTowers } from './defenses.js?v=mxysbsau';
-import { tickPickups } from './pickups.js?v=mxysbsau';
+import { HERO } from '../data/config.js?v=diorama1';
+import { ROUNDS } from '../data/rounds.js?v=diorama1';
+import { emit } from './events.js?v=diorama1';
+import { loadRound, tickSpawner } from './spawner.js?v=diorama1';
+import { moveEnemies, moveHero } from './movement.js?v=diorama1';
+import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=diorama1';
+import { tickPowers, tickStatuses } from './powers.js?v=diorama1';
+import { tickPulse, tickTowers } from './defenses.js?v=diorama1';
+import { tickPickups } from './pickups.js?v=diorama1';
 
 export const roundCount = () => ROUNDS.length;
 
