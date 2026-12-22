@@ -2,8 +2,6 @@
 
 Read `CLAUDE.md`, `DESIGN.md`, and `MILESTONES.md` at the start of a session. Stay scoped to the **single phase** requested; do not build ahead or add post-PoC features.
 
-The repo is moving from v1 to the PoC. Until PoC Phase 1 lands, `src/` still holds v1 code: do not extend it.
-
 ## 1. Hosting & Stack
 - **Zero-build static web app:** plain HTML5, CSS, vanilla ES Modules.
 - **Relative paths only** (`./src/...`), never leading-slash, so GitHub Pages subpath hosting works.

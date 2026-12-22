@@ -1,0 +1,57 @@
+// Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
+import { CAPS } from '../data/config.js?v=mxy3x24u';
+import { COLORS, circle } from './shapes.js?v=mxy3x24u';
+
+export function createVfx() {
+  const parts = [], nums = [];
+  let shake = 0;
+
+  function push(list, cap, item) { if (list.length >= cap) list.shift(); list.push(item); }
+  function burst(x, y, color, n, speed = 160) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.4 + Math.random() * 0.6);
+      push(parts, CAPS.particles, { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0.4, max: 0.4, r: 2 + Math.random() * 3, color });
+    }
+  }
+  const num = (x, y, text, color, size = 20) => push(nums, CAPS.numbers, { x, y, text, color, size, t: 0.8 });
+
+  const ON = {
+    hit: e => burst(e.x, e.y, COLORS.shot, 3, 100),
+    enemy_die: e => { burst(e.x, e.y, COLORS[e.kind], 10); num(e.x, e.y - 14, `+${e.xp} XP`, '#c9a7ff', 18); },
+    gold_pickup: e => { burst(e.x, e.y, COLORS.gold, 6); num(e.x, e.y - 10, `+${e.value}`, COLORS.gold, 26); },
+    gold_despawn: e => burst(e.x, e.y, '#7d8aa5', 4, 60),
+    hero_hit: e => { burst(e.x, e.y, COLORS.bolt, 10); num(e.x, e.y - 24, `-${e.amount}`, COLORS.bolt, 28); shake = 8; },
+    hero_ko: e => { burst(e.x, e.y, COLORS.cape, 30, 260); num(e.x, e.y - 40, e.xpLost ? `KO! -${e.xpLost} XP` : 'KO!', COLORS.white, 34); shake = 14; },
+    hero_revive: e => burst(e.x, e.y, COLORS.hero, 24, 220),
+    base_hit: e => { burst(e.x, e.y, COLORS.baseHurt, 3, 90); shake = Math.max(shake, 3); },
+  };
+
+  return {
+    consume(events) { for (const e of events) ON[e.type]?.(e); },
+    update(dt) {
+      shake = Math.max(0, shake - 40 * dt);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92;
+        if (p.t <= 0) parts.splice(i, 1);
+      }
+      for (let i = nums.length - 1; i >= 0; i--) {
+        const n = nums[i];
+        n.t -= dt; n.y -= 34 * dt;
+        if (n.t <= 0) nums.splice(i, 1);
+      }
+    },
+    draw(ctx) {
+      for (const p of parts) { ctx.globalAlpha = Math.max(0, p.t / p.max); circle(ctx, p.x, p.y, p.r, p.color); }
+      ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = COLORS.ink;
+      for (const n of nums) {
+        ctx.globalAlpha = Math.min(1, n.t * 3);
+        ctx.font = `900 ${n.size}px system-ui, sans-serif`;
+        ctx.strokeText(n.text, n.x, n.y); ctx.fillStyle = n.color; ctx.fillText(n.text, n.x, n.y);
+      }
+      ctx.globalAlpha = 1;
+    },
+    offset: () => (shake ? [(Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake] : [0, 0]),
+    reset() { parts.length = 0; nums.length = 0; shake = 0; },
+  };
+}

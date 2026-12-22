@@ -6,20 +6,20 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 ---
 
 ## PoC Phase 1 — Clean Modular Core & Round 1 Solo Loop
-**Status:** Not started
+**Status:** Built 2026-12-22; awaiting iPhone/iPad playtest
 
-- [ ] Tag the v1 commit `8254693` as `legacy-v1` before replacing code.
-- [ ] Reuse verified utilities (thumbstick, synth, dev drawer shell, storage wrappers, RNG, DPR/dt loop, touch-lock and safe-area CSS).
-- [ ] Wire the `src/core/` skeleton and the frame-event contract; remove retired v1 files.
-- [ ] Minimal high-contrast Canvas renderer (geometric placeholders).
-- [ ] Central Base, flying hero, range-limited auto-fire (Blaster).
-- [ ] Runner and Crusher enemies (melee), plus a few Shooters with dodge-able bolts in Round 1, spawning from the edges.
-- [ ] Enemies at the Base keep attacking until killed, spread around it; only bolts can hurt the hero.
-- [ ] Portrait: scrolling camera that follows the hero, with off-screen threat indicators.
-- [ ] Gold drops: tight pickup radius, ~5.5s despawn, blink. XP auto-award.
-- [ ] Hero KO: ~7s dead air, revive at 50%, lose 30% unspent XP.
-- [ ] Rounds 1→5 stubbed in data with a plain NEXT ROUND screen, Win/Defeat, clean Restart.
-- [ ] Dev Drawer: +XP, +Gold, Skip Round, Kill Hero (same penalty path as a real KO).
+- [x] Preserve the v1 commit `8254693` as `legacy-v1` (a branch: the tag push was refused).
+- [x] Reuse verified utilities (thumbstick, synth, dev drawer shell, storage wrappers, RNG, DPR/dt loop, touch-lock and safe-area CSS).
+- [x] Wire the `src/core/` skeleton and the frame-event contract; remove retired v1 files.
+- [x] Minimal high-contrast Canvas renderer (geometric placeholders).
+- [x] Central Base, flying hero, range-limited auto-fire (Blaster).
+- [x] Runner and Crusher enemies (melee), plus a few Shooters with dodge-able bolts in Round 1, spawning from the edges.
+- [x] Enemies at the Base keep attacking until killed, spread around it; only bolts can hurt the hero.
+- [x] Portrait: scrolling camera that follows the hero, with off-screen threat indicators.
+- [x] Gold drops: tight pickup radius, ~5.5s despawn, blink. XP auto-award.
+- [x] Hero KO: ~7s dead air, revive at 50%, lose 30% unspent XP.
+- [x] Rounds 1→5 stubbed in data with a plain NEXT ROUND screen, Win/Defeat, clean Restart.
+- [x] Dev Drawer: +XP, +Gold, Skip Round, Kill Hero (same penalty path as a real KO).
 
 **Playtest gate:** Is dodging while grabbing Gold fun in Round 1? Are bolts readable on a phone? Does a KO sting without feeling unfair?
 
@@ -86,6 +86,14 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
 - **2026-12-22 / Design decisions:**
   - *Actual:* Enemies keep attacking the Base; melee can't hit the flying hero; walls block ground-to-ground shots only; walls are repaired with Gold; portrait uses a scrollable map; auto pulse and dash invulnerability confirmed.
   - *Files touched:* DESIGN.md, CLAUDE.md, MILESTONES.md.
+
+- **2026-12-22 / PoC Phase 1:**
+  - *Planned:* Clean modular core and the Round 1 solo loop.
+  - *Actual:* Done. v1 replaced by pure `core/` with the frame-event contract, data tables, geometric renderer, Blaster, three enemy types, gold, KO, 5 stubbed rounds, between/end screens, dev drawer.
+  - *Deviations & why:* `legacy-v1` is a branch, not a tag (tag push got 403). Base HP carries between rounds (Gold repair comes in Phase 3); hero HP refills each round. Dev "Skip Round" on the between screen skips the next round. No Wall-Breaker yet; its unlock flag is in data.
+  - *Verified:* `node --check`; headless script (spawns, range and damage, XP/Gold, despawn/blink/merge, enemy cap, attack slots, bolts, KO, gating, round clear, win/lose/restart, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, 667x375, 1180x820 with no console errors.
+  - *Files touched:* `src/**`, index.html, styles.css, manifest.webmanifest, README.md, CLAUDE.md (dropped the v1 warning); removed PHASE1_HANDOFF.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari (sound, Silent switch, safe areas, rotation, frame rate). A scripted dodging player with only the Rank 1 Blaster clears Rounds 1-3 and loses in Round 4; expected until the XP shop and Phase 4 tuning.
 
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*

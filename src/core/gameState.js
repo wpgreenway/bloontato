@@ -1,22 +1,26 @@
-import { CORE, HERO, xpToNext, PADS, START_COINS } from '../data/config.js?v=mxxdf8wm';
-import { STARTER_WEAPON } from '../data/weapons.js?v=mxxdf8wm';
-import { waveSides } from '../data/waves.js?v=mxxdf8wm';
-import { makeRng } from './rng.js?v=mxxdf8wm';
-import { initVfx } from './fx.js?v=mxxdf8wm';
+import { BASE, HERO } from '../data/config.js?v=mxy3x24u';
+import { makeRng } from './rng.js?v=mxy3x24u';
 
-export function createState(seed = (Math.random() * 1e9) | 0) {
+// phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
+export function createState(seed = 1) {
   return {
-    rng: makeRng(seed), time: 0, result: null, phase: 'prep', wave: 1,
-    queue: [], waveT: 0, warn: waveSides(1), nextId: 1, banner: { text: 'Build turrets, then START WAVE!', t: 3.5 },
-    core: { ...CORE, maxHp: CORE.hp },
-    hero: { x: HERO.x, y: HERO.y, r: HERO.r, hp: HERO.hp, maxHp: HERO.hp, koT: 0, hurtT: 0,
-      face: 1, moving: false, powers: [{ id: STARTER_WEAPON, lv: 1, cd: 0 }], dmgMul: 1, rateMul: 1,
-      magnet: HERO.magnet, speed: HERO.speed },
-    coins: START_COINS, xp: 0, level: 1, xpNext: xpToNext(1),
-    enemies: [], shots: [], pickups: [], kills: 0,
-    pads: PADS.map(() => null), shells: [], fx: [],
-    tech: { dmg: 1, range: 1, coins: 0 },  // Turret Tech upgrades
-    vfx: initVfx(),
-    picks: [], pick: null,                 // pending pick sources ('level' | 'wave') and the one on screen
+    phase: 'title',
+    round: 1,
+    time: 0,
+    rng: makeRng(seed),
+    nextId: 1,
+    base: { x: BASE.x, y: BASE.y, r: BASE.r, hp: BASE.hp, maxHp: BASE.hp, hitT: 0 },
+    hero: {
+      x: HERO.spawn.x, y: HERO.spawn.y, r: HERO.r, hp: HERO.hp, maxHp: HERO.hp,
+      face: -Math.PI / 2, koT: 0, invulnT: 0, cooldown: 0,
+    },
+    xp: 0,
+    gold: 0,
+    spawn: { t: 0, queue: [] },
+    enemies: [],
+    shots: [],   // hero projectiles (air-to-ground)
+    bolts: [],   // enemy projectiles (ground-to-air at the hero, ground-to-ground at the Base)
+    drops: [],   // gold on the ground
+    events: [],
   };
 }

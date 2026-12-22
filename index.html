@@ -8,29 +8,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cape Watch">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#3f9a52">
+<meta name="theme-color" content="#101826">
 <title>Cape Watch</title>
-<link rel="stylesheet" href="./styles.css?v=mxxdf8wm">
+<link rel="stylesheet" href="./styles.css?v=mxy3x24u">
 </head>
 <body>
 <div id="game">
   <canvas id="canvas"></canvas>
-  <div id="hud">
-    <div class="pill" id="p-wave"></div>
-    <div class="pill" id="p-core"></div>
+  <div id="hud" hidden>
+    <div class="pill" id="p-round"></div>
+    <div class="pill" id="p-base"></div>
     <div class="pill" id="p-hero"></div>
-    <div class="pill" id="p-coins"></div>
-    <div class="pill xp"><span id="p-lv"></span><div class="bar"><i id="xp-fill"></i></div></div>
+    <div class="pill" id="p-xp"></div>
+    <div class="pill" id="p-gold"></div>
   </div>
-  <div id="boss" hidden><b id="boss-name"></b><div class="bar"><i id="boss-fill"></i></div></div>
-  <div id="banner"></div>
-  <div id="pop"></div>
-  <button id="start" class="btn" hidden>START WAVE</button>
-  <div id="cards"></div>
   <button id="mute" aria-label="Sound on/off">🔊</button>
   <div id="dev"></div>
-  <div id="modal" class="show"></div>
+  <div id="screen"></div>
 </div>
-<script type="module" src="./src/main.js?v=mxxdf8wm"></script>
+<script type="module" src="./src/main.js?v=mxy3x24u"></script>
 </body>
 </html>
