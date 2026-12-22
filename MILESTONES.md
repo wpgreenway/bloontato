@@ -13,7 +13,9 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 - [ ] Wire the `src/core/` skeleton and the frame-event contract; remove retired v1 files.
 - [ ] Minimal high-contrast Canvas renderer (geometric placeholders).
 - [ ] Central Base, flying hero, range-limited auto-fire (Blaster).
-- [ ] Runner and Crusher enemies, plus Shooter with dodge-able bolts, spawning from the edges.
+- [ ] Runner and Crusher enemies (melee), plus a few Shooters with dodge-able bolts in Round 1, spawning from the edges.
+- [ ] Enemies at the Base keep attacking until killed, spread around it; only bolts can hurt the hero.
+- [ ] Portrait: scrolling camera that follows the hero, with off-screen threat indicators.
 - [ ] Gold drops: tight pickup radius, ~5.5s despawn, blink. XP auto-award.
 - [ ] Hero KO: ~7s dead air, revive at 50%, lose 30% unspent XP.
 - [ ] Rounds 1→5 stubbed in data with a plain NEXT ROUND screen, Win/Defeat, clean Restart.
@@ -40,6 +42,9 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 - [ ] Fixed tower pads: Zap Coil and Boom Mortar only.
 - [ ] Fixed choke-point wall slots with two authored detour points each; streams split into two paths.
 - [ ] Hero flies over walls; only Wall-Breakers damage them.
+- [ ] Wall damage carries over; cheap Gold repair between rounds; destroyed walls are rebought.
+- [ ] Walls block ground-to-ground shots (Shooter to Base, Zap Coil); air shots and Mortar pass over.
+- [ ] Portrait: drag to scroll between rounds to reach pads and wall slots.
 - [ ] Headless routing check: every slot combination, every edge, every enemy size reaches the Base.
 - [ ] Pads and slots stay hidden until Gold spending unlocks.
 
@@ -76,6 +81,10 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
 - **2026-12-22 / Pivot docs:**
   - *Planned:* Read-only repo audit; rewrite DESIGN.md, CLAUDE.md, MILESTONES.md for the PoC.
   - *Actual:* Done. No code changes; v1 still runs as before.
+  - *Files touched:* DESIGN.md, CLAUDE.md, MILESTONES.md.
+
+- **2026-12-22 / Design decisions:**
+  - *Actual:* Enemies keep attacking the Base; melee can't hit the flying hero; walls block ground-to-ground shots only; walls are repaired with Gold; portrait uses a scrollable map; auto pulse and dash invulnerability confirmed.
   - *Files touched:* DESIGN.md, CLAUDE.md, MILESTONES.md.
 
 ## Playtest & Tuning Log

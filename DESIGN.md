@@ -18,16 +18,17 @@ A lone flying hero defends a central **Base** (HP pool) against waves arriving f
 2. **Between rounds:** all spending happens here. **No mid-round upgrade pop-ups.** No countdown; tap **NEXT ROUND** when ready.
 3. **Win:** clear Round 5. **Defeat:** Base HP reaches 0. Hero KO is never an instant defeat.
 
-A round ends when every enemy has spawned and is gone **and** no Gold is left on the ground (collected or despawned), so the last kill's Gold is never lost **(default)**. Enemy bolts are cleared at round end.
+A round ends when every enemy has spawned and been killed **and** no Gold is left on the ground (collected or despawned), so the last kill's Gold is never lost **(default)**. Enemy bolts are cleared at round end.
 
 ## 2. Arena & Controls
 - Logical arena `1200 × 700`, Base at center `(600, 350)`, hero and enemies clamped inside it.
 - **Touch:** floating virtual thumbstick; every button `>= 48×48 px`. **Desktop:** WASD / Arrows, mouse for buttons.
 - **Auto-aim / auto-fire:** each power targets the **closest enemy inside its own range**. Some powers are radial pulses around the hero.
 - **No starting dash.** Air Dash/Boost is bought in the XP shop; its button appears only once owned (`Space` / `Shift` on desktop).
-- Landscape is the design and tuning target. Portrait must not break (follow camera), but is not tuned **(default)**.
+- Landscape is the main tuning target. **Portrait is supported with a scrollable map:** the camera follows the hero during a round; between rounds, drag to scroll to pads and wall slots. Off-screen threats and Base damage need edge indicators **(default)**.
 
 ## 3. Hero, Base & Death Penalty
+- The hero **flies**, so melee enemies cannot hurt them. Only ranged attacks damage the hero.
 - At **0 HP** the hero is KO'd for **~7s** of dead air. Enemies keep damaging the Base unopposed (towers, once built, keep firing).
 - The hero revives next to the Base at **~50% HP** with ~1.5s of invulnerability **(default)**.
 - The KO removes **30% of unspent XP** (rounded down), once, at the moment of KO. **Gold is untouched.**
@@ -41,7 +42,7 @@ A round ends when every enemy has spawned and is gone **and** no Gold is left on
 | Spent on | Hero (powers, traits) | Base, towers, walls |
 | Risk | 30% of unspent lost on KO | Drop despawns if not collected |
 
-Enemies that reach the Base give neither.
+Enemies give XP and Gold only when killed, including those attacking the Base.
 
 **Gold drops:** tight pickup radius (nearly touching), despawn after **~5.5s**, blink during the last **~2s**. Gold drops from Round 1 so players practice risky pickups; it banks until spending unlocks.
 
@@ -57,7 +58,7 @@ Non-random, à la carte. **2 compact rows, 8 items, Ranks 1–3, no respecs.** A
 | Traits | **Max HP** | More hero HP |
 | Traits | **Gold Magnet** | Wider pickup radius |
 | Traits | **Move Speed** | Faster flight |
-| Traits | **Air Dash/Boost** | Starts locked. R1 dash; R2 shorter cooldown; R3 brief invulnerability during dash **(default)** |
+| Traits | **Air Dash/Boost** | Starts locked. R1 dash; R2 shorter cooldown; R3 brief invulnerability during dash |
 
 **Cost curve (XP):** Rank 1 **20–30** (cheap utility, modest DPS so enemies don't melt) · Rank 2 **55–70** · Rank 3 **110–130** (real power spikes).
 
@@ -68,28 +69,32 @@ Non-random, à la carte. **2 compact rows, 8 items, Ranks 1–3, no respecs.** A
 ### Base
 - **Repair HP**
 - **Max HP**
-- **Defensive Pulse:** radial pushback + damage around the Base. Fires automatically when an enemy is inside its radius and the cooldown is ready **(default)**.
+- **Defensive Pulse:** radial pushback + damage around the Base. Fires automatically when an enemy is inside its radius and the cooldown is ready. Walls don't block it **(default)**.
 
 ### Towers (two types only, on fixed pads)
-- **Zap Coil:** basic single-target.
-- **Boom Mortar:** lobbed AoE blast.
+- **Zap Coil:** basic single-target. Ground-to-ground, so **walls block it**.
+- **Boom Mortar:** AoE blast; lobbed, so it **arcs over walls** **(default)**.
 
 ### Walls (fixed choke-point slots only)
 - A built wall **splits an incoming stream into two paths around it**. Walls never seal an approach: with every slot filled, every spawn point still has a walkable route to the Base.
-- The **hero flies over** walls. Hero shots, tower shots and enemy bolts pass over them too **(default)**.
+- The **hero flies over** walls.
+- **Air-to-ground and ground-to-air shots pass over walls:** hero shots at enemies, and enemy bolts aimed at the hero.
+- **Ground-to-ground shots are blocked by walls:** e.g. a Shooter within range of the Base but with a wall in between cannot fire at it. It keeps moving until it has a clear line.
 - **Normal enemies detour** and never damage walls. Only **Wall-Breakers** attack a wall in their path.
-- A surviving wall returns to full HP at the next round; a destroyed one must be bought again **(default)**, so walls are not a repair chore.
+- Damage to a surviving wall **carries over**. Between rounds it can be **repaired for a small amount of Gold**, competing with new purchases. A destroyed wall must be bought again at full price.
 
 ## 7. Enemies (perimeter spawns, multi-direction)
 | Role | Feel | Priority tradeoff |
 | :--- | :--- | :--- |
-| **Runner** | Fast, low HP, low Base damage | Arrives soon |
-| **Crusher** | Slow, high HP, high Base damage | Must die before it arrives |
+| **Runner** | Melee. Fast, low HP, low Base damage | Arrives soon |
+| **Crusher** | Melee. Slow, high HP, high Base damage | Must die before it arrives |
 | **Shooter** | Stops at range, fires slow, readable bolts/orbs | Pressures the hero's position |
-| **Wall-Breaker** | Attacks walls in its path; otherwise walks to the Base | Protects your layout |
+| **Wall-Breaker** | Melee. Attacks walls in its path; otherwise walks to the Base | Protects your layout |
 
-- An enemy that reaches the Base deals its damage once and is removed **(default)**.
-- Shooters fire at the hero when in range, otherwise at the Base (also during a KO) **(default)**.
+- An enemy that reaches the Base **stays and keeps attacking** (damage per hit on an attack interval) until it is killed. Attackers spread around the Base rather than stacking **(default)**.
+- **Melee** enemies only attack the Base (Wall-Breakers also walls); they cannot reach the flying hero.
+- **Shooters** fire at the hero when in range, otherwise at the Base (also during a KO) if in range with a clear line.
+- A bolt damages only what it was aimed at, so a missed shot at the hero never hurts the Base **(default)**.
 - Bolts are high-contrast and slow enough to dodge. Pre-shot laser telegraphs are post-PoC.
 
 ## 8. Rollout (data-driven)
@@ -97,7 +102,7 @@ Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or re
 
 | Round | New for the player | Shown |
 | :--- | :--- | :--- |
-| 1 | Solo combat: move, auto-fire, dodge, grab Gold | No shops, no pads, no wall slots |
+| 1 | Solo combat: move, auto-fire, dodge a few Shooters' bolts, grab Gold | No shops, no pads, no wall slots |
 | Before 2 | **XP shop** | Still no pads or wall slots |
 | Before 3 | **Gold spending:** Base, towers, walls | Pads, wall slots, Gold shop |
 | 4–5 | Escalation; Wall-Breakers join | Everything |

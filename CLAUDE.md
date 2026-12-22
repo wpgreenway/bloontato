@@ -46,6 +46,10 @@ Split a module (e.g. wall routing out of `movement.js`) before it passes the lin
 - Events are for presentation only. The list is capped, so game logic and HUD values read **state**, never events.
 - Render and UI read state; they change it only through core functions.
 
+### Line of sight
+- Each shot is air-to-ground, ground-to-air or ground-to-ground. Only ground-to-ground is blocked by walls (lobbed shots arc over).
+- Use one shared wall/segment test in `movement.js` for routing and line of sight, so the two never disagree.
+
 ### Data-driven gating
 - Unlocks (XP shop, Gold spending, pads, wall slots, enemy types) come from flags in `src/data/`, read through one helper in `buildings.js`.
 - No `if (round === N)` checks in core, render, or UI.
@@ -76,7 +80,7 @@ Split a module (e.g. wall routing out of `movement.js`) before it passes the lin
 ## 6. Verification & Closeout
 At the end of every phase:
 1. `node --check` on all added/modified `.js` / `.mjs` files.
-2. If `src/core/` or `src/data/` changed, run a headless Node script ticking the simulation: spawns, auto-fire damage, pickups/despawn, KO penalty, purchases, gating, round clear, restart, zero `NaN`. From Phase 3 also: with all walls built, enemies from every edge reach the Base (none stuck). Delete scratch scripts unless asked to keep them.
+2. If `src/core/` or `src/data/` changed, run a headless Node script ticking the simulation: spawns, auto-fire damage, pickups/despawn, KO penalty, purchases, gating, round clear, restart, zero `NaN`. From Phase 3 also: with all walls built, enemies from every edge reach the Base (none stuck), and no ground-to-ground shot crosses a wall. Delete scratch scripts unless asked to keep them.
 3. Confirm `src/core/` has no DOM/Canvas/Audio references and no imports from `render/`, `audio/`, `ui/`, `input/`.
 4. Update `MILESTONES.md`: check off items; add a Planned vs. Actual entry.
 5. State what to tap-test on a real iPhone/iPad.
