@@ -1,9 +1,9 @@
 // Tower pads, towers, mortar shells and the Base pulse.
-import { PAD_R, PAD_UNLOCK, PULSE, TOWERS } from '../data/defenses.js?v=mxzbv7ss';
-import { MAP } from '../data/maps.js?v=mxzbv7ss';
-import { isUnlocked } from '../core/buildings.js?v=mxzbv7ss';
-import { BUILD, DEPTH, FX, INK, SHADOW, TOWER } from './theme.js?v=mxzbv7ss';
-import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzbv7ss';
+import { PAD_R, PAD_UNLOCK, PULSE, TOWERS } from '../data/defenses.js?v=mxzc0mdu';
+import { MAP } from '../data/maps.js?v=mxzc0mdu';
+import { isUnlocked } from '../core/buildings.js?v=mxzc0mdu';
+import { BUILD, DEPTH, FX, INK, SHADOW, TOWER } from './theme.js?v=mxzc0mdu';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzc0mdu';
 
 function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);

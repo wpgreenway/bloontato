@@ -1,8 +1,8 @@
 // Unlock gating, plus every Gold purchase and its validation. UI only calls these.
-import { UNLOCKS } from '../data/unlocks.js?v=mxzbv7ss';
-import { BASE_HP, PAD_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzbv7ss';
-import { MAP } from '../data/maps.js?v=mxzbv7ss';
-import { emit } from './events.js?v=mxzbv7ss';
+import { UNLOCKS } from '../data/unlocks.js?v=mxzc0mdu';
+import { BASE_HP, PAD_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzc0mdu';
+import { MAP } from '../data/maps.js?v=mxzc0mdu';
+import { emit } from './events.js?v=mxzc0mdu';
 
 // The one place unlock flags are read. Derived from data + round every time, never stored.
 export const isUnlocked = (key, round) => round >= (UNLOCKS[key] ?? Infinity);

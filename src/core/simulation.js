@@ -1,12 +1,12 @@
-import { HERO } from '../data/config.js?v=mxzbv7ss';
-import { ROUNDS } from '../data/rounds.js?v=mxzbv7ss';
-import { emit } from './events.js?v=mxzbv7ss';
-import { loadRound, tickSpawner } from './spawner.js?v=mxzbv7ss';
-import { moveEnemies, moveHero } from './movement.js?v=mxzbv7ss';
-import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxzbv7ss';
-import { tickPowers, tickStatuses } from './powers.js?v=mxzbv7ss';
-import { tickPulse, tickTowers } from './defenses.js?v=mxzbv7ss';
-import { tickPickups } from './pickups.js?v=mxzbv7ss';
+import { HERO } from '../data/config.js?v=mxzc0mdu';
+import { ROUNDS } from '../data/rounds.js?v=mxzc0mdu';
+import { emit } from './events.js?v=mxzc0mdu';
+import { loadRound, tickSpawner } from './spawner.js?v=mxzc0mdu';
+import { moveEnemies, moveHero } from './movement.js?v=mxzc0mdu';
+import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxzc0mdu';
+import { tickPowers, tickStatuses } from './powers.js?v=mxzc0mdu';
+import { tickPulse, tickTowers } from './defenses.js?v=mxzc0mdu';
+import { tickPickups } from './pickups.js?v=mxzc0mdu';
 
 export const roundCount = () => ROUNDS.length;
 

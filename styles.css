@@ -46,6 +46,9 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
 .btn { min-width: 200px; min-height: 64px; padding: 0 36px; font: inherit; font-size: 26px; font-weight: 900; color: #05080f;
   background: #3ddc84; border: 4px solid #05080f; border-radius: 32px; box-shadow: 0 5px 0 #05080f; cursor: pointer; }
 .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #05080f; }
+.refresh { position: absolute; right: calc(env(safe-area-inset-right) + 12px); bottom: calc(env(safe-area-inset-bottom) + 12px);
+  min-width: 48px; min-height: 48px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 800; color: #a9b8d6;
+  background: #1b2740; border: 2px solid #3b4f76; border-radius: 24px; cursor: pointer; }
 
 /* ---- DASH button (bottom right, under the free thumb) ---- */
 #dash { position: absolute; z-index: 2; right: calc(env(safe-area-inset-right) + 22px); bottom: calc(env(safe-area-inset-bottom) + 22px);

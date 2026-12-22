@@ -1,7 +1,7 @@
 // Gold coins and projectiles: the things that must read instantly on both stone and grass.
-import { BOLT, GOLD } from '../data/config.js?v=mxzbv7ss';
-import { BOLT_ART, DEPTH, GOLD_ART, SHADOW, SHOT_ART, TRACK } from './theme.js?v=mxzbv7ss';
-import { circle, ellipse, glow, line, TAU } from './shapes.js?v=mxzbv7ss';
+import { BOLT, GOLD } from '../data/config.js?v=mxzc0mdu';
+import { BOLT_ART, DEPTH, GOLD_ART, SHADOW, SHOT_ART, TRACK } from './theme.js?v=mxzc0mdu';
+import { circle, ellipse, glow, line, TAU } from './shapes.js?v=mxzc0mdu';
 
 export function drawDrop(ctx, d, r, blinking, t) {
   ellipse(ctx, d.x + 4, d.y + 7, r, r * 0.6, SHADOW.fill);
