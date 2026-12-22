@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cape Watch style preview</title>
+<!-- THROWAWAY mockup. Not wired into the game. Geometry copied from src/render, positions and stats from src/data. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #e9e1d0; color: #2c3646;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left)); }
+  h1 { margin: 0 0 2px; font-size: 19px; } .sub { margin: 0 0 12px; font-size: 13px; }
+  main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  main.solo { grid-template-columns: 1fr; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { border-radius: 18px; overflow: hidden; background: #fbf5e7; box-shadow: 4px 6px 0 rgba(52, 66, 88, .25); }
+  section.toy { border: 2px solid #2b2350; }
+  h2 { margin: 0; padding: 10px 12px 2px; font-size: 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px 8px; }
+  .pill { padding: 5px 10px; border-radius: 14px; background: #fffaf0; font-weight: 800; font-size: 13px; box-shadow: 2px 3px 0 rgba(52, 66, 88, .22); }
+  .toy .pill, .toy .card { border: 2px solid #2b2350; }
+  canvas { display: block; width: 100%; aspect-ratio: 1200 / 700; }
+  .dock { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 10px; }
+  .card { min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px; padding: 6px 3px;
+    font: inherit; color: #2c3646; background: #fffaf0; border: 0; border-radius: 12px; box-shadow: 0 4px 0 #d3c6a8, 3px 6px 0 rgba(52, 66, 88, .2); }
+  .card b { font-size: 12px; } .card small { font-size: 10px; line-height: 1.15; color: #66708a; }
+  .card em { font-style: normal; font-weight: 900; font-size: 12px; padding: 1px 7px; border-radius: 8px; white-space: nowrap; background: #e7ddc6; color: #766d58; }
+  .card.buy em { background: #3f9b6b; color: #fff; }
+  .card.done em { background: none; color: #2f7d55; }
+  .next { grid-column: 1 / -1; min-height: 52px; font: inherit; font-size: 17px; font-weight: 900; color: #fff; background: #3f9b6b;
+    border: 0; border-radius: 26px; box-shadow: 0 4px 0 #2a6b49; }
+  .toy .next { background: #22a35f; border: 2px solid #2b2350; box-shadow: 0 4px 0 #2b2350; }
+  .size { min-height: 48px; padding: 0 14px; margin-bottom: 12px; font: inherit; font-weight: 800; border: 2px solid #2c3646; border-radius: 14px; background: #fffaf0; color: #2c3646; }
+</style>
+</head>
+<body>
+<h1>Cape Watch: two directions, same scene</h1>
+<p class="sub">Static mockup. Same shapes, sizes and map layout as the game today; only the styling differs.</p>
+<button class="size" type="button">Toggle full width (one above the other)</button>
+<main>
+  <section class="diorama"><h2>A · Sunlit Diorama</h2></section>
+  <section class="toy"><h2>B · Storybook Toy-box</h2></section>
+</main>
+
+<script>
+'use strict';
+const THEMES = {
+  diorama: {
+    water: '#86b4bd', foam: '#cfe3df', sand: '#d9cda8', grass: '#9db38a', grassSide: '#728a66', tuft: '#879f75',
+    stone: '#ded8c8', stoneSide: '#b2a993', seam: '#cac2ad', outline: null,
+  },
+  toy: {
+    water: '#4fb3d1', foam: '#dff6f7', sand: '#f0d794', grass: '#72b552', grassSide: '#447d39', tuft: '#579c3d',
+    stone: '#eee5cd', stoneSide: '#b9a67f', seam: '#d5c8a4', outline: '#2b2350',
+  },
+};
+// Role hues follow COLORS in src/render/shapes.js. Breaker is bronze-ochre instead of the current lime.
+const C = {
+  base: '#f4f1ea', hero: '#22c3e6', cape: '#e8344f', runner: '#f7901e', crusher: '#d93a3f', shooter: '#8f57e0',
+  breaker: '#b07d2b', bolt: '#ef2aa0', gold: '#ffcc12', white: '#ffffff', slate: '#2c3646',
+  hp: '#35b872', wall: '#b99569', zap: '#3fd6ae', mortar: '#8094bb', pad: '#697790',
+};
+const SHADOW = 'rgba(44,58,84,0.27)';
+const TAU = Math.PI * 2;
+
+const shade = (hex, k = 0.66) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+
+// ---- paths (same outlines as the game) ----
+const circ = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, TAU); return p; };
+const poly = (pts) => { const p = new Path2D(); pts.forEach(([x, y], i) => p[i ? 'lineTo' : 'moveTo'](x, y)); p.closePath(); return p; };
+const ngon = (x, y, r, n, rot) => poly(Array.from({ length: n }, (_, i) => [x + Math.cos(rot + i * TAU / n) * r, y + Math.sin(rot + i * TAU / n) * r]));
+const local = (x, y, r, face, pts) => poly(pts.map(([u, v]) => [x + (u * Math.cos(face) - v * Math.sin(face)) * r, y + (u * Math.sin(face) + v * Math.cos(face)) * r]));
+const OUTLINE = {
+  runner: [[1.55, 0], [-1, 1.05], [-0.35, 0], [-1, -1.05]],
+  crusher: [[-1, -1], [0.55, -1], [1.35, -0.8], [0.75, -0.35], [0.75, 0.35], [1.35, 0.8], [0.55, 1], [-1, 1]],
+};
+
+function scene(canvas, T) {
+  const ctx = canvas.getContext('2d');
+
+  // ---- primitives: one light source for everything ----
+  const fill = (path, color) => { ctx.fillStyle = color; ctx.fill(path); };
+  const stroke = (path, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.stroke(path); };
+  const at = (dx, dy, fn) => { ctx.save(); ctx.translate(dx, dy); fn(); ctx.restore(); };
+  const shadow = (paths, depth, lift = 0) => at(depth * 0.9 + lift * 0.7, depth + 4 + lift, () => paths.forEach(p => fill(p, SHADOW)));
+  // Outline (toy only) goes under the whole extruded body so it reads as one silhouette.
+  function solid(paths, color, depth, { lift = 0, noShadow = false, ink = T.outline } = {}) {
+    if (!noShadow) shadow(paths, depth, lift);
+    if (ink) for (let i = depth; i >= 0; i -= 1) at(0, i, () => paths.forEach(p => stroke(p, ink, 6)));
+    for (let i = depth; i > 0; i--) at(0, i, () => paths.forEach(p => fill(p, shade(color))));
+    paths.forEach(p => fill(p, color));
+  }
+  const flat = (path, color, ink = T.outline, w = 2.5) => { fill(path, color); if (ink) stroke(path, ink, w); };
+  function line(a, b, w, color, cap = 'round') {
+    ctx.lineCap = cap; ctx.lineWidth = w; ctx.strokeStyle = color;
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+  function ring(x, y, r, color, w = 3, dash = []) {
+    ctx.setLineDash(dash); stroke(circ(x, y, r), color, w); ctx.setLineDash([]);
+  }
+  const rect = (x, y, w, h, r = 3) => { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; };
+  function bar(x, y, w, h, frac, color) {
+    fill(rect(x - 2, y - 2, w + 4, h + 4, 4), T.outline || C.slate);
+    if (frac > 0) fill(rect(x, y, w * frac, h, 2), color);
+  }
+  function label(text, x, y, color, size) {
+    ctx.font = `900 ${size}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const w = ctx.measureText(text).width + 18;
+    fill(rect(x - w / 2, y - size * 0.66, w, size * 1.32, size * 0.66), 'rgba(44,54,70,0.72)');
+    ctx.lineWidth = 6; ctx.strokeStyle = '#1f2838'; ctx.strokeText(text, x, y);
+    ctx.fillStyle = color; ctx.fillText(text, x, y);
+  }
+
+  // ---- ground ----
+  function island(inset, wobble) {
+    const pts = [], W = 1200, H = 700, m = inset;
+    const edge = (x0, y0, x1, y1, n, nx, ny) => {
+      for (let i = 0; i < n; i++) {
+        const k = i / n, off = Math.sin(i * 1.9 + x0 * 0.01 + y0 * 0.02) * wobble;
+        pts.push([x0 + (x1 - x0) * k + nx * off, y0 + (y1 - y0) * k + ny * off]);
+      }
+    };
+    edge(m + 40, m, W - m - 40, m, 12, 0, 1); edge(W - m, m + 40, W - m, H - m - 40, 7, 1, 0);
+    edge(W - m - 40, H - m, m + 40, H - m, 12, 0, 1); edge(m, H - m - 40, m, m + 40, 7, 1, 0);
+    const p = new Path2D(), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    p.moveTo(...mid(pts.at(-1), pts[0]));
+    pts.forEach((pt, i) => p.quadraticCurveTo(...pt, ...mid(pt, pts[(i + 1) % pts.length])));
+    p.closePath();
+    return p;
+  }
+
+  function ground() {
+    fill(rect(0, 0, 1200, 700, 0), T.water);
+    const shore = island(20, 6), land = island(32, 6);
+    stroke(shore, T.foam, 14);
+    at(0, 14, () => fill(shore, T.grassSide));
+    fill(shore, T.sand);
+    fill(land, T.grass);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 80; i++) {  // deterministic grass tufts
+      const x = 60 + (i * 397) % 1080, y = 56 + (i * 233) % 590;
+      if (x > 300 && x < 900 && y > 95 && y < 605) continue;
+      line([x - 5, y - 4], [x, y + 3], 3, T.tuft); line([x, y + 3], [x + 5, y - 5], 3, T.tuft);
+    }
+    const court = poly([[390, 112], [810, 112], [884, 190], [884, 510], [810, 588], [390, 588], [316, 510], [316, 190]]);
+    solid([court], T.stone, 9, { ink: T.outline });
+    ctx.save(); ctx.clip(court);
+    for (let y = 112, row = 0; y < 590; y += 68, row++) {
+      line([316, y], [884, y], 2, T.seam);
+      for (let x = 316 + (row % 2) * 45; x < 884; x += 90) line([x, y], [x, y + 68], 2, T.seam);
+    }
+    ctx.restore();
+  }
+
+  // ---- defences ----
+  function wall(a, b, frac) {
+    const vertical = a[0] === b[0];
+    const p = vertical ? rect(a[0] - 11, a[1] - 11, 22, b[1] - a[1] + 22, 11) : rect(a[0] - 11, a[1] - 11, b[0] - a[0] + 22, 22, 11);
+    solid([p], C.wall, 10);
+    if (frac >= 1) return;
+    const cracks = Math.ceil((1 - frac) * 6);
+    for (let i = 1; i <= cracks; i++) {
+      const k = i / (cracks + 1), x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k;
+      line([x - 7, y - 8], [x, y + 1], 4, '#5d4a3a'); line([x, y + 1], [x + 6, y + 8], 4, '#5d4a3a');
+    }
+    bar((a[0] + b[0]) / 2 - 30, (a[1] + b[1]) / 2 - 23, 60, 6, frac, frac > 0.5 ? C.hp : frac > 0.25 ? C.gold : C.bolt);
+  }
+
+  function emptySlot(a, b) {
+    ctx.setLineDash([2, 26]);
+    at(0, 3, () => line(a, b, 22, 'rgba(255,255,255,0.7)'));
+    line(a, b, 22, '#8b7452');
+    ctx.setLineDash([]);
+  }
+
+  function pad(x, y) { solid([circ(x, y, 28)], C.pad, 7); }
+
+  function zap(x, y) {
+    pad(x, y);
+    ring(x, y - 3, 17, shade(C.zap), 6); ring(x, y - 5, 17, C.zap, 5);
+    solid([ngon(x, y - 8, 11, 4, 0)], C.zap, 5, { noShadow: true });
+  }
+
+  function mortar(x, y, ax, ay) {
+    pad(x, y);
+    solid([ngon(x, y - 6, 23, 4, Math.PI / 4)], C.mortar, 7, { noShadow: true });
+    flat(circ(x + ax * 4, y - 6 + ay * 4, 11), C.white);
+    fill(circ(x + ax * 4, y - 6 + ay * 4, 7), '#283348');
+  }
+
+  function emptyPad(x, y) {
+    fill(circ(x, y, 28), 'rgba(255,190,20,0.22)');
+    ring(x, y, 28, '#a87500', 3.5, [9, 6]);
+    line([x - 11, y], [x + 11, y], 6, '#a87500'); line([x, y - 11], [x, y + 11], 6, '#a87500');
+  }
+
+  // ---- base, hero, enemies ----
+  function base(hp) {
+    const x = 600, y = 350, r = 46;
+    ring(x, y + 8, r + 8, 'rgba(74,90,116,0.45)', 4);
+    solid([ngon(x, y - 6, r, 6, 0)], C.base, 16);
+    solid([ngon(x, y - 10, r * 0.45, 6, 0)], C.hero, 6, { noShadow: true });
+    bar(x - 48, y + r + 14, 96, 8, hp, hp > 0.5 ? C.hp : C.gold);
+  }
+
+  function enemy(type, x, y, r, hpFrac) {
+    const face = Math.atan2(350 - y, 600 - x), color = C[type];
+    let paths;
+    if (type === 'breaker') paths = [ngon(x, y, r * 1.2, 5, face)];
+    else if (type === 'shooter') paths = [local(x, y, r, face, [[0, -0.38], [1.7, -0.38], [1.7, 0.38], [0, 0.38]]), circ(x, y, r)];
+    else paths = [local(x, y, r, face, OUTLINE[type])];
+    solid(paths, color, r > 20 ? 10 : 8);
+    if (type === 'breaker') {
+      const fx = Math.cos(face), fy = Math.sin(face), bx = x + fx * r, by = y + fy * r;
+      const a = [bx - fy * r, by + fx * r], b = [bx + fy * r, by - fx * r];
+      line([a[0], a[1] + 5], [b[0], b[1] + 5], 8, T.outline || '#8d95a5');
+      if (T.outline) line(a, b, 11, T.outline);
+      line(a, b, 6, C.white);
+    } else if (type === 'crusher') fill(ngon(x - Math.cos(face) * 4, y - Math.sin(face) * 4, r * 0.5, 4, face + Math.PI / 4), '#5f1c2a');
+    else if (type === 'shooter') flat(circ(x, y, 7), C.bolt, C.white, 2);
+    if (hpFrac < 1) bar(x - r, y - r - 14, r * 2, 4, hpFrac, C.white);
+  }
+
+  function hero(x, y) {
+    const r = 20, face = -Math.PI / 2 - 0.15, back = face + Math.PI;
+    ring(x, y, 230, 'rgba(0,101,135,0.42)', 2.5);                       // Blaster range, Rank 1
+    ring(x, y, 52, 'rgba(150,98,0,0.7)', 2.5, [7, 6]);                  // Gold Magnet grab radius, Rank 1
+    const cape = poly([
+      [x + Math.cos(face + Math.PI / 2) * r * 0.8, y + Math.sin(face + Math.PI / 2) * r * 0.8],
+      [x + Math.cos(back) * r * 2.1, y + Math.sin(back) * r * 2.1],
+      [x + Math.cos(face - Math.PI / 2) * r * 0.8, y + Math.sin(face - Math.PI / 2) * r * 0.8],
+    ]);
+    shadow([cape, circ(x, y, r)], 7, 12);                               // flies: shadow sits further away
+    solid([cape], C.cape, 5, { noShadow: true });
+    solid([circ(x, y, r)], C.hero, 7, { noShadow: true });
+    ring(x, y, r - 2, C.white, 4);
+    const max = 10, hp = 8, gap = 2, w = Math.min(8, 130 / max - gap), total = max * (w + gap) - gap, x0 = x - total / 2, y0 = y + r + 24;
+    fill(rect(x0 - 3, y0 - 3, total + 6, 12, 4), T.outline || C.slate);
+    for (let i = 0; i < max; i++) fill(rect(x0 + i * (w + gap), y0, w, 6, 1.5), i < hp ? '#4ee08f' : '#69758a');
+  }
+
+  // ---- pickups and projectiles ----
+  function coin(x, y, left) {
+    solid([circ(x, y - 2, 10)], C.gold, 5, { ink: T.outline || '#8a6200' });
+    fill(rect(x - 2, y - 7, 4, 10, 1), '#8a6d00');
+    if (left === undefined) return;
+    ctx.lineCap = 'round';
+    const arc = k => { const p = new Path2D(); p.arc(x, y - 1, 18, -Math.PI / 2, -Math.PI / 2 + TAU * k); return p; };
+    stroke(arc(1), 'rgba(44,54,70,0.3)', 7);
+    stroke(arc(left), T.outline || C.slate, 7);
+    stroke(arc(left), '#ff8a1f', 3.5);
+  }
+
+  function bolt(x, y) {
+    fill(circ(x + 8, y + 30, 11), SHADOW);
+    fill(circ(x, y, 17), 'rgba(239,42,160,0.32)');
+    flat(circ(x, y, 12), C.bolt, T.outline, 2.5);
+    fill(circ(x, y, 5.5), C.white);
+  }
+
+  // ---- effects ----
+  function mortarShot() {
+    const from = [745, 239], to = [1085, 405];
+    fill(circ(to[0], to[1], 75), 'rgba(255,255,255,0.16)');
+    ring(to[0], to[1], 75, C.slate, 5, [14, 9]); ring(to[0], to[1], 75, C.white, 2, [14, 9]);
+    const x = (from[0] + to[0]) / 2, ground = (from[1] + to[1]) / 2, y = ground - 70;
+    fill(circ(x + 10, ground + 12, 9), SHADOW);
+    flat(circ(x, y, 12), C.white); fill(circ(x, y, 8), '#283348');
+  }
+
+  function zapArc(a, b) {
+    const m = [(a[0] + b[0]) / 2 + 12, (a[1] + b[1]) / 2 - 16];
+    for (const [w, c] of [[10, T.outline || C.slate], [7, '#7b5cff'], [3, C.white]]) { line(a, m, w, c); line(m, b, w, c); }
+  }
+
+  return function draw() {
+    const scale = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2) / 1200;
+    canvas.width = Math.round(1200 * scale); canvas.height = Math.round(700 * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ground();
+
+    wall([500, 165], [700, 165], 1);
+    wall([370, 255], [370, 445], 0.4);       // damaged West wall
+    emptySlot([830, 255], [830, 445]);       // East wall just fell
+    wall([500, 535], [700, 535], 1);
+    zap(455, 245);
+    mortar(745, 245, 0.94, 0.34);
+    emptyPad(455, 455);
+    emptyPad(745, 455);
+    base(0.68);
+
+    enemy('runner', 245, 165, 15, 0.55);
+    enemy('breaker', 304, 345, 22, 1);
+    enemy('crusher', 205, 505, 27, 0.7);
+    enemy('shooter', 930, 140, 19, 1);
+    coin(1085, 405);
+    coin(690, 612, 0.3);                     // close to despawning
+    coin(1095, 590, 0.85);
+    hero(915, 500);
+    zapArc([455, 237], [268, 170]);
+    bolt(938, 330);
+    mortarShot();
+
+    label('+6', 735, 590, '#ffd92e', 28);
+    label('+8 XP', 165, 440, '#d9c2ff', 22);
+    label('-2', 960, 458, '#ff86cd', 30);
+    label('WALL DOWN', 830, 215, '#ffe0ad', 27);
+  };
+}
+
+const card = (name, text, cost, state) => `<button type="button" class="card ${state}"><b>${name}</b><small>${text}</small><em>${cost}</em></button>`;
+const draws = [...document.querySelectorAll('section')].map(section => {
+  section.insertAdjacentHTML('beforeend', `
+    <div class="bar">${['Round 3/5', 'Base 170', 'Hero 8/10', 'XP 46', 'Gold 38'].map(t => `<span class="pill">${t}</span>`).join('')}</div>
+    <canvas></canvas>
+    <div class="dock">
+      ${card('Repair', '+60 Base HP', '20 Gold', 'buy')}
+      ${card('Build wall', 'Splits the stream', '20 Gold', 'buy')}
+      ${card('Zap Coil', 'One target', 'BUILT', 'done')}
+      ${card('Boom Mortar', 'Lobs over walls', '70 Gold', '')}
+      ${card('Pulse', 'Base pushes foes back', '55 Gold', '')}
+      <button type="button" class="next">NEXT ROUND</button>
+    </div>`);
+  return scene(section.querySelector('canvas'), THEMES[section.className]);
+});
+
+const drawAll = () => draws.forEach(d => d());
+document.querySelector('.size').addEventListener('click', () => { document.querySelector('main').classList.toggle('solo'); drawAll(); });
+addEventListener('resize', drawAll);
+drawAll();
+</script>
+</body>
+</html>
