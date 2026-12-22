@@ -1,8 +1,8 @@
 // Procedural Web Audio synth. Nothing loads from the network. The context is created lazily on the first user gesture,
 // and every call is a silent no-op if audio is blocked or unsupported.
-import { isMuted, setMuted } from '../ui/storage.js?v=mxyq6k9f';
+import { isMuted, setMuted } from '../ui/storage.js?v=mxyraret';
 
-const GAP = { pew: 0.07, hit: 0.05, die: 0.06, coin: 0.04, fizzle: 0.15, bolt: 0.12, hurt: 0.15, ko: 0.5, revive: 0.5, base: 0.2, clear: 0.6, horn: 0.6, win: 1, lose: 1, dash: 0.1, frost: 0.3, zap: 0.15, boom: 0.12, buy: 0.08 };  // min seconds between repeats
+const GAP = { pew: 0.07, hit: 0.05, die: 0.06, coin: 0.04, fizzle: 0.15, bolt: 0.12, hurt: 0.15, ko: 0.5, revive: 0.5, base: 0.2, clear: 0.6, horn: 0.6, win: 1, lose: 1, dash: 0.1, frost: 0.3, zap: 0.15, boom: 0.12, buy: 0.08, coil: 0.2, thump: 0.2, knock: 0.2, crumble: 0.4, pulse: 0.5 };  // min seconds between repeats
 const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
 
 export function createSfx() {
@@ -58,6 +58,11 @@ export function createSfx() {
     frost:  () => { tone('sine', 1800, 500, 0.3, 0.09); noise(0.25, 0.12, 4000, 2); },
     zap:    () => tone('sawtooth', 1500, 180, 0.09, 0.09),
     boom:   () => { noise(0.2, 0.3, 420, 0.7, 'lowpass'); tone('triangle', 180, 60, 0.18, 0.18); },
+    coil:    () => tone('square', 1200, 600, 0.05, 0.035),
+    thump:   () => tone('sine', 220, 90, 0.14, 0.2),
+    knock:   () => noise(0.08, 0.25, 500, 1.5),
+    crumble: () => { noise(0.45, 0.45, 260, 0.6, 'lowpass'); tone('sawtooth', 120, 45, 0.4, 0.2); },
+    pulse:   () => { tone('sine', 220, 660, 0.25, 0.2); noise(0.25, 0.2, 800, 0.6); },
     buy:    () => { tone('triangle', 660, 660, 0.08, 0.18); tone('triangle', 990, 990, 0.18, 0.18, 0.07); },
     horn:   () => { tone('sawtooth', 110, 98, 0.6, 0.18); tone('sawtooth', 165, 147, 0.6, 0.12); },
     clear:  () => [60, 64, 67, 72].forEach((n, i) => tone('triangle', NOTE(n), NOTE(n), 0.35, 0.16, i * 0.09)),
@@ -71,6 +76,7 @@ export function createSfx() {
     shot: 'pew', hit: 'hit', enemy_die: 'die', gold_pickup: 'coin', gold_despawn: 'fizzle', bolt_fire: 'bolt',
     hero_hit: 'hurt', hero_ko: 'ko', hero_revive: 'revive', base_hit: 'base', round_start: 'horn',
     round_clear: 'clear', win: 'win', lose: 'lose', dash: 'dash', frost: 'frost', arc: 'zap', ember_burst: 'boom', buy: 'buy',
+    tower_zap: 'coil', mortar_fire: 'thump', mortar_hit: 'boom', wall_hit: 'knock', wall_down: 'crumble', pulse: 'pulse',
   };
 
   return {

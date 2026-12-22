@@ -1,11 +1,13 @@
-import { BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxyq6k9f';
-import { ENEMIES } from '../data/enemies.js?v=mxyq6k9f';
-import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxyq6k9f';
-import { emit } from './events.js?v=mxyq6k9f';
-import { dist, hasLineOfSight, moveProjectile } from './movement.js?v=mxyq6k9f';
-import { hurtEnemy } from './pickups.js?v=mxyq6k9f';
-import { explodeEmber } from './powers.js?v=mxyq6k9f';
-import { loseXpOnKo } from './progression.js?v=mxyq6k9f';
+import { BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxyraret';
+import { ENEMIES } from '../data/enemies.js?v=mxyraret';
+import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxyraret';
+import { emit } from './events.js?v=mxyraret';
+import { dist, moveProjectile } from './movement.js?v=mxyraret';
+import { hasLineOfSight } from './routing.js?v=mxyraret';
+import { damageWall } from './buildings.js?v=mxyraret';
+import { hurtEnemy } from './pickups.js?v=mxyraret';
+import { explodeEmber } from './powers.js?v=mxyraret';
+import { loseXpOnKo } from './progression.js?v=mxyraret';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 
@@ -120,6 +122,10 @@ export function tickEnemyAttacks(state, dt) {
       else if (dist(e, base) <= r.range && hasLineOfSight(state, e, base, 'ground-ground'))
         fired = fireBolt(state, e, base, 'base', r.baseDamage, r.boltSpeed);
       if (fired) e.cooldown = def.interval;
+    } else if (e.wall) {
+      if (e.cooldown > 0) continue;
+      damageWall(state, e.wall, def.wallDamage, e.x, e.y);
+      e.cooldown = def.interval;
     } else if (e.attacking && e.cooldown <= 0) {
       damageBase(state, def.damage, e.x, e.y);
       e.cooldown = def.interval;

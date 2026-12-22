@@ -1,10 +1,11 @@
-import { ARENA, BOLT, GOLD } from '../data/config.js?v=mxyq6k9f';
-import { BLASTER } from '../data/powers.js?v=mxyq6k9f';
-import { PICKUP_R } from '../data/traits.js?v=mxyq6k9f';
-import { isBlinking } from '../core/pickups.js?v=mxyq6k9f';
-import { createViewport } from './viewport.js?v=mxyq6k9f';
-import { drawIndicators } from './indicators.js?v=mxyq6k9f';
-import { COLORS, circle, drawBase, drawBolt, drawDrop, drawEnemy, drawHero, drawShot } from './shapes.js?v=mxyq6k9f';
+import { ARENA, BOLT, GOLD } from '../data/config.js?v=mxyraret';
+import { BLASTER } from '../data/powers.js?v=mxyraret';
+import { PICKUP_R } from '../data/traits.js?v=mxyraret';
+import { isBlinking } from '../core/pickups.js?v=mxyraret';
+import { createViewport } from './viewport.js?v=mxyraret';
+import { drawDefenses, drawShells } from './defenses.js?v=mxyraret';
+import { drawIndicators } from './indicators.js?v=mxyraret';
+import { COLORS, circle, drawBase, drawBolt, drawDrop, drawEnemy, drawHero, drawShot } from './shapes.js?v=mxyraret';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');
@@ -30,9 +31,10 @@ export function createScene(canvas, input, vfx) {
   }
 
   return {
-    draw(state) {
+    toWorld: (x, y) => view.toWorld(x, y),
+    draw(state, build) {
       const t = performance.now() / 1000;
-      view.update(state.hero);
+      view.update(state.hero, build);
       ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
       ctx.fillStyle = COLORS.bg; ctx.fillRect(0, 0, view.W, view.H);
       const [jx, jy] = vfx.offset();
@@ -41,13 +43,15 @@ export function createScene(canvas, input, vfx) {
       ctx.scale(view.scale, view.scale);
       ctx.beginPath(); ctx.rect(0, 0, ARENA.w, ARENA.h); ctx.clip();
       arena();
+      drawDefenses(ctx, state, build);
       drawBase(ctx, state.base);
       for (const e of state.enemies) drawEnemy(ctx, e, state.base, t);
       for (const d of state.drops) drawDrop(ctx, d, GOLD.r, isBlinking(d), t);  // above enemies: gold must stay visible
       for (const s of state.shots) drawShot(ctx, s);
       const magnet = state.ranks.magnet;
-      drawHero(ctx, state.hero, t, BLASTER[state.ranks.blaster].range, magnet ? PICKUP_R[magnet] + GOLD.r : 0);
+      if (!build) drawHero(ctx, state.hero, t, BLASTER[state.ranks.blaster].range, magnet ? PICKUP_R[magnet] + GOLD.r : 0);
       for (const b of state.bolts) drawBolt(ctx, b, BOLT.drawR);  // bolts on top: they must stay readable
+      drawShells(ctx, state);
       vfx.draw(ctx);
       ctx.restore();
       if (state.phase === 'combat') { drawIndicators(ctx, view, state, t); stick(); }

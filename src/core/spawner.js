@@ -1,12 +1,16 @@
-import { ARENA, CAPS } from '../data/config.js?v=mxyq6k9f';
-import { ENEMIES } from '../data/enemies.js?v=mxyq6k9f';
-import { ROUNDS } from '../data/rounds.js?v=mxyq6k9f';
+import { ARENA, CAPS } from '../data/config.js?v=mxyraret';
+import { ENEMIES } from '../data/enemies.js?v=mxyraret';
+import { ROUNDS } from '../data/rounds.js?v=mxyraret';
+import { isUnlocked } from './buildings.js?v=mxyraret';
 
 export function loadRound(state) {
   const queue = [];
-  for (const group of ROUNDS[state.round - 1].groups)
+  for (const group of ROUNDS[state.round - 1].groups) {
+    const gate = ENEMIES[group.type].unlock;
+    if (gate && !isUnlocked(gate, state.round)) continue;
     for (let i = 0; i < group.count; i++)
       queue.push({ type: group.type, at: group.at + i * group.every, edges: group.edges });
+  }
   queue.sort((a, b) => a.at - b.at);
   state.spawn = { t: 0, queue };
 }
@@ -20,11 +24,11 @@ function edgePoint(rng, edge, r) {
   return { x: ARENA.w - r, y: along(ARENA.h) };
 }
 
-export function spawnEnemy(state, type, x, y) {
-  const def = ENEMIES[type];
+export function spawnEnemy(state, type, x, y, hpMul = 1) {
+  const def = ENEMIES[type], hp = Math.round(def.hp * hpMul);
   const e = {
-    id: state.nextId++, type, x, y, r: def.r, hp: def.hp, maxHp: def.hp,
-    slot: null, attacking: false, burnT: 0, burnDps: 0, chillT: 0, chillMul: 1, cooldown: def.ranged ? def.ranged.firstShot : 0, flashT: 0,
+    id: state.nextId++, type, x, y, r: def.r, hp, maxHp: hp,
+    slot: null, wall: null, hx: 0, hy: 0, attacking: false, burnT: 0, burnDps: 0, chillT: 0, chillMul: 1, cooldown: def.ranged ? def.ranged.firstShot : 0, flashT: 0,
   };
   state.enemies.push(e);
   return e;
@@ -38,6 +42,6 @@ export function tickSpawner(state, dt) {
     const next = s.queue.shift();
     const edge = next.edges[Math.floor(state.rng() * next.edges.length)];
     const p = edgePoint(state.rng, edge, ENEMIES[next.type].r);
-    spawnEnemy(state, next.type, p.x, p.y);
+    spawnEnemy(state, next.type, p.x, p.y, ROUNDS[state.round - 1].hpMul ?? 1);
   }
 }

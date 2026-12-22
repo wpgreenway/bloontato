@@ -4,7 +4,7 @@ export const COLORS = {
   base: '#e8f1ff', baseHurt: '#ff4d4d',
   hero: '#35e0ff', cape: '#ff3d5a',
   shot: '#bff6ff',
-  runner: '#ff9f1c', crusher: '#e5383b', shooter: '#a66bff',
+  runner: '#ff9f1c', crusher: '#e5383b', shooter: '#a66bff', breaker: '#b8e62e',
   bolt: '#ff2fb3', gold: '#ffd60a', ink: '#05080f', white: '#ffffff',
 };
 
@@ -40,6 +40,16 @@ export function drawEnemy(ctx, e, base, t) {
   const face = Math.atan2(base.y - e.y, base.x - e.x);
   const fill = e.flashT > 0 ? COLORS.white : COLORS[e.type];
   if (e.type === 'runner') polygon(ctx, e.x, e.y, e.r * 1.25, 3, face, fill);
+  else if (e.type === 'breaker') {
+    polygon(ctx, e.x, e.y, e.r * 1.2, 5, face, fill, COLORS.ink, 4);
+    // ram bar across the front
+    ctx.lineCap = 'round';
+    const fx = Math.cos(face), fy = Math.sin(face), bx = e.x + fx * e.r, by = e.y + fy * e.r;
+    for (const [w, c] of [[11, COLORS.ink], [6, COLORS.white]]) {
+      ctx.lineWidth = w; ctx.strokeStyle = c;
+      ctx.beginPath(); ctx.moveTo(bx - fy * e.r, by + fx * e.r); ctx.lineTo(bx + fy * e.r, by - fx * e.r); ctx.stroke();
+    }
+  }
   else if (e.type === 'crusher') {
     polygon(ctx, e.x, e.y, e.r * 1.2, 4, face + Math.PI / 4, fill, COLORS.ink, 4);
     polygon(ctx, e.x, e.y, e.r * 0.5, 4, face + Math.PI / 4, COLORS.ink, null);

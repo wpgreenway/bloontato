@@ -36,17 +36,17 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 **Playtest gate:** Do purchases feel different? Can you read and buy quickly on a phone? Does anything make enemies melt?
 
 ## PoC Phase 3 — Gold Economy, Walls, 2 Towers & Base Upgrades (unlocks after Round 2)
-**Status:** Not started
+**Status:** Built 2026-12-22; awaiting playtest
 
-- [ ] Base Repair, Max HP, cooldown Defensive Pulse.
-- [ ] Fixed tower pads: Zap Coil and Boom Mortar only.
-- [ ] Fixed choke-point wall slots with two authored detour points each; streams split into two paths.
-- [ ] Hero flies over walls; only Wall-Breakers damage them.
-- [ ] Wall damage carries over; cheap Gold repair between rounds; destroyed walls are rebought.
-- [ ] Walls block ground-to-ground shots (Shooter to Base, Zap Coil); air shots and Mortar pass over.
-- [ ] Portrait: drag to scroll between rounds to reach pads and wall slots.
-- [ ] Headless routing check: every slot combination, every edge, every enemy size reaches the Base.
-- [ ] Pads and slots stay hidden until Gold spending unlocks.
+- [x] Base Repair, Max HP, cooldown Defensive Pulse.
+- [x] Fixed tower pads: Zap Coil and Boom Mortar only.
+- [x] Fixed choke-point wall slots with two authored detour points each; streams split into two paths.
+- [x] Hero flies over walls; only Wall-Breakers damage them.
+- [x] Wall damage carries over; cheap Gold repair between rounds; destroyed walls are rebought.
+- [x] Walls block ground-to-ground shots (Shooter to Base, Zap Coil); air shots and Mortar pass over.
+- [x] Portrait: drag to scroll between rounds to reach pads and wall slots.
+- [x] Headless routing check: every slot combination, every edge, every enemy size reaches the Base.
+- [x] Pads and slots stay hidden until Gold spending unlocks.
 
 **Playtest gate:** Is the split visible and useful? Any stuck or jittering enemies? Is Gold vs risk a real choice?
 
@@ -111,6 +111,17 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
   - *Verified:* `node --check`; Chromium at landscape and portrait phone sizes with no console errors, shop without overlap or clipping, setting kept after reload, two-finger Dash on both sides.
   - *Files touched:* src/render/indicators.js, src/ui/{sideToggle,storage}.js, src/main.js, index.html, styles.css, DESIGN.md.
   - *Device checks / known gaps:* Not run on real iOS Safari.
+
+- **2026-12-22 / PoC Phase 3:**
+  - *Planned:* Gold shop (Base repair, max HP, Defensive Pulse), Zap Coil and Boom Mortar pads, four wall slots with detour routing, Wall-Breakers, portrait drag-scroll.
+  - *Actual:* Done. Data in `data/defenses.js`; purchases in `core/buildings.js`; shared wall test, routing and line of sight in `core/routing.js`; towers and pulse in `core/defenses.js`. The break screen has HERO (XP) and BASE (Gold) tabs; BASE shows the map with a dock of purchases.
+  - *Chosen values:* Wall 30g, 200 HP, full repair 14g (pro rata). Zap Coil 90g, range 190, 5 damage / 0.95s. Boom Mortar 100g, range 290, 16 damage / 3s, radius 75. Repair 35g for +45. Base Max HP +60, 55g then 80g. Pulse 75g (radius 140, 14 damage, 9s) then 100g (165, 26, 7s). Wall-Breaker: 70 HP, speed 55, 6 Base / 20 wall damage per 1.2s, 6 XP, 5 Gold.
+  - *Round tuning:* Enemy HP x1.15 in Round 4 and x1.3 in Round 5. Rounds 4/5 swap 6/9 late Runners for 2/3 Wall-Breakers (XP and Gold budgets unchanged). Rounds 1-3 unchanged.
+  - *Defaults:* Towers are indestructible, do not block movement and cannot be sold. Walls can be built in any combination. BASE tab opens first the first time it appears in a run.
+  - *Verified:* `node --check`; headless checks (gating, every purchase, repair pricing, carry-over, towers during KO, pulse, despawn, breakers, restart, no NaN); routing over 16 wall combinations x 4 types x 4 edges every 15px (no stuck enemy, no body through a wall, no ground-to-ground bolt or Zap across a wall); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 667x375, 568x320, 844x390, 375x667, 320x568, 390x844, 1180x820: no console errors, scroll, clipping or overlap; pads, slots, drag-scroll and second-finger Dash on both sides work.
+  - *Balance (scripted player, 3 XP builds x 40 seeds, % winning; casual / average / sharp):* nothing 0/0/3; walls only 1/18/37; repair only 0/16/34; Pulse + HP first 10/52/74; walls + mortars 9/51/76; mixed 3/43/73; Zap Coils 25/57/88; mortars 43/83/91. Before this phase (no Gold) the same players won 0/21/58.
+  - *Files touched:* `src/**`, index.html, styles.css, MILESTONES.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari. Scripted players are only a guide: they use fixed buying orders and do not kite around walls, so walls alone may be worth more or less to a person.
 
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*

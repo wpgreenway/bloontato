@@ -83,18 +83,66 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
 .c-cost { font-size: 17px; font-weight: 900; padding: 1px 12px; border-radius: 10px; background: #05080f; color: #7d8aa5; white-space: nowrap; }
 .card[data-state="buy"] .c-cost { background: #3ddc84; color: #05080f; }
 .card[data-state="max"] .c-cost { color: #3ddc84; }
+/* ---- Tabs and the Base (Gold) view ---- */
+.s-xp[hidden], .tabs[hidden], .shop-grid[hidden], .build[hidden], .b-back[hidden], .card[hidden] { display: none !important; }
+.tabs { display: flex; gap: 6px; }
+.tab { min-width: 74px; min-height: 50px; padding: 0 8px; font: inherit; font-size: 12px; font-weight: 900; color: #a9b8d6;
+  background: #1b2740; border: 3px solid #3b4f76; border-radius: 14px; white-space: nowrap; cursor: pointer; }
+.tab b { display: block; font-size: 15px; color: #c9a7ff; font-variant-numeric: tabular-nums; }
+.tab[data-tab="base"] b { color: #ffd60a; }
+.tab.on { background: #24406b; border-color: #fff; color: #fff; }
+/* the map is the canvas underneath: only the header and dock are opaque */
+#shop.building { background: none; pointer-events: none; padding: 0; gap: 0; }
+#shop.building > .shop-head { background: #101826; pointer-events: auto;
+  padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 136px) 6px calc(env(safe-area-inset-left) + 66px); }
+.build { flex: 1; min-height: 0; display: flex; pointer-events: auto; }
+.b-view { flex: 1; min-width: 0; min-height: 0; }
+.b-dock { display: flex; flex-direction: column; gap: 6px; background: #101826;
+  width: calc(190px + env(safe-area-inset-right)); padding: 4px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) 8px; }
+.b-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 48px; }
+.b-title { font-size: 13px; font-weight: 800; color: #a9b8d6; }
+.b-back { min-width: 64px; min-height: 48px; font: inherit; font-size: 13px; font-weight: 900; color: #fff;
+  background: #24334f; border: 3px solid #3b4f76; border-radius: 12px; cursor: pointer; }
+.b-cards { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; max-height: 330px; }
+.b-cards .card { flex: 1; min-height: 48px; }
+.card.gold { border-top: 7px solid #ffd60a; }
+.card.gold .c-name { font-size: 14px; } .card.gold .c-text { font-size: 11px; } .card.gold .c-cost { font-size: 14px; }
 #game.shopping #dev { top: calc(env(safe-area-inset-top) + 8px); bottom: auto; flex-direction: column; }
-@media (orientation: landscape) and (max-width: 620px) {  /* smallest phones: tighten the header */
+@media (orientation: landscape) and (max-width: 700px) {  /* smallest phones: tighten the header */
   .shop-head { gap: 8px; }
   #shop .s-next { padding: 0 12px; font-size: 16px; }
   .shop-info { font-size: 13px; }
   .s-xp { font-size: 20px; }
 }
+@media (orientation: landscape) and (max-width: 600px) {
+  .shop-head { gap: 6px; }
+  .tabs { gap: 4px; }
+  .tab { min-width: 68px; padding: 0 4px; }
+  .tab b { font-size: 14px; }
+  #shop .s-next { padding: 0 8px; font-size: 14px; }
+  .shop-info { font-size: 12px; }
+}
 @media (orientation: portrait) {
-  .shop-head { flex-wrap: wrap; gap: 6px 12px; }
-  .shop-info { width: 100%; text-align: center; min-height: 48px; justify-content: center; }
+  .shop-head { flex-wrap: wrap; gap: 6px 10px; padding: 0; }
+  /* only the first row has to keep clear of the corner buttons */
+  .shop-info { width: 100%; text-align: center; min-height: 48px; justify-content: center; padding: 0 122px 0 54px; }
+  .tabs:not([hidden]) ~ .s-next.btn { min-width: 0; min-height: 50px; padding: 0 14px; font-size: 17px; }
   .shop-grid { grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr));
     max-width: 520px; max-height: 600px; }
+  #shop.building > .shop-head { padding-left: calc(env(safe-area-inset-left) + 10px); padding-right: calc(env(safe-area-inset-right) + 10px); }
+  .build { flex-direction: column; }
+  .b-dock { width: auto; padding: 4px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px); }
+  .b-cards { flex: none; flex-direction: row; height: 118px; width: 100%; max-width: 520px; margin: 0 auto; }
+  .b-cards .card { min-width: 0; }
+  .b-title { text-align: left; }
+}
+
+@media (orientation: landscape) and (max-height: 360px) {  /* shortest phones: Base dock */
+  .b-dock { gap: 4px; padding-top: 2px; padding-bottom: calc(env(safe-area-inset-bottom) + 4px); }
+  .b-cards { gap: 4px; }
+  .card.gold { border-top-width: 4px; padding: 1px 3px; }
+  .card.gold .c-name { font-size: 13px; line-height: 1; } .card.gold .c-text { font-size: 10px; line-height: 1; }
+  .card.gold .c-cost { font-size: 12px; line-height: 1.2; }
 }
 
 /* ---- Dev drawer ---- */

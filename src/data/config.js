@@ -19,6 +19,6 @@ export const GOLD = { r: 10, life: 5.5, blink: 2, scatter: 16 };
 export const BOLT = { r: 9, drawR: 12, life: 5 };  // drawn larger than it hits, for phone readability
 
 // Hard caps. The spawner waits at the enemy cap; gold merges at its cap.
-export const CAPS = { enemies: 60, bolts: 60, shots: 60, gold: 60, events: 128, particles: 150, numbers: 40, fx: 24 };
+export const CAPS = { enemies: 60, bolts: 60, shots: 60, gold: 60, events: 128, particles: 150, numbers: 40, fx: 24, shells: 16 };
 
 export const DEV = { xp: 50, gold: 50 };

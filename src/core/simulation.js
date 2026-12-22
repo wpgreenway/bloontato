@@ -1,11 +1,12 @@
-import { HERO } from '../data/config.js?v=mxyq6k9f';
-import { ROUNDS } from '../data/rounds.js?v=mxyq6k9f';
-import { emit } from './events.js?v=mxyq6k9f';
-import { loadRound, tickSpawner } from './spawner.js?v=mxyq6k9f';
-import { moveEnemies, moveHero } from './movement.js?v=mxyq6k9f';
-import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxyq6k9f';
-import { tickPowers, tickStatuses } from './powers.js?v=mxyq6k9f';
-import { tickPickups } from './pickups.js?v=mxyq6k9f';
+import { HERO } from '../data/config.js?v=mxyraret';
+import { ROUNDS } from '../data/rounds.js?v=mxyraret';
+import { emit } from './events.js?v=mxyraret';
+import { loadRound, tickSpawner } from './spawner.js?v=mxyraret';
+import { moveEnemies, moveHero } from './movement.js?v=mxyraret';
+import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxyraret';
+import { tickPowers, tickStatuses } from './powers.js?v=mxyraret';
+import { tickPulse, tickTowers } from './defenses.js?v=mxyraret';
+import { tickPickups } from './pickups.js?v=mxyraret';
 
 export const roundCount = () => ROUNDS.length;
 
@@ -17,6 +18,9 @@ function beginCombat(state) {
   state.bolts.length = 0;
   state.drops.length = 0;
   state.enemies.length = 0;
+  state.shells.length = 0;
+  state.base.pulseCd = 0;
+  for (const id in state.towers) state.towers[id].cd = 0;
   loadRound(state);
   state.phase = 'combat';
   emit(state, 'round_start', { round: state.round });
@@ -30,6 +34,7 @@ export function startRound(state) {
 }
 
 function endRound(state) {
+  state.shells.length = 0;
   state.shots.length = 0;
   state.bolts.length = 0;
   state.hero.koT = 0;
@@ -51,6 +56,8 @@ export function tick(state, input, dt) {
   tickHero(state, dt);
   tickPowers(state, dt);
   tickShots(state, dt);
+  tickTowers(state, dt);
+  tickPulse(state, dt);
   tickStatuses(state, dt);
   tickEnemyAttacks(state, dt);
   tickBolts(state, dt);

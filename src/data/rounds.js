@@ -1,5 +1,6 @@
 // Each group spawns `count` of `type`: first at `at` seconds, then every `every` seconds, on a random listed edge.
 // XP per round: 40 / 70 / 110 / 160 for Rounds 1-4 (DESIGN.md budget), 208 for Round 5.
+// hpMul scales enemy HP for the round (XP and Gold are unchanged).
 const ALL = ['N', 'E', 'S', 'W'];
 const g = (type, count, at, every, edges = ALL) => ({ type, count, at, every, edges });
 
@@ -19,13 +20,15 @@ export const ROUNDS = [
     g('shooter', 7, 6, 7),
     g('crusher', 4, 10, 12),
   ] },
-  { groups: [
-    g('runner', 12, 1, 0.9, ['N', 'E']), g('runner', 12, 18, 0.8, ['S', 'W']), g('runner', 12, 40, 0.7),
+  { hpMul: 1.15, groups: [
+    g('runner', 12, 1, 0.9, ['N', 'E']), g('runner', 12, 18, 0.8, ['S', 'W']), g('runner', 6, 40, 1.4),
+    g('breaker', 2, 16, 22),
     g('shooter', 10, 5, 5.5),
     g('crusher', 6, 8, 9),
   ] },
-  { groups: [
-    g('runner', 14, 1, 0.8), g('runner', 15, 22, 0.7), g('runner', 15, 45, 0.6),
+  { hpMul: 1.3, groups: [
+    g('runner', 14, 1, 0.8), g('runner', 15, 22, 0.7), g('runner', 6, 45, 1.4),
+    g('breaker', 3, 14, 18),
     g('shooter', 12, 4, 5),
     g('crusher', 9, 6, 7),
   ] },

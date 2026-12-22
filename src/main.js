@@ -1,19 +1,19 @@
-import { MAX_DT } from './data/config.js?v=mxyq6k9f';
-import { createState } from './core/gameState.js?v=mxyq6k9f';
-import { roundCount, skipRound, startRound, tick } from './core/simulation.js?v=mxyq6k9f';
-import { koHero } from './core/combat.js?v=mxyq6k9f';
-import { devAddGold, devAddXp } from './core/progression.js?v=mxyq6k9f';
-import { createInput } from './input/inputManager.js?v=mxyq6k9f';
-import { createScene } from './render/scene.js?v=mxyq6k9f';
-import { createVfx } from './render/vfx.js?v=mxyq6k9f';
-import { createSfx } from './audio/sfx.js?v=mxyq6k9f';
-import { createHud } from './ui/hud.js?v=mxyq6k9f';
-import { createShop } from './ui/shop.js?v=mxyq6k9f';
-import { createDashButton } from './ui/dashButton.js?v=mxyq6k9f';
-import { createSideToggle } from './ui/sideToggle.js?v=mxyq6k9f';
-import { createScreens } from './ui/screens.js?v=mxyq6k9f';
-import { createDevDrawer } from './ui/devDrawer.js?v=mxyq6k9f';
-import { bestRound, recordRound } from './ui/storage.js?v=mxyq6k9f';
+import { MAX_DT } from './data/config.js?v=mxyraret';
+import { createState } from './core/gameState.js?v=mxyraret';
+import { roundCount, skipRound, startRound, tick } from './core/simulation.js?v=mxyraret';
+import { koHero } from './core/combat.js?v=mxyraret';
+import { devAddGold, devAddXp } from './core/progression.js?v=mxyraret';
+import { createInput } from './input/inputManager.js?v=mxyraret';
+import { createScene } from './render/scene.js?v=mxyraret';
+import { createVfx } from './render/vfx.js?v=mxyraret';
+import { createSfx } from './audio/sfx.js?v=mxyraret';
+import { createHud } from './ui/hud.js?v=mxyraret';
+import { createShop } from './ui/shop.js?v=mxyraret';
+import { createDashButton } from './ui/dashButton.js?v=mxyraret';
+import { createSideToggle } from './ui/sideToggle.js?v=mxyraret';
+import { createScreens } from './ui/screens.js?v=mxyraret';
+import { createDevDrawer } from './ui/devDrawer.js?v=mxyraret';
+import { bestRound, recordRound } from './ui/storage.js?v=mxyraret';
 
 const canvas = document.getElementById('canvas');
 const input = createInput(canvas, () => state.phase === 'combat');
@@ -33,6 +33,7 @@ const screens = createScreens(roundCount(), {
 
 const shop = createShop(roundCount(), {
   getState: () => state,
+  toWorld: (x, y) => scene.toWorld(x, y),
   next: () => { input.reset(); startRound(state); },
 });
 const dashBtn = createDashButton(() => input.pressDash());
@@ -75,10 +76,10 @@ function frame(now) {
 
   if (state.phase === 'between' || state.phase === 'won') recordRound(state.round);
 
-  scene.draw(state);
+  shop.update(state);
+  scene.draw(state, shop.buildView());
   hud.update(state);
   screens.update(state, bestRound());
-  shop.update(state);
   dashBtn.update(state);
   sideToggle.update(state);
 }

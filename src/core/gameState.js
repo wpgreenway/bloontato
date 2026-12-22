@@ -1,6 +1,6 @@
-import { BASE, HERO } from '../data/config.js?v=mxyq6k9f';
-import { SHOP } from '../data/shop.js?v=mxyq6k9f';
-import { makeRng } from './rng.js?v=mxyq6k9f';
+import { BASE, HERO } from '../data/config.js?v=mxyraret';
+import { SHOP } from '../data/shop.js?v=mxyraret';
+import { makeRng } from './rng.js?v=mxyraret';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 export function createState(seed = 1) {
@@ -10,7 +10,7 @@ export function createState(seed = 1) {
     time: 0,
     rng: makeRng(seed),
     nextId: 1,
-    base: { x: BASE.x, y: BASE.y, r: BASE.r, hp: BASE.hp, maxHp: BASE.hp, hitT: 0 },
+    base: { x: BASE.x, y: BASE.y, r: BASE.r, hp: BASE.hp, maxHp: BASE.hp, hitT: 0, pulseCd: 0 },
     hero: {
       x: HERO.spawn.x, y: HERO.spawn.y, r: HERO.r, hp: HERO.hp, maxHp: HERO.hp,
       face: -Math.PI / 2, koT: 0, invulnT: 0,
@@ -20,11 +20,17 @@ export function createState(seed = 1) {
     ranks: Object.fromEntries(SHOP.map(i => [i.id, i.startRank])),
     xp: 0,
     gold: 0,
+    // Gold purchases: all of these carry between rounds
+    baseHpRank: 0,
+    pulseRank: 0,
+    towers: {},  // padId -> { type, cd }
+    walls: {},   // slotId -> remaining HP (absent = not built)
     spawn: { t: 0, queue: [] },
     enemies: [],
     shots: [],   // hero projectiles (air-to-ground)
     bolts: [],   // enemy projectiles (ground-to-air at the hero, ground-to-ground at the Base)
     drops: [],   // gold on the ground
+    shells: [],  // Boom Mortar shells in the air
     events: [],
   };
 }

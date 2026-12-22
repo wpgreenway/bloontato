@@ -1,6 +1,8 @@
 // Canvas sizing: DPR fit, safe areas, landscape letterbox, portrait follow camera.
-import { ARENA } from '../data/config.js?v=mxyq6k9f';
+import { ARENA } from '../data/config.js?v=mxyraret';
 
+// Base tab: the area round the Base that holds every pad and wall slot, and how far landscape may zoom in on it.
+const BUILD_VIEW = { w: 520, h: 430, maxScale: 0.85 };
 const PORTRAIT_MIN_VIEW = 480, PORTRAIT_MAX_VIEW = 560, PORTRAIT_HEIGHT_FRAC = 0.7;
 
 export function createViewport(canvas) {
@@ -20,7 +22,7 @@ export function createViewport(canvas) {
     const s = getComputedStyle(probe);
     v.safe = { t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0 };
     v.portrait = v.H > v.W;
-    v.scale = v.portrait
+    v.scale = v.combatScale = v.portrait
       ? Math.min(Math.max(v.W / PORTRAIT_MAX_VIEW, v.H * PORTRAIT_HEIGHT_FRAC / ARENA.h), v.W / PORTRAIT_MIN_VIEW)
       : Math.min(v.W / ARENA.w, v.H / ARENA.h);
     v.cam.x = -1;
@@ -34,8 +36,31 @@ export function createViewport(canvas) {
   };
 
   // Called every frame: iOS can report the new size late after rotation, so compare instead of trusting events.
-  v.update = (focus) => {
+  // `build` = { rect, cam } while the Base tab shows the map inside `rect`.
+  function fitBuild({ rect, cam }) {
+    if (v.portrait) {
+      v.scale = v.combatScale;
+      const within = (lo, size, world, at) => (world * v.scale <= size ? lo + (size - world * v.scale) / 2
+        : Math.min(lo, Math.max(lo + size - world * v.scale, lo + size / 2 - at * v.scale)));
+      v.ox = within(rect.l, rect.w, ARENA.w, cam.x);
+      v.oy = within(rect.t, rect.h, ARENA.h, cam.y);
+      // hand the clamped position back so a drag past the edge doesn't pile up
+      cam.x = (rect.l + rect.w / 2 - v.ox) / v.scale;
+      cam.y = (rect.t + rect.h / 2 - v.oy) / v.scale;
+    } else {
+      const whole = Math.min(rect.w / ARENA.w, rect.h / ARENA.h);
+      v.scale = Math.max(whole, Math.min(BUILD_VIEW.maxScale, rect.w / BUILD_VIEW.w, rect.h / BUILD_VIEW.h));
+      v.ox = rect.l + rect.w / 2 - ARENA.w / 2 * v.scale;
+      v.oy = rect.t + rect.h / 2 - ARENA.h / 2 * v.scale;
+    }
+  }
+
+  v.toWorld = (x, y) => ({ x: (x - v.ox) / v.scale, y: (y - v.oy) / v.scale, scale: v.scale });
+
+  v.update = (focus, build) => {
     if (canvas.clientWidth !== v.W || canvas.clientHeight !== v.H) resize();
+    v.scale = v.combatScale;
+    if (build?.rect.w > 0 && build.rect.h > 0) { v.cam.x = -1; fitBuild(build); return; }
     if (v.portrait) {
       const c = v.cam;
       if (c.x < 0) { c.x = focus.x; c.y = focus.y; }

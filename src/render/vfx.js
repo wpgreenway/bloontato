@@ -1,6 +1,6 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { CAPS } from '../data/config.js?v=mxyq6k9f';
-import { COLORS, circle } from './shapes.js?v=mxyq6k9f';
+import { CAPS } from '../data/config.js?v=mxyraret';
+import { COLORS, circle } from './shapes.js?v=mxyraret';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];
@@ -29,6 +29,11 @@ export function createVfx() {
     hero_hit: e => { burst(e.x, e.y, COLORS.bolt, 10); num(e.x, e.y - 24, `-${e.amount}`, COLORS.bolt, 28); shake = 8; },
     hero_ko: e => { burst(e.x, e.y, COLORS.cape, 30, 260); num(e.x, e.y - 40, e.xpLost ? `KO! -${e.xpLost} XP` : 'KO!', COLORS.white, 34); shake = 14; },
     hero_revive: e => burst(e.x, e.y, COLORS.hero, 24, 220),
+    tower_zap: e => push(arcs, CAPS.fx, { points: [{ x: e.x, y: e.y }, { x: e.tx, y: e.ty }], t: 0.1 }),
+    mortar_hit: e => { ring(e.x, e.y, e.radius, '#ffffff', 0.3); burst(e.x, e.y, '#ffd9a0', 10, 200); },
+    wall_hit: e => burst(e.x, e.y, '#c3a37a', 4, 100),
+    wall_down: e => { burst(e.x, e.y, '#c3a37a', 24, 240); num(e.x, e.y - 20, 'WALL DOWN', '#c3a37a', 26); shake = Math.max(shake, 8); },
+    pulse: e => { ring(e.x, e.y, e.radius, '#e8f1ff', 0.45); shake = Math.max(shake, 4); },
     base_hit: e => { burst(e.x, e.y, COLORS.baseHurt, 3, 90); shake = Math.max(shake, 3); },
   };
 
