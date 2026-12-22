@@ -1,14 +1,19 @@
 // The static island, baked once per canvas size / DPR. Only the foam pulse is drawn every frame.
-import { ARENA } from '../data/config.js?v=diorama1';
-import { COURT, DEPTH, INK, LAND, LIGHT, ROCK, SHADOW, WATER } from './theme.js?v=diorama1';
-import { circle, ellipse, line, roundPoly, roundRect, TAU } from './shapes.js?v=diorama1';
-import { drawCornerGroves } from './nature.js?v=diorama1';
+import { ARENA } from '../data/config.js?v=mxzb2s3y';
+import { MAP } from '../data/maps.js?v=mxzb2s3y';
+import { COURT, DEPTH, INK, LAND, PATH, LIGHT, ROCK, SHADOW, WATER } from './theme.js?v=mxzb2s3y';
+import { circle, ellipse, line, roundPoly, roundRect, TAU } from './shapes.js?v=mxzb2s3y';
+import { drawGroves } from './nature.js?v=mxzb2s3y';
 
 const MARGIN = 70;          // world units of sea baked round the arena
 const MAX_PIXELS = 7e6;     // keeps the bitmap well inside iOS Safari's canvas limit
 const BUILD_SCALE = 0.85;   // the Base tab may zoom past the combat scale
 const COAST = { l: 14, t: 13, r: ARENA.w - 14, b: ARENA.h - 33, corner: 62 };
-const COURT_PTS = [[390, 112], [810, 112], [884, 190], [884, 510], [810, 588], [390, 588], [316, 510], [316, 190]];
+// an octagon round the walkable court, kept inside the coast on the east
+const COURT_PTS = Array.from({ length: 8 }, (_, i) => {
+  const a = (i + 0.5) * Math.PI / 4, r = MAP.court * 1.05;
+  return [Math.min(COAST.r - 16, MAP.base.x + Math.cos(a) * r), MAP.base.y + Math.sin(a) * r];
+});
 
 function seeded(seed) {
   return () => {
@@ -117,17 +122,41 @@ function meadow(ctx, rand) {
   ctx.restore();
 }
 
+// Trodden dirt tracks: exactly as wide as the walkable lanes, so what you see is where they can go.
+function lanes(ctx, rand) {
+  const path = new Path2D(), width = MAP.laneHalf * 2;
+  for (const { points } of MAP.lanes) {
+    path.moveTo(points[0].x - MARGIN, points[0].y);
+    for (const q of points.slice(1)) path.lineTo(q.x, q.y);
+  }
+  ctx.save(); ctx.clip(LAND_PATH);
+  ctx.lineCap = 'round';
+  strokePath(ctx, path, width + 14, PATH.verge);
+  strokePath(ctx, path, width + 3, PATH.edge);
+  strokePath(ctx, path, width - 8, PATH.dirt);
+  strokePath(ctx, path, width * 0.45, PATH.worn);
+  for (const { points } of MAP.lanes) for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i], len = Math.hypot(b.x - a.x, b.y - a.y), nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+    for (let n = 0; n < len / 9; n++) {  // pebbles and grit
+      const k = rand(), off = (rand() * 2 - 1) * (MAP.laneHalf - 8);
+      circle(ctx, a.x + (b.x - a.x) * k + nx * off, a.y + (b.y - a.y) * k + ny * off, 1 + rand() * 2.2, n % 2 ? PATH.grit : PATH.pebble);
+    }
+  }
+  ctx.restore();
+}
+
 function courtyard(ctx, rand) {
   const plaza = roundPoly(COURT_PTS, 16), d = DEPTH.court;
+  const xs = COURT_PTS.map(c => c[0]), ys = COURT_PTS.map(c => c[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   ctx.save(); ctx.translate(SHADOW.dx + 2, d + 4); ctx.fillStyle = SHADOW.fill; ctx.fill(plaza); ctx.restore();
   ctx.save(); ctx.translate(0, d); ctx.fillStyle = COURT.lipDark; ctx.fill(plaza);
   ctx.translate(0, -d / 2); ctx.fillStyle = COURT.lip; ctx.fill(plaza); ctx.restore();
-  for (let x = 410; x < 800; x += 46) line(ctx, x, 589, x, 597, 2, COURT.lipDark);  // step stones
   ctx.fillStyle = COURT.mortar; ctx.fill(plaza);
   ctx.save(); ctx.clip(plaza);
   const rowH = 43;
-  for (let y = 112; y < 588; y += rowH) {
-    for (let x = 316 - rand() * 50; x < 884;) {
+  for (let y = y0; y < y1; y += rowH) {
+    for (let x = x0 - rand() * 50; x < x1;) {
       const w = 48 + rand() * 40;
       ctx.fillStyle = COURT.stones[Math.floor(rand() * 3)];
       ctx.fill(roundRect(x + 1.5, y + 1.5, w - 3, rowH - 3, 9));
@@ -137,7 +166,7 @@ function courtyard(ctx, rand) {
     }
   }
   for (const [x, y] of COURT_PTS) {  // moss in the outer corners
-    const inX = x + (600 - x) * 0.05, inY = y + (350 - y) * 0.05;
+    const inX = x + (MAP.base.x - x) * 0.05, inY = y + (MAP.base.y - y) * 0.05;
     for (let i = 0; i < 16; i++) circle(ctx, inX + rand() * 34 - 17, inY + rand() * 26 - 13, 1 + rand() * 2.6, COURT.moss);
   }
   ctx.translate(2, 3); strokePath(ctx, plaza, 4, COURT.rim);
@@ -157,8 +186,9 @@ export function createTerrain() {
     sea(ctx, rand);
     cliff(ctx, rand);
     meadow(ctx, rand);
+    lanes(ctx, rand);
     courtyard(ctx, rand);
-    drawCornerGroves(ctx);
+    drawGroves(ctx);
   }
 
   return {

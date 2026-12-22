@@ -1,57 +1,9 @@
-// Walls, tower pads, towers, mortar shells and the Base pulse.
-import { PADS, PAD_R, PULSE, TOWERS, WALL, WALL_SLOTS } from '../data/defenses.js?v=diorama1';
-import { isUnlocked } from '../core/buildings.js?v=diorama1';
-import { BUILD, DEPTH, FX, INK, LIGHT, MASONRY, SHADOW, TOWER } from './theme.js?v=diorama1';
-import { bar, castShadow, circle, ellipse, glow, hpColor, line, local, ring, rimLight, roundPoly, roundRect, solid, TAU } from './shapes.js?v=diorama1';
-
-// Wall footprint as a rectangle: the segment grown by its half thickness.
-function rectOf(w, grow = 0) {
-  const h = WALL.half + grow;
-  return { x: w.a.x - h, y: w.a.y - h, w: w.b.x - w.a.x + h * 2, h: w.b.y - w.a.y + h * 2 };
-}
-const along = (w, k) => ({ x: w.a.x + (w.b.x - w.a.x) * k, y: w.a.y + (w.b.y - w.a.y) * k });
-
-function wall(ctx, w, hp) {
-  const f = rectOf(w), d = DEPTH.wall, vertical = w.a.x === w.b.x, up = d / 2;
-  ctx.fillStyle = SHADOW.fill; ctx.fill(roundRect(f.x + SHADOW.dx, f.y + SHADOW.dy, f.w, f.h, 8));
-  const n = 7, len = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) / n;
-  // back to front so each block's south face sits behind the next one
-  for (let i = 0; i < n; i++) {
-    const c = along(w, (i + 0.5) / n);
-    const bw = vertical ? WALL.half * 1.8 : len - 1, bh = vertical ? len - 1 : WALL.half * 1.8;
-    solid(ctx, roundRect(c.x - bw / 2, c.y - bh / 2 - up, bw, bh, 4), i % 2 ? MASONRY.topAlt : MASONRY.top, MASONRY.side, d);
-    line(ctx, c.x - bw / 2 + 4, c.y - bh / 2 - up + 3, c.x + bw / 2 - 6, c.y - bh / 2 - up + 3, 2.2, LIGHT.rim);
-  }
-  for (const [i, p] of [w.a, w.b].entries()) {  // capped end posts with moss
-    solid(ctx, roundRect(p.x - 13, p.y - 13 - up - 2, 26, 26, 7), MASONRY.topAlt, MASONRY.side, d + 2);
-    circle(ctx, p.x, p.y - up - 2, 7, MASONRY.top, MASONRY.joint, 1.5);
-    rimLight(ctx, p.x, p.y - up - 2, 5, 2);
-    for (let m = 0; m < 4; m++) circle(ctx, p.x + (i ? -9 : 7) + m * 2.4, p.y + 7 - up + (m % 2) * 2.5, 2.6, MASONRY.moss);
-  }
-  const frac = hp / WALL.hp;
-  if (frac >= 1) return;
-  const cracks = Math.ceil((1 - frac) * 6);  // more cracks the more damaged it is
-  for (let i = 1; i <= cracks; i++) {
-    const c = along(w, i / (cracks + 1)), y = c.y - up;
-    const pts = vertical ? [[-10, -5], [-2, 1], [1, -3], [9, 5]] : [[-5, -10], [2, -2], [-3, 1], [5, 9]];
-    for (let j = 1; j < pts.length; j++)
-      line(ctx, c.x + pts[j - 1][0], y + pts[j - 1][1], c.x + pts[j][0], y + pts[j][1], 3, MASONRY.crack);
-  }
-  const mid = along(w, 0.5);
-  bar(ctx, mid.x - 28, mid.y - 26, 56, 5, frac, hpColor(frac));
-}
-
-// Recessed foundation trench with stone footings.
-function emptySlot(ctx, w) {
-  const f = rectOf(w, 2);
-  ctx.fillStyle = BUILD.trench; ctx.fill(roundRect(f.x, f.y, f.w, f.h, 7));
-  const vertical = w.a.x === w.b.x;
-  for (let i = 0; i < 6; i++) {
-    const c = along(w, (i + 0.5) / 6), bw = vertical ? 14 : 24, bh = vertical ? 24 : 14;
-    ctx.fillStyle = BUILD.socketDeep; ctx.fill(roundRect(c.x - bw / 2, c.y - bh / 2, bw, bh, 4));
-    ctx.fillStyle = BUILD.footing; ctx.fill(roundRect(c.x - bw / 2 + 1, c.y - bh / 2 + 2.5, bw - 2, bh - 3, 3));
-  }
-}
+// Tower pads, towers, mortar shells and the Base pulse.
+import { PAD_R, PAD_UNLOCK, PULSE, TOWERS } from '../data/defenses.js?v=mxzb2s3y';
+import { MAP } from '../data/maps.js?v=mxzb2s3y';
+import { isUnlocked } from '../core/buildings.js?v=mxzb2s3y';
+import { BUILD, DEPTH, FX, INK, SHADOW, TOWER } from './theme.js?v=mxzb2s3y';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzb2s3y';
 
 function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);
@@ -122,19 +74,7 @@ export function createDefenseArt() {
   }
 
   function selection(ctx, state, sel) {
-    if (sel.kind === 'wall') {
-      const w = WALL_SLOTS.find(s => s.id === sel.id), f = rectOf(w, 9);
-      ctx.fillStyle = BUILD.selectSoft; ctx.fill(roundRect(f.x, f.y, f.w, f.h, 16));
-      ctx.lineWidth = 2.5; ctx.strokeStyle = BUILD.select; ctx.stroke(roundRect(f.x, f.y, f.w, f.h, 16));
-      if (state.walls[w.id] > 0) wall(ctx, w, state.walls[w.id]);
-      else emptySlot(ctx, w);
-      for (const d of w.detours) {  // where the stream splits
-        circle(ctx, d.x, d.y, 9, BUILD.selectSoft, BUILD.select, 3);
-        circle(ctx, d.x, d.y, 3, BUILD.select);
-      }
-      return;
-    }
-    const pad = PADS.find(p => p.id === sel.id);
+    const pad = MAP.pads.find(p => p.id === sel.id);
     ring(ctx, pad.x, pad.y, PAD_R + 9, BUILD.select, 4);
     const built = state.towers[pad.id];
     for (const type of built ? [built.type] : Object.keys(TOWERS))
@@ -142,13 +82,8 @@ export function createDefenseArt() {
   }
 
   return function drawDefenses(ctx, state, build, t) {
-    const open = build && isUnlocked(WALL.unlock, state.round + 1);
-    for (const w of WALL_SLOTS) {
-      const hp = state.walls[w.id];
-      if (hp > 0) wall(ctx, w, hp);
-      else if (open) emptySlot(ctx, w);
-    }
-    for (const p of PADS) {
+    const open = build && isUnlocked(PAD_UNLOCK, state.round + 1);
+    for (const p of MAP.pads) {
       const tw = state.towers[p.id];
       if (tw) tower(ctx, state, p, tw.type, t);
       else if (open) emptyPad(ctx, p);

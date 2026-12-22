@@ -2,8 +2,8 @@
 export const ENEMIES = {
   runner:  { name: 'Runner',  r: 15, hp: 20,  speed: 95, damage: 2,  interval: 1.0, xp: 2, gold: 2 },
   crusher: { name: 'Crusher', r: 27, hp: 120, speed: 40, damage: 10, interval: 1.5, xp: 8, gold: 6 },
-  // Attacks a wall across its path (wallDamage per hit); otherwise walks to the Base.
-  breaker: { name: 'Wall-Breaker', r: 22, hp: 70, speed: 55, damage: 6, wallDamage: 20, interval: 1.2, xp: 6, gold: 5, unlock: 'wallBreakers' },
+  // In no round until barricades give it something to break (V2 Phase 2).
+  breaker: { name: 'Wall-Breaker', r: 22, hp: 70, speed: 55, damage: 6, interval: 1.2, xp: 6, gold: 5, unlock: 'wallBreakers' },
   shooter: {
     name: 'Shooter', r: 19, hp: 30, speed: 60, interval: 2.4, xp: 4, gold: 4,
     ranged: {

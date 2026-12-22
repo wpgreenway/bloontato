@@ -67,12 +67,12 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per session**, then playtest on iPhone/iPad. The Bastion replaces the current arena.
 
 ### V2 Phase 1: Bastion map and lane movement
-**Status:** Not started
-- [ ] Map data: Base on the right, three lanes, tower spots. Keep the layout in `src/data/` so more maps can follow.
-- [ ] Enemies enter at the lane mouths and move as a spread swarm inside their lane, never off it.
-- [ ] Remove walls and wall slots. Wall-Breakers leave the rounds until Phase 2.
-- [ ] Draw the new terrain; move the hero start; check portrait camera and off-screen markers.
-- [ ] Keep 5 rounds, Zap Coil and Boom Mortar. Rough tuning only; update `tools/soak.mjs`.
+**Status:** Built 2026-12-22; awaiting playtest
+- [x] Map data: Base on the right, three lanes, tower spots. Keep the layout in `src/data/` so more maps can follow.
+- [x] Enemies enter at the lane mouths and move as a spread swarm inside their lane, never off it.
+- [x] Remove walls and wall slots. Wall-Breakers leave the rounds until Phase 2.
+- [x] Draw the new terrain; move the hero start; check portrait camera and off-screen markers.
+- [x] Keep 5 rounds, Zap Coil and Boom Mortar. Rough tuning only; update `tools/soak.mjs`.
 
 **Playtest gate:** Does it feel like a swarm, not a line? Is where to put a tower a real choice? Is flying between lanes fun?
 
@@ -185,6 +185,16 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - **2026-12-22 / Next-version planning:**
   - *Actual:* Docs only. Recorded the direction in DESIGN.md §10 (backlog moved to §11).
   - *Files touched:* DESIGN.md, CLAUDE.md, MILESTONES.md.
+
+- **2026-12-22 / V2 Phase 1:**
+  - *Planned:* Bastion map, lane movement, walls and Wall-Breakers out, new terrain, rough tuning.
+  - *Actual:* Done. Layout in `data/maps.js`; lane geometry in `core/lanes.js` (replaces wall routing). Enemies keep a place across their lane, weave, vary speed by ±10% and ease apart. Runners arrive in packs of 2-5. Attackers circle to places on the lane side of the Base.
+  - *Layout:* Base (1100, 350); lanes 124 wide entering at y = 100, 350, 600; court radius 145; hero starts at (930, 350). Seven pads: (920, 232/468), (710, 225/475), (470, 225/475), (250, 475).
+  - *Deviations & why:* Bottom lane at y = 600, not 610, to stay off the cliff. Near pads moved from (930, 225/480) to stay clear of the lanes. Enemy HP per round x1.0 / 1.2 / 1.3 / 1.4 / 1.6 (was 1 / 1 / 1 / 1 / 1.1): the longer single-ended path let the unchanged rounds be won 99% of the time, even by the lazy soak player. Round 4-5 Wall-Breakers replaced by Runners (XP budget unchanged). Zap Coil and Mortar unchanged.
+  - *Soak (300 seeds, % winning; lazy / casual / careful):* 38 / 76 / 100. Casual filling the far pads first: 84, so massing at the meeting point is not automatically best for that player.
+  - *Verified:* `node --check`; headless checks (every lane and enemy type under Defensive Pulse knockback: none off the lane, stuck or inside the Base; unlocks, all seven pads, KO, despawn, skip to win, reset, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, 568x320 with no errors.
+  - *Files touched:* `src/{core,data,render,ui}`, tools/soak.mjs, index.html, DESIGN.md, MILESTONES.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari. In phone landscape the HUD pills overlap the top edge of the top lane. Frame time with a full swarm not measured on a device. `CLAUDE.md` still describes walls (updated in Phase 2).
 
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*

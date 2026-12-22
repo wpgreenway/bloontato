@@ -4,6 +4,5 @@ export const UNLOCKS = {
   xpShop: 2,
   goldSpending: 3,
   towerPads: 3,
-  wallSlots: 3,
   wallBreakers: 4,
 };

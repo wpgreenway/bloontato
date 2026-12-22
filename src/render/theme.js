@@ -6,7 +6,7 @@ export const TRACK = '#1f3440';      // bar tracks and floating-text stroke
 export const CREAM = '#fff6e4';
 
 export const STROKE = { unit: 1.8, soft: 1.2, text: 4.5 };
-export const DEPTH = { runner: 6, crusher: 9, shooter: 7, breaker: 8, base: 11, wall: 8, plinth: 6, coin: 3, court: 10, cliff: 21 };
+export const DEPTH = { runner: 6, crusher: 9, shooter: 7, breaker: 8, base: 11, plinth: 6, coin: 3, court: 10, cliff: 21 };
 
 export const LIGHT = {
   rim: 'rgba(255,250,230,0.48)',
@@ -28,6 +28,10 @@ export const LAND = {
   lip: '#7cc962', lipShade: '#3f8244', tuft: '#3f8a41', tuftLit: '#86cf69',
   grainDark: 'rgba(36,92,40,0.22)', grainLit: 'rgba(214,244,160,0.26)',
   flower: '#fffbea', flowerHeart: '#ffd24a',
+};
+export const PATH = {
+  verge: 'rgba(63,130,68,0.55)', edge: '#a98a5c', dirt: '#cbab76', worn: 'rgba(226,202,152,0.55)',
+  grit: 'rgba(116,88,52,0.45)', pebble: '#e6d6b0',
 };
 export const ROCK = { light: '#827868', mid: '#635a4e', dark: '#4e473e' };
 export const COURT = {
@@ -55,7 +59,7 @@ export const TOWER = {
 };
 export const BUILD = {
   socket: '#b9ab8e', socketDeep: '#a5967a', brass: '#c9932f', brassLit: '#ffe29a',
-  trench: 'rgba(78,62,42,0.34)', footing: '#cdbfa2', select: 'rgba(255,246,228,0.9)', selectSoft: 'rgba(255,246,228,0.45)',
+  select: 'rgba(255,246,228,0.9)', selectSoft: 'rgba(255,246,228,0.45)',
   range: 'rgba(255,246,228,0.7)', zapRange: 'rgba(150,235,255,0.85)', pulse: '255,246,228',
 };
 

@@ -1,7 +1,7 @@
 // Four miniature silhouettes plus their status looks. All stay close to the enemy's hit radius.
-import { ENEMIES } from '../data/enemies.js?v=diorama1';
-import { BAR, BOLT_ART, DEPTH, INK, LIGHT, RAM, ROLE, STATUS } from './theme.js?v=diorama1';
-import { bar, castShadow, circle, ellipse, glow, line, local, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=diorama1';
+import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
+import { BAR, BOLT_ART, DEPTH, INK, LIGHT, RAM, ROLE, STATUS } from './theme.js?v=mxzb2s3y';
+import { bar, castShadow, circle, ellipse, glow, line, local, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzb2s3y';
 
 // Outlines in units of the radius, facing +x.
 const BODY = {
@@ -95,12 +95,14 @@ function flame(ctx, x, y, size, t) {
 
 export function drawEnemy(ctx, e, base, t) {
   const r = e.r, type = e.type;
-  const step = (Math.round(Math.atan2(base.y - e.y, base.x - e.x) * ANGLES / TAU) + ANGLES) % ANGLES;
+  // walkers look where they are going; attackers and Shooters look at the Base
+  const ahead = !e.attacking && type !== 'shooter';
+  const step = (Math.round(Math.atan2(ahead ? e.hy : base.y - e.y, ahead ? e.hx : base.x - e.x) * ANGLES / TAU) + ANGLES) % ANGLES;
   const face = step * TAU / ANGLES;
   // step animation: quick bob for runners, slow heavy stomp for the big ones
   const speed = e.chillT > 0 ? e.chillMul : 1;
   const phase = t * speed * (type === 'runner' ? 13 : type === 'crusher' ? 5 : 7) + e.id;
-  const lift = e.attacking || e.wall ? 0 : type === 'crusher' ? Math.abs(Math.sin(phase)) ** 3 * 3 : Math.abs(Math.sin(phase)) * (type === 'runner' ? 3.5 : 2);
+  const lift = e.attacking ? 0 : type === 'crusher' ? Math.abs(Math.sin(phase)) ** 3 * 3 : Math.abs(Math.sin(phase)) * (type === 'runner' ? 3.5 : 2);
   const depth = DEPTH[type], x = e.x, y = e.y - depth / 2 - lift;
 
   castShadow(ctx, e.x - 1, e.y - 1, r * 1.05, r * 0.82);

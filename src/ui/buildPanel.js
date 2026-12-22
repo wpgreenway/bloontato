@@ -1,9 +1,8 @@
-// The Base tab of the between-round shop: a see-through map view (tap pads and wall slots, drag to scroll in portrait)
+// The Base tab of the between-round shop: a see-through map view (tap tower pads, drag to scroll in portrait)
 // and a small dock of Gold purchases for whatever is selected. All validation is in core/buildings.js.
-import { BASE_HP, PADS, PULSE, REPAIR, TOWERS, WALL, WALL_SLOTS } from '../data/defenses.js?v=diorama1';
-import { BASE } from '../data/config.js?v=diorama1';
-import { buildTower, buyWall, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse, wallOffer } from '../core/buildings.js?v=diorama1';
-import { closestOn } from '../core/routing.js?v=diorama1';
+import { BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzb2s3y';
+import { MAP } from '../data/maps.js?v=mxzb2s3y';
+import { buildTower, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse } from '../core/buildings.js?v=mxzb2s3y';
 
 const DRAG_PX = 10, TAP_PX = 34;
 
@@ -15,16 +14,8 @@ function cardsFor(s, sel) {
     return { title: 'Empty tower pad', cards: Object.keys(TOWERS).map(type =>
       ({ name: TOWERS[type].name, text: TOWERS[type].text, offer: towerOffer(s, sel.id, type), buy: () => buildTower(s, sel.id, type) })) };
   }
-  if (sel?.kind === 'wall') {
-    const hp = s.walls[sel.id] || 0, offer = wallOffer(s, sel.id);
-    return { title: WALL_SLOTS.find(w => w.id === sel.id).name, cards: [{
-      name: hp ? 'Repair wall' : 'Build wall',
-      text: hp ? `HP ${hp}/${WALL.hp}` : 'Splits the stream. Blocks ground shots',
-      offer, label: offer.done ? 'BUILT' : null, buy: () => buyWall(s, sel.id),
-    }] };
-  }
   const pulse = PULSE.ranks[s.pulseRank + 1];
-  return { title: 'Base · tap a pad or wall', cards: [
+  return { title: 'Base · tap a tower pad', cards: [
     { name: 'Repair', text: `+${REPAIR.amount} Base HP`, offer: repairOffer(s), label: s.base.hp >= s.base.maxHp ? 'FULL' : null, buy: () => repairBase(s) },
     { name: 'Max HP', text: `Base HP +${BASE_HP.bonus}`, offer: maxHpOffer(s), buy: () => upgradeBaseHp(s) },
     { name: s.pulseRank ? 'Pulse II' : 'Pulse', text: pulse ? 'Base pushes foes back' : 'Fully upgraded', offer: pulseOffer(s), buy: () => upgradePulse(s) },
@@ -32,7 +23,7 @@ function cardsFor(s, sel) {
 }
 
 export function createBuildPanel(root, { getState, toWorld, armed }) {
-  root.innerHTML = `<div class="b-view" aria-label="Map: tap a tower pad or wall slot"></div>
+  root.innerHTML = `<div class="b-view" aria-label="Map: tap a tower pad"></div>
     <div class="b-dock">
       <div class="b-head"><span class="b-title"></span><button class="b-back" data-back hidden>BACK</button></div>
       <div class="b-cards">${[0, 1, 2].map(i => `<button class="card gold" data-i="${i}">
@@ -42,7 +33,8 @@ export function createBuildPanel(root, { getState, toWorld, armed }) {
   const slots = [...root.querySelectorAll('.card')].map(el => ({
     el, name: el.querySelector('.c-name'), text: el.querySelector('.c-text'), cost: el.querySelector('.c-cost'), key: '',
   }));
-  const home = () => ({ x: BASE.x, y: BASE.y });
+  // start on the Base end of the map, where the strongest pads are
+  const home = () => ({ x: MAP.base.x - 170, y: MAP.base.y });
   let sel = null, cam = home(), cards = [], drag = null, headKey = '';
 
   root.querySelector('.b-dock').addEventListener('click', e => {
@@ -52,7 +44,7 @@ export function createBuildPanel(root, { getState, toWorld, armed }) {
     else cards[+b.dataset.i]?.buy?.();
   });
 
-  // Nearest pad or wall slot to a tap, measured in screen pixels so targets stay finger sized at any zoom.
+  // Nearest pad to a tap, measured in screen pixels so targets stay finger sized at any zoom.
   function pick(x, y) {
     const s = getState(), w = toWorld(x, y);
     let best = null, bd = Infinity;
@@ -60,8 +52,7 @@ export function createBuildPanel(root, { getState, toWorld, armed }) {
       const d = Math.hypot(point.x - w.x, point.y - w.y) * w.scale;
       if (d < bd) { bd = d; best = { kind, id }; }
     };
-    for (const p of PADS) if (s.towers[p.id] || towerOffer(s, p.id, 'zap').cost !== null) consider('pad', p.id, p);
-    for (const slot of WALL_SLOTS) consider('wall', slot.id, closestOn(slot.a, slot.b, w));
+    for (const p of MAP.pads) if (s.towers[p.id] || towerOffer(s, p.id, 'zap').cost !== null) consider('pad', p.id, p);
     return bd <= Math.max(TAP_PX, 36 * w.scale) ? best : null;
   }
 

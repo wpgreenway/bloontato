@@ -1,11 +1,13 @@
+import { MAP } from './maps.js?v=mxzb2s3y';
+
 // Core balance values (logical px, seconds). Tune here, not in logic or render code.
 export const ARENA = { w: 1200, h: 700 };
 export const MAX_DT = 0.05;
 
-export const BASE = { x: 600, y: 350, r: 46, hp: 250, lowFrac: 0.25 };  // lowFrac: HUD warning and alarm
+export const BASE = { x: MAP.base.x, y: MAP.base.y, r: 46, hp: 250, lowFrac: 0.25 };  // lowFrac: HUD warning and alarm
 
 export const HERO = {
-  spawn: { x: 600, y: 440 },  // also the revive point, next to the Base
+  spawn: MAP.heroSpawn,
   r: 20, hurtR: 14,           // drawn radius; bolts test against the smaller hurtR
   speed: 260, hp: 10, margin: 24,
   pickupR: 22,                // gold is collected within pickupR + GOLD.r: nearly touching

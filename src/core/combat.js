@@ -1,13 +1,11 @@
-import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=diorama1';
-import { ENEMIES } from '../data/enemies.js?v=diorama1';
-import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=diorama1';
-import { emit } from './events.js?v=diorama1';
-import { dist, moveProjectile } from './movement.js?v=diorama1';
-import { hasLineOfSight } from './routing.js?v=diorama1';
-import { damageWall } from './buildings.js?v=diorama1';
-import { hurtEnemy } from './pickups.js?v=diorama1';
-import { explodeEmber } from './powers.js?v=diorama1';
-import { loseXpOnKo } from './progression.js?v=diorama1';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxzb2s3y';
+import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
+import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxzb2s3y';
+import { emit } from './events.js?v=mxzb2s3y';
+import { dist, moveProjectile } from './movement.js?v=mxzb2s3y';
+import { hurtEnemy } from './pickups.js?v=mxzb2s3y';
+import { explodeEmber } from './powers.js?v=mxzb2s3y';
+import { loseXpOnKo } from './progression.js?v=mxzb2s3y';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 
@@ -119,15 +117,11 @@ export function tickEnemyAttacks(state, dt) {
       if (e.cooldown > 0) continue;
       const r = def.ranged;
       let fired = false;
-      if (heroTargetable(state) && dist(e, hero) <= r.range && hasLineOfSight(state, e, hero, 'ground-air'))
+      if (heroTargetable(state) && dist(e, hero) <= r.range)
         fired = fireBolt(state, e, hero, 'hero', r.heroDamage, r.boltSpeed);
-      else if (dist(e, base) <= r.range && hasLineOfSight(state, e, base, 'ground-ground'))
+      else if (dist(e, base) <= r.range)
         fired = fireBolt(state, e, base, 'base', r.baseDamage, r.boltSpeed);
       if (fired) e.cooldown = def.interval;
-    } else if (e.wall) {
-      if (e.cooldown > 0) continue;
-      damageWall(state, e.wall, def.wallDamage, e.x, e.y);
-      e.cooldown = def.interval;
     } else if (e.attacking && e.cooldown <= 0) {
       damageBase(state, def.damage, e.x, e.y);
       e.cooldown = def.interval;

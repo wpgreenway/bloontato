@@ -1,8 +1,8 @@
-import { KO, DEV } from '../data/config.js?v=diorama1';
-import { MAX_RANK, SHOP } from '../data/shop.js?v=diorama1';
-import { MAX_HP } from '../data/traits.js?v=diorama1';
-import { isUnlocked } from './buildings.js?v=diorama1';
-import { emit } from './events.js?v=diorama1';
+import { KO, DEV } from '../data/config.js?v=mxzb2s3y';
+import { MAX_RANK, SHOP } from '../data/shop.js?v=mxzb2s3y';
+import { MAX_HP } from '../data/traits.js?v=mxzb2s3y';
+import { isUnlocked } from './buildings.js?v=mxzb2s3y';
+import { emit } from './events.js?v=mxzb2s3y';
 
 export const addXp = (state, n) => { state.xp += n; };
 export const addGold = (state, n) => { state.gold += n; };

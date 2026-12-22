@@ -1,25 +1,26 @@
 // Built defences in action: Zap Coil, Boom Mortar (lobbed shells) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=diorama1';
-import { ENEMIES } from '../data/enemies.js?v=diorama1';
-import { PADS, PULSE, TOWERS } from '../data/defenses.js?v=diorama1';
-import { emit } from './events.js?v=diorama1';
-import { dist, clamp } from './movement.js?v=diorama1';
-import { hurtEnemy } from './pickups.js?v=diorama1';
-import { hasLineOfSight, wallInWay } from './routing.js?v=diorama1';
+import { ARENA, CAPS } from '../data/config.js?v=mxzb2s3y';
+import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
+import { PULSE, TOWERS } from '../data/defenses.js?v=mxzb2s3y';
+import { MAP } from '../data/maps.js?v=mxzb2s3y';
+import { walkable } from './lanes.js?v=mxzb2s3y';
+import { emit } from './events.js?v=mxzb2s3y';
+import { dist, clamp } from './movement.js?v=mxzb2s3y';
+import { hurtEnemy } from './pickups.js?v=mxzb2s3y';
 
-// Closest enemy inside `range` that `canHit` accepts.
-function nearest(state, from, range, canHit) {
+// Closest enemy inside `range`.
+function nearest(state, from, range) {
   let best = null, bd = Infinity;
   for (const e of state.enemies) {
     const d = dist(from, e) - e.r;
-    if (d <= range && d < bd && (!canHit || canHit(e))) { bd = d; best = e; }
+    if (d <= range && d < bd) { bd = d; best = e; }
   }
   return best;
 }
 
 const FIRE = {
   zap(state, pad, spec) {
-    const e = nearest(state, pad, spec.range, o => hasLineOfSight(state, pad, o, 'ground-ground'));
+    const e = nearest(state, pad, spec.range);
     if (!e) return false;
     emit(state, 'tower_zap', { x: pad.x, y: pad.y, tx: e.x, ty: e.y });
     hurtEnemy(state, e, spec.damage);
@@ -29,7 +30,8 @@ const FIRE = {
     const e = nearest(state, pad, spec.range);
     if (!e || state.shells.length >= CAPS.shells) return false;
     // lead a walking target along its current heading
-    const lead = e.attacking || e.wall ? 0 : ENEMIES[e.type].speed * (e.chillT > 0 ? e.chillMul : 1) * spec.flight;
+    const stopped = e.attacking || (ENEMIES[e.type].ranged && dist(e, state.base) <= e.stand);
+    const lead = stopped ? 0 : ENEMIES[e.type].speed * e.pace * (e.chillT > 0 ? e.chillMul : 1) * spec.flight;
     state.shells.push({ x0: pad.x, y0: pad.y, x: e.x + e.hx * lead, y: e.y + e.hy * lead, t: 0, dur: spec.flight });
     emit(state, 'mortar_fire', { x: pad.x, y: pad.y });
     return true;
@@ -37,7 +39,7 @@ const FIRE = {
 };
 
 export function tickTowers(state, dt) {
-  for (const pad of PADS) {
+  for (const pad of MAP.pads) {
     const tower = state.towers[pad.id];
     if (!tower) continue;
     const spec = TOWERS[tower.type];
@@ -55,12 +57,12 @@ export function tickTowers(state, dt) {
   }
 }
 
-// Push straight away from the Base, stopping short of any wall.
+// Push straight away from the Base, stopping short of the lane edge.
 function knockBack(state, e, amount) {
   const b = state.base, a = Math.atan2(e.y - b.y, e.x - b.x);
   for (let k = 1; k > 0.1; k /= 2) {
     const to = { x: clamp(e.x + Math.cos(a) * amount * k, e.r, ARENA.w - e.r), y: clamp(e.y + Math.sin(a) * amount * k, e.r, ARENA.h - e.r) };
-    if (wallInWay(state, e, to, e.r)) continue;
+    if (!walkable(e.lane, to, e.r)) continue;
     e.x = to.x; e.y = to.y;
     return;
   }

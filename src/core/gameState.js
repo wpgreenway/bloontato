@@ -1,7 +1,7 @@
-import { BASE, HERO } from '../data/config.js?v=diorama1';
-import { ROUNDS } from '../data/rounds.js?v=diorama1';
-import { SHOP } from '../data/shop.js?v=diorama1';
-import { makeRng } from './rng.js?v=diorama1';
+import { BASE, HERO } from '../data/config.js?v=mxzb2s3y';
+import { ROUNDS } from '../data/rounds.js?v=mxzb2s3y';
+import { SHOP } from '../data/shop.js?v=mxzb2s3y';
+import { makeRng } from './rng.js?v=mxzb2s3y';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 // `rounds` is the run's round list; only the balance soak passes anything but the default.
@@ -27,7 +27,6 @@ export function createState(seed = 1, rounds = ROUNDS) {
     baseHpRank: 0,
     pulseRank: 0,
     towers: {},  // padId -> { type, cd }
-    walls: {},   // slotId -> remaining HP (absent = not built)
     spawn: { t: 0, queue: [] },
     enemies: [],
     shots: [],   // hero projectiles (air-to-ground)

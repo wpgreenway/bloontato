@@ -1,9 +1,9 @@
-import { ARENA, HERO } from '../data/config.js?v=diorama1';
-import { emit } from './events.js?v=diorama1';
-import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=diorama1';
-import { ENEMIES } from '../data/enemies.js?v=diorama1';
-import { WALL } from '../data/defenses.js?v=diorama1';
-import { closestOn, hasLineOfSight, wallInWay, waypoint } from './routing.js?v=diorama1';
+import { ARENA, HERO } from '../data/config.js?v=mxzb2s3y';
+import { emit } from './events.js?v=mxzb2s3y';
+import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzb2s3y';
+import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
+import { MAP } from '../data/maps.js?v=mxzb2s3y';
+import { confine, pointAt, project, walkable } from './lanes.js?v=mxzb2s3y';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -43,8 +43,9 @@ export function moveHero(state, input, dt) {
 }
 
 // ---- Attack positions around the Base ----
-const SLOTS = 16;
-const TAU = Math.PI * 2;
+// An arc on the Base's lane side: slot 0 is directly below it, the last directly above.
+const SLOTS = 9;
+const slotAngle = i => Math.PI / 2 + i * Math.PI / (SLOTS - 1);
 
 // Least crowded angle, nearest to the enemy's approach. Crowded angles stack outward in a second ring.
 function claimSlot(state, e) {
@@ -52,12 +53,12 @@ function claimSlot(state, e) {
   for (const o of state.enemies)
     if (o !== e && o.slot && !ENEMIES[o.type].ranged) {
       const spread = o.r > 20 ? 1 : 0;  // big enemies also crowd the neighbouring angles
-      for (let k = -spread; k <= spread; k++) load[(o.slot.i + k + SLOTS) % SLOTS]++;
+      for (let k = o.slot.i - spread; k <= o.slot.i + spread; k++) if (k >= 0 && k < SLOTS) load[k]++;
     }
   const a = Math.atan2(e.y - state.base.y, e.x - state.base.x);
   let best = 0, bestScore = Infinity;
   for (let i = 0; i < SLOTS; i++) {
-    const d = Math.abs(Math.atan2(Math.sin(i * TAU / SLOTS - a), Math.cos(i * TAU / SLOTS - a)));
+    const d = Math.abs(Math.atan2(Math.sin(slotAngle(i) - a), Math.cos(slotAngle(i) - a)));
     const score = load[i] * 10 + d;
     if (score < bestScore) { bestScore = score; best = i; }
   }
@@ -65,7 +66,6 @@ function claimSlot(state, e) {
   return { i: best, radius: state.base.r + e.r + ring * 20 };
 }
 
-const slotPoint = (base, slot) => ({ x: base.x + Math.cos(slot.i * TAU / SLOTS) * slot.radius, y: base.y + Math.sin(slot.i * TAU / SLOTS) * slot.radius });
 
 function stepToward(e, tx, ty, step) {
   const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
@@ -75,43 +75,62 @@ function stepToward(e, tx, ty, step) {
   return false;
 }
 
-// Walk toward the Base, round any walls. `stopAt` limits how close a straight approach may get.
-function approach(state, e, step, stopAt = 0) {
-  const base = state.base, next = waypoint(state, e, base, e.r);
-  if (next === base) step = Math.min(step, Math.max(0, dist(e, base) - stopAt));
-  stepToward(e, next.x, next.y, step);
+// Circle round the Base to a claimed slot: a straight line to a far slot would cut through the keep.
+function takeSlot(state, e, step) {
+  const b = state.base, d = dist(e, b) || 1, at = Math.atan2(e.y - b.y, e.x - b.x);
+  const want = slotAngle(e.slot.i), off = Math.atan2(Math.sin(want - at), Math.cos(want - at));
+  const a = at + clamp(off, -step / d, step / d), r = d + clamp(e.slot.radius - d, -step, step);
+  stepToward(e, b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, step * 2);
+  return Math.abs(off) <= step / d && Math.abs(e.slot.radius - d) <= step;
 }
 
-// Wall-Breakers do not detour: a wall across their straight path gets attacked. Returns true while busy with one.
-function breachWall(state, e, step) {
-  const wall = wallInWay(state, e, state.base, e.r);
-  e.wall = null;
-  if (!wall) return false;
-  const c = closestOn(wall.a, wall.b, e), gap = dist(e, c) - (WALL.half + e.r);
-  if (gap <= 0.5) e.wall = wall.id;
-  else stepToward(e, c.x, c.y, Math.min(step, gap));
-  return true;
+// Walk down the lane towards a point a little ahead, weaving about a preferred place across its width.
+const LOOK = 60, WEAVE = 0.3, WEAVE_RATE = 0.8;
+function march(state, e, step) {
+  const q = project(e.lane, e), p = pointAt(e.lane, q.s + LOOK);
+  const off = clamp(e.side + WEAVE * Math.sin(state.time * WEAVE_RATE + e.id), -1, 1) * (MAP.laneHalf - e.r);
+  stepToward(e, p.x - p.dy * off, p.y + p.dx * off, step);
+  confine(e.lane, e);
+}
+
+// Ease apart bodies that overlap, so a crowd spreads across the lane instead of stacking.
+const OVERLAP = 0.85, PUSH = 30;  // PUSH stays under the slowest walk, so a crowd can't hold anyone back
+function separate(state, dt) {
+  const list = state.enemies, max = PUSH * dt;
+  for (let i = 0; i < list.length; i++)
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j], want = (a.r + b.r) * OVERLAP;
+      if (a.slot || b.slot) continue;  // attackers have their own places, and don't block the way in
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d >= want) continue;
+      const k = Math.min(max, (want - d) / 2) / (d || 1);
+      nudge(a, -dx * k, -dy * k);
+      nudge(b, d ? dx * k : max, dy * k);
+    }
+}
+// Nobody is pushed off the lane or into the Base.
+function nudge(e, dx, dy) {
+  const to = { x: e.x + dx, y: e.y + dy };
+  if (dist(to, MAP.base) < e.r || !walkable(e.lane, to, e.r)) return;
+  e.x = to.x; e.y = to.y;
 }
 
 export function moveEnemies(state, dt) {
   const base = state.base;
   for (const e of state.enemies) {
     const def = ENEMIES[e.type];
-    const step = def.speed * (e.chillT > 0 ? e.chillMul : 1) * dt;
+    const step = def.speed * e.pace * (e.chillT > 0 ? e.chillMul : 1) * dt;
     if (def.ranged) {
-      if (dist(e, base) > def.ranged.standoff || !hasLineOfSight(state, e, base, 'ground-ground'))
-        approach(state, e, step, base.r + e.r);
+      const gap = dist(e, base) - e.stand;
+      if (gap > 0) march(state, e, Math.min(step, gap));
       continue;
     }
-    if (def.wallDamage && !e.slot && breachWall(state, e, step)) continue;
-    if (!e.slot && dist(e, base) < base.r + 130 && !wallInWay(state, e, base, e.r)) {
-      e.slot = claimSlot(state, e);
-      if (wallInWay(state, e, slotPoint(base, e.slot), e.r)) e.slot = null;
-    }
-    if (!e.slot) { approach(state, e, step); continue; }
-    const p = slotPoint(base, e.slot);
-    e.attacking = stepToward(e, p.x, p.y, step);
+    // claimed only once inside the court, so the way to the slot never crosses open ground
+    if (!e.slot && dist(e, base) <= MAP.court - e.r) e.slot = claimSlot(state, e);
+    if (!e.slot) march(state, e, step);
+    else e.attacking = takeSlot(state, e, step);
   }
+  separate(state, dt);
 }
 
 export function moveProjectile(p, dt) {

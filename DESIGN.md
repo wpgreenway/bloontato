@@ -113,7 +113,9 @@ Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or re
 - Rounds 1–2 teach. Rounds 3–5 are challenging and punish sloppy play without unfair wipes.
 - **Slope target:** a player who isn't trying or spending smartly would probably lose around **Round 7** once Rounds 6–7 are enabled. Rounds 6–7 exist only as disabled data for checking this.
 
-## 10. Next Version Direction (agreed 2026-12-22, not yet built or scheduled)
+## 10. Next Version Direction (agreed 2026-12-22)
+Phased in `MILESTONES.md`. Built so far: the Bastion map and lane movement (walls removed).
+
 The core loop is strong. The gaps are a map that isn't engaging and no progression past Round 5.
 
 - **Towers lead.** After the early rounds the hero aids the towers, not the other way round.

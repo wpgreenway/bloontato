@@ -1,6 +1,6 @@
-// Pines and shrubs for the baked terrain. Corners only: enemies never spawn within 90 of a corner.
-import { NATURE, SHADOW } from './theme.js?v=diorama1';
-import { circle, ellipse, rimLight, roundPoly, solid } from './shapes.js?v=diorama1';
+// Pines and shrubs for the baked terrain, kept clear of the lanes, the court and the tower spots.
+import { NATURE, SHADOW } from './theme.js?v=mxzb2s3y';
+import { circle, ellipse, rimLight, roundPoly, solid } from './shapes.js?v=mxzb2s3y';
 
 function pine(ctx, x, y, s) {
   ellipse(ctx, x + 11 * s, y + 9 * s, 19 * s, 10 * s, SHADOW.fill);
@@ -23,13 +23,16 @@ function shrub(ctx, x, y, r) {
   }
 }
 
-// Offsets from a corner, inward (x, y). Listed back to front.
-const GROVE = [['pine', 44, 46, 1], ['pine', 80, 40, 0.75], ['shrub', 114, 32, 9], ['pine', 40, 82, 0.8], ['shrub', 70, 70, 10], ['shrub', 34, 118, 8]];
+// [kind, x, y, scale]: the far corners, then clumps in the gaps between lanes
+const SCENERY = [
+  ['pine', 1154, 52, 1], ['pine', 1118, 46, 0.75], ['shrub', 1084, 38, 9], ['pine', 1158, 92, 0.8], ['shrub', 1128, 78, 10],
+  ['pine', 1154, 636, 1], ['pine', 1116, 644, 0.75], ['shrub', 1082, 650, 9], ['pine', 1158, 594, 0.8], ['shrub', 1128, 606, 10],
+  ['pine', 52, 232, 0.85], ['shrub', 88, 236, 10], ['shrub', 130, 224, 8],
+  ['pine', 54, 482, 0.85], ['shrub', 92, 486, 10], ['shrub', 140, 470, 8],
+  ['shrub', 340, 222, 8], ['shrub', 590, 228, 9], ['shrub', 368, 478, 9], ['shrub', 590, 472, 8], ['shrub', 824, 214, 8], ['shrub', 824, 488, 8],
+];
 
-export function drawCornerGroves(ctx) {
-  for (const [cx, cy, sx, sy] of [[0, 0, 1, 1], [1200, 0, -1, 1], [0, 682, 1, -1], [1200, 682, -1, -1]]) {
-    const items = GROVE.map(([kind, x, y, s]) => ({ kind, x: cx + sx * x, y: cy + sy * y, s }));
-    items.sort((a, b) => a.y - b.y);
-    for (const i of items) (i.kind === 'pine' ? pine : shrub)(ctx, i.x, i.kind === 'pine' && i.y < 120 ? i.y + 8 : i.y, i.s);
-  }
+export function drawGroves(ctx) {
+  const items = SCENERY.map(([kind, x, y, s]) => ({ kind, x, y, s })).sort((a, b) => a.y - b.y);
+  for (const i of items) (i.kind === 'pine' ? pine : shrub)(ctx, i.x, i.y, i.s);
 }

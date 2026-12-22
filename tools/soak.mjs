@@ -18,7 +18,7 @@ const { ROUNDS, EXTRA_ROUNDS = [] } = await load('data/rounds.js');
 const { ENEMIES } = await load('data/enemies.js');
 const { BLASTER } = await load('data/powers.js');
 const { SPEED } = await load('data/traits.js');
-const { PADS, WALL_SLOTS } = await load('data/defenses.js');
+const { MAP } = await load('data/maps.js');
 const { SHOP } = await load('data/shop.js');
 
 const rounds = args.includes('--extra') ? [...ROUNDS, ...EXTRA_ROUNDS] : ROUNDS;
@@ -52,13 +52,19 @@ function shop(state, policy, rng) {
     for (let n = 0; n < 60; n++) buyRank(state, pick(ids));
   }
   // Gold
-  const pads = () => PADS.filter(p => !state.towers[p.id]);
-  const tower = type => { const free = pads(); return !!free.length && B.buildTower(state, free[0].id, type); };
+  const pads = () => MAP.pads.filter(p => !state.towers[p.id]);
+  // `lazy` picks any pad; the others fill the strongest first (--pads far reverses that, to test massing at the Base).
+  const tower = type => {
+    const free = pads();
+    if (!free.length) return false;
+    const pad = policy.spend === 'random' ? pick(free) : opt('pads', 'near') === 'far' ? free.at(-1) : free[0];
+    return B.buildTower(state, pad.id, type);
+  };
   const hurt = () => state.base.hp / state.base.maxHp;
   if (policy.spend === 'random') {
     const offers = [
       () => B.repairBase(state), () => B.upgradeBaseHp(state), () => B.upgradePulse(state),
-      () => tower(pick(['zap', 'mortar'])), () => B.buyWall(state, pick(WALL_SLOTS).id),
+      () => tower(pick(['zap', 'mortar'])),
     ];
     for (let n = 0; n < 30; n++) pick(offers)();
     return;
@@ -68,10 +74,10 @@ function shop(state, policy, rng) {
   if (policy.spend === 'smart') {
     const order = ['zap', 'mortar', 'mortar', 'zap'];
     while (count() < 3 && tower(order[count()]));
-    if (count() >= 2) { B.upgradePulse(state); for (const w of WALL_SLOTS) B.buyWall(state, w.id); }
+    if (count() >= 2) { B.upgradePulse(state); while (count() < 5 && tower(order[count() % 4])); }
   } else {
     if (count() < 2) tower(pick(['zap', 'mortar']));
-    if (count() >= 1) { if (rng() < 0.5) B.upgradePulse(state); else B.buyWall(state, pick(WALL_SLOTS).id); }
+    if (count() >= 1) { if (rng() < 0.5) B.upgradePulse(state); else tower(pick(['zap', 'mortar'])); }
   }
 }
 
@@ -115,7 +121,7 @@ function decide(state, policy, memory, rng) {
     }
     if (coin && (best > 1 || near < 90)) dir = toward(coin);
     else if (threat) dir = toward(threat, BLASTER[state.ranks.blaster].range * 0.75);
-    else dir = toward({ x: base.x, y: base.y + 90 }, 20);
+    else dir = toward(MAP.heroSpawn, 20);
   }
   const a = (rng() - 0.5) * 2 * policy.wobble, c = Math.cos(a), s = Math.sin(a);
   return { x: dir.x * c - dir.y * s, y: dir.x * s + dir.y * c, dash };

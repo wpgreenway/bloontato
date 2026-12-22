@@ -1,8 +1,9 @@
 // Canvas sizing: DPR fit, safe areas, landscape letterbox, portrait follow camera.
-import { ARENA } from '../data/config.js?v=diorama1';
+import { ARENA } from '../data/config.js?v=mxzb2s3y';
+import { MAP } from '../data/maps.js?v=mxzb2s3y';
 
-// Base tab: the area round the Base that holds every pad and wall slot, and how far landscape may zoom in on it.
-const BUILD_VIEW = { w: 520, h: 430, maxScale: 0.85 };
+// Base tab: how far landscape may zoom in on the map's buildView.
+const BUILD_MAX_SCALE = 0.85;
 const PORTRAIT_MIN_VIEW = 480, PORTRAIT_MAX_VIEW = 560, PORTRAIT_HEIGHT_FRAC = 0.7;
 
 export function createViewport(canvas) {
@@ -49,9 +50,13 @@ export function createViewport(canvas) {
       cam.y = (rect.t + rect.h / 2 - v.oy) / v.scale;
     } else {
       const whole = Math.min(rect.w / ARENA.w, rect.h / ARENA.h);
-      v.scale = Math.max(whole, Math.min(BUILD_VIEW.maxScale, rect.w / BUILD_VIEW.w, rect.h / BUILD_VIEW.h));
-      v.ox = rect.l + rect.w / 2 - ARENA.w / 2 * v.scale;
-      v.oy = rect.t + rect.h / 2 - ARENA.h / 2 * v.scale;
+      const f = MAP.buildView;
+      v.scale = Math.max(whole, Math.min(BUILD_MAX_SCALE, rect.w / f.w, rect.h / f.h));
+      // centre on the pads, without scrolling past an edge of the arena
+      const along = (lo, size, world, at) => (world * v.scale <= size ? lo + (size - world * v.scale) / 2
+        : Math.min(lo, Math.max(lo + size - world * v.scale, lo + size / 2 - at * v.scale)));
+      v.ox = along(rect.l, rect.w, ARENA.w, f.x);
+      v.oy = along(rect.t, rect.h, ARENA.h, f.y);
     }
   }
 

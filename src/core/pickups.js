@@ -1,9 +1,9 @@
-import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=diorama1';
-import { PICKUP_R } from '../data/traits.js?v=diorama1';
-import { ENEMIES } from '../data/enemies.js?v=diorama1';
-import { emit } from './events.js?v=diorama1';
-import { addGold, addXp } from './progression.js?v=diorama1';
-import { clamp, dist } from './movement.js?v=diorama1';
+import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=mxzb2s3y';
+import { PICKUP_R } from '../data/traits.js?v=mxzb2s3y';
+import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
+import { emit } from './events.js?v=mxzb2s3y';
+import { addGold, addXp } from './progression.js?v=mxzb2s3y';
+import { clamp, dist } from './movement.js?v=mxzb2s3y';
 
 export const isBlinking = drop => drop.t <= GOLD.blink;
 
