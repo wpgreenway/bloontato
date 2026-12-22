@@ -113,4 +113,6 @@ Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or re
 - **Slope target:** a player who isn't trying or spending smartly would probably lose around **Round 7** once Rounds 6–7 are enabled. Rounds 6–7 exist only as disabled data for checking this.
 
 ## 10. Post-PoC Backlog (do not build)
+**Direction (stated after the PoC playtest, not yet designed):** towers should lead after the early rounds, with the hero aiding them, and depth should come from tower variety and upgrade paths. Sections 1–9 still describe the PoC as built.
+
 Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra towers and powers · full art pass · multiple maps · difficulty presets

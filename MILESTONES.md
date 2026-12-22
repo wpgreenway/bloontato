@@ -36,7 +36,7 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 **Playtest gate:** Do purchases feel different? Can you read and buy quickly on a phone? Does anything make enemies melt?
 
 ## PoC Phase 3 — Gold Economy, Walls, 2 Towers & Base Upgrades (unlocks after Round 2)
-**Status:** Built 2026-12-22; awaiting playtest
+**Status:** Built 2026-12-22; playtested (Round 4 loss led to Phase 4 tuning)
 
 - [x] Base Repair, Max HP, cooldown Defensive Pulse.
 - [x] Fixed tower pads: Zap Coil and Boom Mortar only.
@@ -51,17 +51,23 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 **Playtest gate:** Is the split visible and useful? Any stuck or jittering enemies? Is Gold vs risk a real choice?
 
 ## PoC Phase 4 — 5-Round Pacing, Tuning & Polish
-**Status:** Built 2026-12-22; awaiting playtest
+**Status:** Closed 2026-12-22; playtested, all 5 rounds won. This completes the planned PoC phases.
 
 - [x] Lower repair and tower costs.
-- [x] Tune Rounds 1–5: teach in 1–2, pressure in 3–5, no unfair wipes. (Scripted players only; needs your playtest.)
+- [x] Tune Rounds 1–5: teach in 1–2, pressure in 3–5, no unfair wipes. (Confirmed by a winning human run.)
 - [x] Headless soak (`tools/soak.mjs`) with a defined "lazy player" policy and Rounds 6–7 enabled from data. The lazy player mostly loses around Round 5, short of the ~Round 7 target (see log).
 - [x] Crisp silhouettes, VFX and SFX driven by core event records.
-- [ ] iPhone/iPad Safari QA: sound unlock, Silent switch, safe areas, 60 fps, touch targets. (Checked in Chromium emulation only; real device pending.)
+- [ ] iPhone/iPad Safari QA: sound unlock, Silent switch, safe areas, 60 fps, touch targets. (Checked in Chromium emulation. A real-device run was won, but these items were not individually reported.)
 
 **Playtest gate:** Full 5-round run on a real device; a careful player can win, a careless one struggles from Round 3.
 
 ---
+
+## Direction After the PoC (not yet planned or scheduled)
+Stated by the user after winning the Phase 4 build:
+- Towers should become a more important part of the loop. After the first few rounds the hero should mostly aid the towers, not the other way round.
+- Longer-term engagement should come from tower variety and upgrade paths: closer to a Bloons-style tower defense than a hero game with some towers.
+- Next up first: UI refinement (scope to be agreed).
 
 ## Post-PoC Backlog (do not build)
 Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra towers and powers · full art pass · multiple maps · difficulty presets
@@ -156,3 +162,7 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
 - **2026-12-22 / iPhone (Phase 3 build):**
   - *Felt:* Died in Round 4. Some Gold costs should be lower, especially Base repair. Getting more than one tower seems important, so it should be realistically affordable. May want to reconsider the arena: enemies swarming any path vs. guided by the environment, as in Thronefall.
   - *Tuned:* Phase 4 cost cuts and Rounds 4–5 easing. Arena kept open for now, decision still pending.
+
+- **2026-12-22 / Phase 4 build:**
+  - *Felt:* Won all 5 rounds. Repaired the Base once, with one Zap Coil and one Boom Mortar. Wants towers to matter more, with the hero as their aide after the early rounds (see Direction After the PoC).
+  - *Tuned:* Nothing. PoC phases closed; UI refinement is next.
