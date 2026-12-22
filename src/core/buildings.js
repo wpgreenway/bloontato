@@ -1,8 +1,8 @@
 // Unlock gating, plus every Gold purchase and its validation. UI only calls these.
-import { UNLOCKS } from '../data/unlocks.js?v=mxzc0mdu';
-import { BASE_HP, PAD_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzc0mdu';
-import { MAP } from '../data/maps.js?v=mxzc0mdu';
-import { emit } from './events.js?v=mxzc0mdu';
+import { UNLOCKS } from '../data/unlocks.js?v=mxzd4a5w';
+import { BASE_HP, BASE_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzd4a5w';
+import { MAP } from '../data/maps.js?v=mxzd4a5w';
+import { emit } from './events.js?v=mxzd4a5w';
 
 // The one place unlock flags are read. Derived from data + round every time, never stored.
 export const isUnlocked = (key, round) => round >= (UNLOCKS[key] ?? Infinity);
@@ -14,12 +14,21 @@ const featureOpen = (state, key) => buildOpen(state) && isUnlocked(key, state.ro
 // Each offer is { cost, can, done }: price (null when nothing is left to buy), affordable right now, sold out / not needed.
 const offer = (state, cost, open = buildOpen(state)) => ({ cost, can: open && cost !== null && state.gold >= cost, done: cost === null });
 
-export const repairOffer = state => offer(state, state.base.hp < state.base.maxHp ? REPAIR.cost : null);
-export const maxHpOffer = state => offer(state, BASE_HP.costs[state.baseHpRank] ?? null);
-export const pulseOffer = state => offer(state, PULSE.costs[state.pulseRank] ?? null);
+const baseOffer = (state, cost) => offer(state, cost, featureOpen(state, BASE_UNLOCK));
+export const repairOffer = state => baseOffer(state, state.base.hp < state.base.maxHp ? REPAIR.cost : null);
+export const maxHpOffer = state => baseOffer(state, BASE_HP.costs[state.baseHpRank] ?? null);
+export const pulseOffer = state => baseOffer(state, PULSE.costs[state.pulseRank] ?? null);
+
+// What the coming round's break offers. Locked things are not shown at all.
+export const baseUpgradesOpen = state => featureOpen(state, BASE_UNLOCK);
+export const padOpen = (state, pad) => featureOpen(state, pad.unlock);
+export const towerTypes = state => Object.keys(TOWERS).filter(type => featureOpen(state, TOWERS[type].unlock));
+
 export function towerOffer(state, padId, type) {
-  const free = MAP.pads.some(p => p.id === padId) && !state.towers[padId];
-  return offer(state, free && TOWERS[type] ? TOWERS[type].cost : null, featureOpen(state, PAD_UNLOCK));
+  const pad = MAP.pads.find(p => p.id === padId);
+  const free = !!pad && !state.towers[padId] && !!TOWERS[type];
+  const open = free && padOpen(state, pad) && towerTypes(state).includes(type);
+  return offer(state, free ? TOWERS[type].cost : null, open);
 }
 function pay(state, o, id) {
   if (!o.can) return false;

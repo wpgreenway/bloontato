@@ -1,7 +1,7 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { BASE, CAPS } from '../data/config.js?v=mxzc0mdu';
-import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TRACK } from './theme.js?v=mxzc0mdu';
-import { circle, ring as drawRing } from './shapes.js?v=mxzc0mdu';
+import { BASE, CAPS } from '../data/config.js?v=mxzd4a5w';
+import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TRACK } from './theme.js?v=mxzd4a5w';
+import { circle, ring as drawRing } from './shapes.js?v=mxzd4a5w';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];

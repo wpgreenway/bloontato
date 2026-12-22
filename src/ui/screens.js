@@ -1,6 +1,6 @@
 // Title, win, defeat (and the between-round screen while the shop is locked; ui/shop.js replaces it after). Rebuilt only when the phase or round changes.
-import { shopOpen } from '../core/progression.js?v=mxzc0mdu';
-import { buildOpen } from '../core/buildings.js?v=mxzc0mdu';
+import { shopOpen } from '../core/progression.js?v=mxzd4a5w';
+import { buildOpen } from '../core/buildings.js?v=mxzd4a5w';
 
 const ARM_MS = 450;  // ignore taps right after a screen appears under a busy thumb
 

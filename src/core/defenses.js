@@ -1,17 +1,18 @@
 // Built defences in action: Zap Coil, Boom Mortar (lobbed shells) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=mxzc0mdu';
-import { ENEMIES } from '../data/enemies.js?v=mxzc0mdu';
-import { PULSE, TOWERS } from '../data/defenses.js?v=mxzc0mdu';
-import { MAP } from '../data/maps.js?v=mxzc0mdu';
-import { project, walkable } from './lanes.js?v=mxzc0mdu';
-import { emit } from './events.js?v=mxzc0mdu';
-import { dist, clamp } from './movement.js?v=mxzc0mdu';
-import { hurtEnemy } from './pickups.js?v=mxzc0mdu';
+import { ARENA, CAPS } from '../data/config.js?v=mxzd4a5w';
+import { ENEMIES } from '../data/enemies.js?v=mxzd4a5w';
+import { PULSE, TOWERS } from '../data/defenses.js?v=mxzd4a5w';
+import { MAP } from '../data/maps.js?v=mxzd4a5w';
+import { inCourt, project, walkable } from './lanes.js?v=mxzd4a5w';
+import { emit } from './events.js?v=mxzd4a5w';
+import { dist, clamp } from './movement.js?v=mxzd4a5w';
+import { hurtEnemy } from './pickups.js?v=mxzd4a5w';
 
-// Closest enemy inside `range`.
+// Closest enemy inside `range` and outside the court.
 function nearest(state, from, range) {
   let best = null, bd = Infinity;
   for (const e of state.enemies) {
+    if (inCourt(e)) continue;
     const d = dist(from, e) - e.r;
     if (d <= range && d < bd) { bd = d; best = e; }
   }
@@ -53,7 +54,7 @@ export function tickTowers(state, dt) {
     if (s.t < s.dur) continue;
     state.shells.splice(i, 1);
     emit(state, 'mortar_hit', { x: s.x, y: s.y, radius: m.radius });
-    for (const e of state.enemies.filter(e => dist(s, e) - e.r <= m.radius)) hurtEnemy(state, e, m.damage);
+    for (const e of state.enemies.filter(e => !inCourt(e) && dist(s, e) - e.r <= m.radius)) hurtEnemy(state, e, m.damage);
   }
 }
 

@@ -19,12 +19,12 @@ export const BASTION = {
   ],
   // The two `join` pads cover two lanes each, but only just outside the court. The rest cover one lane, earlier.
   pads: [
-    { id: 'joinN', x: 1500, y: 650, join: true }, { id: 'joinS', x: 1500, y: 850, join: true },
-    { id: 'T2', x: 1330, y: 310 }, { id: 'B2', x: 1320, y: 1190 }, { id: 'M2', x: 930, y: 775 },
-    { id: 'T1', x: 750, y: 230 }, { id: 'B1', x: 690, y: 1310 }, { id: 'M1', x: 320, y: 760 },
+    { id: 'joinN', x: 1500, y: 650, join: true, unlock: 'towerPads' }, { id: 'joinS', x: 1500, y: 850, join: true, unlock: 'towerPads' },
+    { id: 'T2', x: 1330, y: 310, unlock: 'lanePads' }, { id: 'B2', x: 1320, y: 1190, unlock: 'lanePads' }, { id: 'M2', x: 930, y: 775, unlock: 'lanePads' },
+    { id: 'T1', x: 750, y: 230, unlock: 'lanePads' }, { id: 'B1', x: 690, y: 1310, unlock: 'lanePads' }, { id: 'M1', x: 320, y: 760, unlock: 'lanePads' },
   ],
   // Where the Base tab first looks.
-  buildFocus: p(1300, 750),
+  buildFocus: p(1450, 750),
 };
 
 export const MAP = BASTION;

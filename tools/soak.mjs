@@ -54,7 +54,7 @@ function shop(state, policy, rng) {
     for (let n = 0; n < 60; n++) buyRank(state, pick(ids));
   }
   // Gold
-  const pads = () => MAP.pads.filter(p => !state.towers[p.id]);
+  const pads = () => MAP.pads.filter(p => !state.towers[p.id] && B.padOpen(state, p));
   // `lazy` picks any pad; the others fill the strongest first (--pads lanes builds out along the lanes before the two pads by the Base).
   const tower = type => {
     const free = pads();
@@ -75,7 +75,7 @@ function shop(state, policy, rng) {
   if (hurt() < (policy.spend === 'smart' ? 0.6 : 0.4)) while (hurt() < 0.75 && B.repairBase(state));
   if (policy.spend === 'smart') {
     const order = ['zap', 'mortar', 'mortar', 'zap'];
-    while (count() < 3 && tower(order[count()]));
+    while (count() < 3 && tower(B.towerTypes(state).includes(order[count()]) ? order[count()] : 'zap'));
     if (count() >= 2) { B.upgradePulse(state); while (count() < 5 && tower(order[count() % 4])); }
   } else {
     if (count() < 2) tower(pick(['zap', 'mortar']));
@@ -135,6 +135,7 @@ export function playRun(policy, seed) {
   const state = createState(seed, rounds);
   const log = [], memory = new Map();
   startRound(state);
+  let began = 0;
   while (state.phase === 'combat') {
     let input = { x: 0, y: 0 }, wait = 0, t = 0;
     while (state.phase === 'combat') {
@@ -145,10 +146,11 @@ export function playRun(policy, seed) {
       if ((t += DT) > 600) throw new Error(`seed ${seed}: round ${state.round} never ended`);
       if (!Number.isFinite(state.base.hp + state.hero.x + state.hero.y + state.xp + state.gold)) throw new Error('NaN');
     }
-    log.push({ round: state.round, base: state.base.hp, gold: state.gold, towers: Object.keys(state.towers).length });
+    log.push({ round: state.round, secs: state.time - began, xp: state.xp, base: state.base.hp, gold: state.gold, towers: Object.keys(state.towers).length });
     if (state.phase !== 'between') break;
     shop(state, policy, rng);
     log.at(-1).towersAfter = Object.keys(state.towers).length;
+    began = state.time;
     startRound(state);
   }
   return { state, log };
@@ -165,5 +167,10 @@ for (const [name, policy] of Object.entries(POLICIES)) {
     return v.length ? v[v.length >> 1] : '-';
   });
   const towers = runs.map(x => Object.keys(x.state.towers).length).sort((a, b) => a - b)[seeds >> 1];
+  const median = (r, key) => {
+    const v = runs.map(x => x.log[r]?.[key]).filter(n => n !== undefined).sort((a, b) => a - b);
+    return v.length ? Math.round(v[v.length >> 1]) : '-';
+  };
+  console.log(`         round secs ${rounds.map((_, r) => median(r, 'secs')).join(' ')} | unspent Gold at round end ${rounds.map((_, r) => median(r, 'gold')).join(' ')}`);
   console.log(`${name.padEnd(8)} survive ${survive.join(' ')} | win ${survive.at(-1)}% | median Base HP ${hpAfter.join(' ')} | towers ${towers}`);
 }

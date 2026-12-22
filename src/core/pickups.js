@@ -1,9 +1,9 @@
-import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=mxzc0mdu';
-import { PICKUP_R } from '../data/traits.js?v=mxzc0mdu';
-import { ENEMIES } from '../data/enemies.js?v=mxzc0mdu';
-import { emit } from './events.js?v=mxzc0mdu';
-import { addGold, addXp } from './progression.js?v=mxzc0mdu';
-import { clamp, dist } from './movement.js?v=mxzc0mdu';
+import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=mxzd4a5w';
+import { PICKUP_R } from '../data/traits.js?v=mxzd4a5w';
+import { ENEMIES } from '../data/enemies.js?v=mxzd4a5w';
+import { emit } from './events.js?v=mxzd4a5w';
+import { addGold, addXp } from './progression.js?v=mxzd4a5w';
+import { clamp, dist } from './movement.js?v=mxzd4a5w';
 
 export const isBlinking = drop => drop.t <= GOLD.blink;
 

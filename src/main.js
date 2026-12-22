@@ -1,19 +1,20 @@
-import { MAX_DT } from './data/config.js?v=mxzc0mdu';
-import { createState } from './core/gameState.js?v=mxzc0mdu';
-import { roundCount, skipRound, startRound, tick } from './core/simulation.js?v=mxzc0mdu';
-import { koHero } from './core/combat.js?v=mxzc0mdu';
-import { devAddGold, devAddXp } from './core/progression.js?v=mxzc0mdu';
-import { createInput } from './input/inputManager.js?v=mxzc0mdu';
-import { createScene } from './render/scene.js?v=mxzc0mdu';
-import { createVfx } from './render/vfx.js?v=mxzc0mdu';
-import { createSfx } from './audio/sfx.js?v=mxzc0mdu';
-import { createHud } from './ui/hud.js?v=mxzc0mdu';
-import { createShop } from './ui/shop.js?v=mxzc0mdu';
-import { createDashButton } from './ui/dashButton.js?v=mxzc0mdu';
-import { createSideToggle } from './ui/sideToggle.js?v=mxzc0mdu';
-import { createScreens } from './ui/screens.js?v=mxzc0mdu';
-import { createDevDrawer } from './ui/devDrawer.js?v=mxzc0mdu';
-import { bestRound, recordRound } from './ui/storage.js?v=mxzc0mdu';
+import { MAX_DT } from './data/config.js?v=mxzd4a5w';
+import { createState } from './core/gameState.js?v=mxzd4a5w';
+import { roundCount, skipRound, startRound, tick } from './core/simulation.js?v=mxzd4a5w';
+import { koHero } from './core/combat.js?v=mxzd4a5w';
+import { devAddGold, devAddXp } from './core/progression.js?v=mxzd4a5w';
+import { createInput } from './input/inputManager.js?v=mxzd4a5w';
+import { createScene } from './render/scene.js?v=mxzd4a5w';
+import { createVfx } from './render/vfx.js?v=mxzd4a5w';
+import { createSfx } from './audio/sfx.js?v=mxzd4a5w';
+import { createHud } from './ui/hud.js?v=mxzd4a5w';
+import { createShop } from './ui/shop.js?v=mxzd4a5w';
+import { createDashButton } from './ui/dashButton.js?v=mxzd4a5w';
+import { createSideToggle } from './ui/sideToggle.js?v=mxzd4a5w';
+import { createScreens } from './ui/screens.js?v=mxzd4a5w';
+import { createPerfMeter } from './ui/perfMeter.js?v=mxzd4a5w';
+import { createDevDrawer } from './ui/devDrawer.js?v=mxzd4a5w';
+import { bestRound, recordRound } from './ui/storage.js?v=mxzd4a5w';
 
 const canvas = document.getElementById('canvas');
 const input = createInput(canvas, () => state.phase === 'combat');
@@ -48,7 +49,9 @@ const paintMute = () => {
 paintMute();
 muteBtn.addEventListener('click', () => { sfx.toggle(); paintMute(); });
 
+const perf = createPerfMeter();
 createDevDrawer({
+  perf: () => perf.toggle(),
   xp: () => devAddXp(state),
   gold: () => devAddGold(state),
   skip: () => { input.reset(); skipRound(state); },
@@ -62,6 +65,7 @@ document.addEventListener('visibilitychange', () => { last = 0; if (document.hid
 function frame(now) {
   requestAnimationFrame(frame);
   if (!last) last = now;
+  const interval = now - last, began = performance.now();
   const dt = Math.min(Math.max(0, now - last) / 1000, MAX_DT);
   last = now;
 
@@ -84,5 +88,6 @@ function frame(now) {
   screens.update(state, bestRound());
   dashBtn.update(state);
   sideToggle.update(state);
+  perf.frame(interval, performance.now() - began, state);
 }
 requestAnimationFrame(frame);

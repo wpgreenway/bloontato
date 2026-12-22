@@ -1,5 +1,5 @@
 // Which side the action buttons (DASH) sit on. Changeable on any screen outside a round, and remembered.
-import { actionSide, setActionSide } from './storage.js?v=mxzc0mdu';
+import { actionSide, setActionSide } from './storage.js?v=mxzd4a5w';
 
 export function createSideToggle() {
   const el = document.getElementById('side'), game = document.getElementById('game');

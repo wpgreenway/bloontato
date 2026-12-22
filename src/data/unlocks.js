@@ -2,7 +2,11 @@
 // Nothing here has UI or behaviour until its phase is built; read it through isUnlocked() in core/buildings.js.
 export const UNLOCKS = {
   xpShop: 2,
-  goldSpending: 3,
-  towerPads: 3,
+  goldSpending: 2,
+  towerPads: 2,       // the two pads by the Base
+  zapTower: 2,
+  lanePads: 3,        // pads out along the lanes
+  mortarTower: 3,
+  baseUpgrades: 3,    // repair, max HP, Defensive Pulse
   wallBreakers: 4,
 };

@@ -1,9 +1,9 @@
 // Tower pads, towers, mortar shells and the Base pulse.
-import { PAD_R, PAD_UNLOCK, PULSE, TOWERS } from '../data/defenses.js?v=mxzc0mdu';
-import { MAP } from '../data/maps.js?v=mxzc0mdu';
-import { isUnlocked } from '../core/buildings.js?v=mxzc0mdu';
-import { BUILD, DEPTH, FX, INK, SHADOW, TOWER } from './theme.js?v=mxzc0mdu';
-import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzc0mdu';
+import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=mxzd4a5w';
+import { MAP } from '../data/maps.js?v=mxzd4a5w';
+import { padOpen, towerTypes } from '../core/buildings.js?v=mxzd4a5w';
+import { BUILD, DEPTH, FX, INK, SHADOW, TOWER } from './theme.js?v=mxzd4a5w';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzd4a5w';
 
 function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);
@@ -77,16 +77,15 @@ export function createDefenseArt() {
     const pad = MAP.pads.find(p => p.id === sel.id);
     ring(ctx, pad.x, pad.y, PAD_R + 9, BUILD.select, 4);
     const built = state.towers[pad.id];
-    for (const type of built ? [built.type] : Object.keys(TOWERS))
+    for (const type of built ? [built.type] : towerTypes(state))
       ring(ctx, pad.x, pad.y, TOWERS[type].range, type === 'zap' ? BUILD.zapRange : BUILD.range, 3, type === 'zap' ? [14, 10] : [28, 12]);
   }
 
   return function drawDefenses(ctx, state, build, t) {
-    const open = build && isUnlocked(PAD_UNLOCK, state.round + 1);
     for (const p of MAP.pads) {
       const tw = state.towers[p.id];
       if (tw) tower(ctx, state, p, tw.type, t);
-      else if (open) emptyPad(ctx, p);
+      else if (build && padOpen(state, p)) emptyPad(ctx, p);
     }
     const pulse = PULSE.ranks[state.pulseRank];
     if (pulse) {

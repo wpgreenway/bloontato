@@ -205,6 +205,13 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Files touched:* `src/{core,data,render,ui}`, tools/soak.mjs, index.html, DESIGN.md, CLAUDE.md, MILESTONES.md.
   - *Device checks / known gaps:* Not run on real iOS Safari; scrolling and frame rate on the larger map need a device. Rounds run longer.
 
+- **2026-12-22 / V2 Phase 1, second tuning pass:**
+  - *Planned:* Early limited Base tab, towers that can't clear the Base, shorter rounds, less surplus Gold and XP.
+  - *Actual:* Done. Gold opens after Round 1 with a Zap Coil on the two Base pads only; lane pads, Mortar and Base upgrades after Round 2 (separate flags in `data/unlocks.js`). Towers ignore enemies inside the court. Zap Coil 55 → 30 Gold so it is affordable from Round 1's drops. Spawning ends by about 30s, with fewer enemies; Crusher speed 48 → 56. Enemy HP x1.0 / 1.25 / 1.35 / 1.35 / 1.45. FPS readout added to the dev drawer.
+  - *Soak (300 seeds):* casual rounds last about 34 / 51 / 57 / 58 / 62s (careful player before this change: 38-90s). Win %: lazy 22, casual 45, careful 100, camper 21.
+  - *Verified:* `node --check`; headless checks (lanes, unlocks and locks, court rule for both towers, purchases, KO, despawn, restart, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, 1180x820.
+  - *Device checks / known gaps:* Not run on real iOS Safari.
+
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*
 
@@ -231,3 +238,7 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - **2026-12-22 / V2 Phase 1 build:**
   - *Felt:* The hero can still sit by the Base; lanes are so close that the hero and one tower each cover two. Lanes are just three straight lines. The map need not fit one landscape screen.
   - *Tuned:* See the V2 Phase 1 rework entry.
+
+- **2026-12-22 / Bastion rework build (device):**
+  - *Felt:* Scrolling and indicators are great; frame rate good. Went straight for a Base pad. Rounds feel long; after Round 4 too much Gold and XP, ready for the next challenge 60-70% of the way through.
+  - *Tuned:* See the second tuning pass entry. Winnability was not the focus.

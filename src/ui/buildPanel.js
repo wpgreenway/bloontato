@@ -1,8 +1,8 @@
 // The Base tab of the between-round shop: a see-through map view (tap tower pads, drag to scroll)
 // and a small dock of Gold purchases for whatever is selected. All validation is in core/buildings.js.
-import { BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzc0mdu';
-import { MAP } from '../data/maps.js?v=mxzc0mdu';
-import { buildTower, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse } from '../core/buildings.js?v=mxzc0mdu';
+import { BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzd4a5w';
+import { MAP } from '../data/maps.js?v=mxzd4a5w';
+import { baseUpgradesOpen, buildTower, maxHpOffer, padOpen, pulseOffer, repairBase, repairOffer, towerOffer, towerTypes, upgradeBaseHp, upgradePulse } from '../core/buildings.js?v=mxzd4a5w';
 
 const DRAG_PX = 10, TAP_PX = 34;
 
@@ -11,9 +11,10 @@ function cardsFor(s, sel) {
   if (sel?.kind === 'pad') {
     const built = s.towers[sel.id];
     if (built) return { title: 'Tower pad', cards: [{ name: TOWERS[built.type].name, text: TOWERS[built.type].text, label: 'BUILT', done: true }] };
-    return { title: 'Empty tower pad', cards: Object.keys(TOWERS).map(type =>
+    return { title: 'Empty tower pad', cards: towerTypes(s).map(type =>
       ({ name: TOWERS[type].name, text: TOWERS[type].text, offer: towerOffer(s, sel.id, type), buy: () => buildTower(s, sel.id, type) })) };
   }
+  if (!baseUpgradesOpen(s)) return { title: 'Tap a pad by the Base', cards: [] };
   const pulse = PULSE.ranks[s.pulseRank + 1];
   return { title: 'Base · tap a pad, drag to look', cards: [
     { name: 'Repair', text: `+${REPAIR.amount} Base HP`, offer: repairOffer(s), label: s.base.hp >= s.base.maxHp ? 'FULL' : null, buy: () => repairBase(s) },
@@ -51,7 +52,7 @@ export function createBuildPanel(root, { getState, toWorld, armed }) {
       const d = Math.hypot(point.x - w.x, point.y - w.y) * w.scale;
       if (d < bd) { bd = d; best = { kind, id }; }
     };
-    for (const p of MAP.pads) if (s.towers[p.id] || towerOffer(s, p.id, 'zap').cost !== null) consider('pad', p.id, p);
+    for (const p of MAP.pads) if (s.towers[p.id] || padOpen(s, p)) consider('pad', p.id, p);
     return bd <= Math.max(TAP_PX, 36 * w.scale) ? best : null;
   }
 

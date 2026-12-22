@@ -131,6 +131,9 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 - Base near the right edge. Three lanes enter from separate places (top edge, left edge, bottom edge), zigzag at angles, and join only close to the Base. Ground enemies stay in the lanes.
 - Eight tower spots. Six cover one lane each, well out along it, and thin it early. Two just outside the court cover two lanes each, but only once enemies are nearly at the Base.
 - One barricade spot per lane, about halfway.
+- Gold spending starts after Round 1 with only a Zap Coil on the two spots by the Base. Lane spots, the Mortar and Base upgrades follow after Round 2.
+- Towers never hit enemies inside the court. Anything that gets that far is the hero's job.
+- Rounds are short: spawning ends by about 30s.
 - Main decision: thin certain lanes early, or catch more of them late where they converge. The hero can't hold everything from the Base and has to fly out.
 
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.

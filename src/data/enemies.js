@@ -1,7 +1,7 @@
 // speed px/s; damage per hit; interval = seconds between hits (or shots). Every kill gives xp and drops gold.
 export const ENEMIES = {
   runner:  { name: 'Runner',  r: 15, hp: 20,  speed: 115, damage: 2,  interval: 1.0, xp: 2, gold: 2 },
-  crusher: { name: 'Crusher', r: 27, hp: 120, speed: 48, damage: 10, interval: 1.5, xp: 8, gold: 6 },
+  crusher: { name: 'Crusher', r: 27, hp: 120, speed: 56, damage: 10, interval: 1.5, xp: 8, gold: 6 },
   // In no round until barricades give it something to break (V2 Phase 2).
   breaker: { name: 'Wall-Breaker', r: 22, hp: 70, speed: 66, damage: 6, interval: 1.2, xp: 6, gold: 5, unlock: 'wallBreakers' },
   shooter: {

@@ -173,3 +173,6 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
 @media (orientation: portrait) {
   .pill { padding: 5px 9px; font-size: 14px; }
 }
+
+#perf { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6px); transform: translateX(-50%); pointer-events: none;
+  padding: 4px 10px; font-size: 13px; font-weight: 700; white-space: nowrap; color: #fff; background: rgba(16,24,38,.82); border-radius: 10px; }

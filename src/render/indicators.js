@@ -1,7 +1,7 @@
 // Screen-space edge arrows for off-screen enemies and the Base.
-import { enemyShape } from './enemies.js?v=mxzc0mdu';
-import { circle, ngon, roundPoly, solid } from './shapes.js?v=mxzc0mdu';
-import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=mxzc0mdu';
+import { enemyShape } from './enemies.js?v=mxzd4a5w';
+import { circle, ngon, roundPoly, solid } from './shapes.js?v=mxzd4a5w';
+import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=mxzd4a5w';
 
 const HUD_H = 84;
 const THREAT = ['crusher', 'breaker', 'shooter', 'runner'];  // most dangerous first

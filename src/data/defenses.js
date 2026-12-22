@@ -2,12 +2,13 @@
 // `unlock` keys are flags in unlocks.js.
 
 export const PAD_R = 28;
-export const PAD_UNLOCK = 'towerPads';
+export const BASE_UNLOCK = 'baseUpgrades';
 
-// Towers cannot be damaged and do not block movement.
+// Towers cannot be damaged and do not block movement. They never hit enemies inside the court round the
+// Base: whatever gets that far is the hero's job.
 export const TOWERS = {
-  zap: { name: 'Zap Coil', text: 'One target, fast', cost: 55, range: 190, damage: 5, interval: 0.95 },
-  mortar: { name: 'Boom Mortar', text: 'Area blast, long range', cost: 70, range: 290, damage: 16, interval: 3.0, radius: 75, flight: 0.6 },
+  zap: { name: 'Zap Coil', text: 'One target, fast', cost: 30, unlock: 'zapTower', range: 190, damage: 5, interval: 0.95 },
+  mortar: { name: 'Boom Mortar', text: 'Area blast, long range', cost: 70, unlock: 'mortarTower', range: 290, damage: 16, interval: 3.0, radius: 75, flight: 0.6 },
 };
 
 export const REPAIR = { cost: 20, amount: 60 };

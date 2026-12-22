@@ -1,5 +1,5 @@
 // Lane geometry: where ground enemies may walk. One walkable() test serves movement, separation and knockback.
-import { MAP } from '../data/maps.js?v=mxzc0mdu';
+import { MAP } from '../data/maps.js?v=mxzd4a5w';
 
 const EPS = 0.5;
 
@@ -42,7 +42,8 @@ export function mouth(lane, inset, off) {
   return { x: g.a.x + g.dx * inset - g.dy * off, y: g.a.y + g.dy * inset + g.dx * off };
 }
 
-const inCourt = (p, r) => Math.hypot(p.x - MAP.base.x, p.y - MAP.base.y) <= MAP.court - r + EPS;
+// Is a body of radius r wholly inside the court? With no radius: is its centre?
+export const inCourt = (p, r = 0) => Math.hypot(p.x - MAP.base.x, p.y - MAP.base.y) <= MAP.court - r + EPS;
 
 // Does a body of radius r at p lie wholly inside its lane or the court round the Base?
 export const walkable = (lane, p, r) => inCourt(p, r) || project(lane, p).d <= MAP.laneHalf - r + EPS;

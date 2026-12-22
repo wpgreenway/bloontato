@@ -1,9 +1,9 @@
-import { ARENA, HERO } from '../data/config.js?v=mxzc0mdu';
-import { emit } from './events.js?v=mxzc0mdu';
-import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzc0mdu';
-import { ENEMIES } from '../data/enemies.js?v=mxzc0mdu';
-import { MAP } from '../data/maps.js?v=mxzc0mdu';
-import { confine, corner, turned, walkable } from './lanes.js?v=mxzc0mdu';
+import { ARENA, HERO } from '../data/config.js?v=mxzd4a5w';
+import { emit } from './events.js?v=mxzd4a5w';
+import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzd4a5w';
+import { ENEMIES } from '../data/enemies.js?v=mxzd4a5w';
+import { MAP } from '../data/maps.js?v=mxzd4a5w';
+import { confine, corner, turned, walkable } from './lanes.js?v=mxzd4a5w';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
