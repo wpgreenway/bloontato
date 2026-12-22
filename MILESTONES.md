@@ -63,14 +63,14 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 
 ---
 
-## Direction After the PoC (not yet planned or scheduled)
-Stated by the user after winning the Phase 4 build:
-- Towers should become a more important part of the loop. After the first few rounds the hero should mostly aid the towers, not the other way round.
-- Longer-term engagement should come from tower variety and upgrade paths: closer to a Bloons-style tower defense than a hero game with some towers.
-- Next up first: UI refinement (scope to be agreed).
+## Next Version (direction agreed, phases not yet planned)
+See `DESIGN.md` §10: tower-led play, looser swarm lanes, a movable Base, slowing barricades, three starter towers, about 10 rounds per map.
 
-## Post-PoC Backlog (do not build)
-Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra towers and powers · full art pass · multiple maps · difficulty presets
+- [ ] Compare rough map sketches (lanes and Base position) before any game code.
+- [ ] Settle the open questions in `DESIGN.md` §10 that the first new map depends on.
+- [ ] Plan the build phases.
+
+Still open from before: UI refinement (scope to be agreed) and real-device Safari QA (Phase 4).
 
 ---
 
@@ -148,6 +148,10 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
   - *Actual:* Visuals only, in `src/render/` (colours in `theme.js`): baked island terrain, sculpted keep, walls, towers, hero and enemies, new coins, bolts, rings and popups. Enemy bodies are sprite-cached. Merged to `main` after the user's review.
   - *Verified:* `node --check`; headless Chromium screenshots with no page errors, about 60 fps in Round 1.
   - *Known gaps:* HUD, menus and page background (`styles.css`) still use the old dark style. South-edge enemies spawn over the cliff face. 60-enemy frame time not measured on a real device.
+
+- **2026-12-22 / Next-version planning:**
+  - *Actual:* Docs only. Recorded the direction in DESIGN.md §10 (backlog moved to §11).
+  - *Files touched:* DESIGN.md, CLAUDE.md, MILESTONES.md.
 
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*

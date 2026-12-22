@@ -3,7 +3,8 @@
 > **Working title:** Cape Watch (placeholder)
 > **Genre:** 2D top-down solo-hero base defense: auto-fire combat, between-round spending, a few fixed towers and walls
 > **Platform:** iPhone/iPad Safari first (landscape touch), desktop keyboard/mouse fallback
-> **Visuals:** Clean, high-contrast minimal geometric placeholders. Art direction stays open until after the PoC.
+> **Visuals:** The arena uses a storybook-diorama style; HUD and menus still use the earlier dark style. Final theme is open (§10).
+> **Status:** §1–9 describe the PoC as built. §10 is the agreed direction for the next version and replaces §1–9 where they differ.
 > **Previous build:** v1 (lanes, 3-card picks, comic art) is retired. It lives in git at commit `8254693`.
 
 Numbers below are **starting values**. They live in `src/data/` and are tuned by playtest.
@@ -112,7 +113,26 @@ Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or re
 - Rounds 1–2 teach. Rounds 3–5 are challenging and punish sloppy play without unfair wipes.
 - **Slope target:** a player who isn't trying or spending smartly would probably lose around **Round 7** once Rounds 6–7 are enabled. Rounds 6–7 exist only as disabled data for checking this.
 
-## 10. Post-PoC Backlog (do not build)
-**Direction (stated after the PoC playtest, not yet designed):** towers should lead after the early rounds, with the hero aiding them, and depth should come from tower variety and upgrade paths. Sections 1–9 still describe the PoC as built.
+## 10. Next Version Direction (agreed 2026-12-22, not yet built or scheduled)
+The core loop is strong. The gaps are a map that isn't engaging and no progression past Round 5.
 
-Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra towers and powers · full art pass · multiple maps · difficulty presets
+- **Towers lead.** After the early rounds the hero aids the towers, not the other way round.
+- **Looser lanes, still a swarm.** Set approach lanes with freedom inside them, as in Thronefall. Enemies should not file along a narrow Bloons-style track.
+- **The Base can move.** A map may put it off centre, e.g. fortified at the far right, defending several lanes from the left with real vertical spread.
+- **Barricades replace walls.** They slow ground enemies without stopping them (crossed iron bars or wooden stakes).
+- **Towers:** three types to start. Later, more are unlocked through play and each gets a deeper upgrade tree.
+- **Run length:** about 10 rounds per map.
+- **Deferred:** tower unlocks and endless mode.
+
+**Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
+
+**Open questions**
+- What is the Base, and what is the theme and lore?
+- How many lanes, and where does the Base sit on the first new map?
+- What is the third tower?
+- Are barricades placed in fixed slots, and can they be destroyed? Do heavy enemies treat them differently?
+- How far does the hero's XP shop shrink or shift toward supporting towers?
+- What do later maps add (likely lanes, enemies and towers)?
+
+## 11. Later Backlog (do not build)
+Frost Emitter · respecs · pre-shot laser telegraphs · full art pass · tower unlocks and deeper trees · endless mode · difficulty presets

@@ -75,7 +75,7 @@ Split a module (e.g. wall routing out of `movement.js`) before it passes the lin
 ## 5. Do Not Do
 - No `package.json`, `node_modules`, bundlers or CDNs unless asked.
 - No refactors outside the current phase.
-- No post-PoC features (see `DESIGN.md` §10).
+- No backlog features (see `DESIGN.md` §11). Build `DESIGN.md` §10 only once it is planned as a phase in `MILESTONES.md`.
 
 ## 6. Verification & Closeout
 At the end of every phase:
