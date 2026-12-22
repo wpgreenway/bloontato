@@ -1,82 +1,90 @@
-# CLAUDE.md — Engineering Rules for Cape Watch
+# CLAUDE.md — Engineering Rules for Cape Watch (PoC)
 
-Read `CLAUDE.md`, `DESIGN.md`, and `MILESTONES.md` at the start of a session. Stay tightly scoped to the **single phase** requested—do not build ahead into later phases or post-v1 features.
+Read `CLAUDE.md`, `DESIGN.md`, and `MILESTONES.md` at the start of a session. Stay scoped to the **single phase** requested; do not build ahead or add post-PoC features.
 
-## 1. Hosting & Stack Constraints
-- **Zero-build static web app:** Plain HTML5, CSS, and vanilla ES Modules (`<script type="module" src="./src/main.js"></script>`).
-- **Relative paths only:** Always use `./` paths (e.g., `./src/...`, `./styles.css`)—never leading-slash `/src/...`—so GitHub Pages project subpath hosting works cleanly.
-- **Zero external dependencies:** No `npm install`, no bundlers, no TypeScript compile step, no external image packs, and no external font/CDN URLs.
-- **Typography:** System rounded font stack (`"Trebuchet MS", "Avenir Next Rounded", ui-rounded, system-ui, sans-serif`).
-- **Visuals & Audio:** Procedural HTML5 Canvas 2D vector graphics (comic outlines & bright flat fills) + procedural Web Audio API sound effects.
+The repo is moving from v1 to the PoC. Until PoC Phase 1 lands, `src/` still holds v1 code: do not extend it.
 
-## 2. Folder Architecture (Strict Separation)
-Keep files focused and modular (aim for `<350` lines per file so sessions stay fast and easy to reason about):
+## 1. Hosting & Stack
+- **Zero-build static web app:** plain HTML5, CSS, vanilla ES Modules.
+- **Relative paths only** (`./src/...`), never leading-slash, so GitHub Pages subpath hosting works.
+- **Zero external dependencies:** no `npm install`, bundlers, TypeScript, image packs, or font/CDN URLs.
+- **Visuals & audio:** procedural Canvas 2D (flat, high-contrast geometry; roles differ by shape **and** color) + procedural Web Audio. System font stack.
+- **Git:** work on `main`, no per-session branches, no PRs unless asked. Push only states that load and run.
+- **Cache busting:** run `node bump-version.mjs` before pushing code, and give the playtest URL with the same `?v=`.
+
+## 2. Architecture
+Aim for `<350` lines per file.
 
 ```text
-index.html              # Viewport, canvas, HUD/modal containers
-styles.css              # Layout, touch locks, comic UI styles (>=48px targets)
+index.html, styles.css
 src/
-  main.js               # Entry point, fixed/clamped RAF loop, phase wiring
-  core/                 # PURE simulation — NO window, document, Canvas, or Audio imports
-    gameState.js        # Canonical state factory & clean reset
-    simulation.js       # Tick update: prep/wave phases, spawns, movement, drops, upgrades
-    cover.js            # Cover-prop push-out & enemy steering (pure)
-    combat.js           # Targeting, auto-fire powers, turrets, collisions, damage
-    rng.js              # Simple seeded/deterministic helper if needed
-  data/                 # Balance & roster tables (tune here, never hardcode in render/UI)
-    config.js           # Logical arena size (1200x700), path waypoints, build pads, hero defaults
-    enemies.js          # Bugs, Goblins, Rogue Bots, Dragons, Super Villains
-    turrets.js          # Zap Coil, Frost Emitter, Boom Mortar (Lv 1-3 stats/costs)
-    weapons.js          # Hero auto-fire powers (Lv 1-5 stats)
-    upgrades.js         # 3-card upgrade pool & rarity weights
-    waves.js            # Waves 1-10 compositions & rewards
-  input/
-    inputManager.js     # Left floating virtual thumbstick, WASD/Arrows, canvas tap coords
-  render/
-    renderer.js         # DPR-scaled viewport fit, arena, pads, particles, floating numbers
-    plaza.js            # Courtyard, lanes, cover props, Prep warning arrows
-    sprites.js          # Vector comic drawing for hero, turrets, enemies, bosses, pickups
-  audio/
-    sfx.js              # Lazy-unlocked Web Audio synth SFX + mute state
-  ui/
-    hud.js              # Dirty-checked HUD pills, Start Wave button, boss bar
-    modals.js           # Title, Build/Upgrade pad popover, 3-card picker queue, Win/Lose
-    devDrawer.js        # Collapsible corner debug tools (+100 Coins, Skip Wave, Heal, Mute)
+  main.js              # RAF loop (clamped dt), phase wiring, drains frame events
+  core/                # PURE simulation: NO window, document, Canvas, or Audio
+    gameState.js       # Canonical state factory + clean reset
+    simulation.js      # Thin tick orchestrator + phase transitions
+    spawner.js         # Multi-direction/edge schedules, enemy pacing
+    movement.js        # Hero flight bounds, ground steering, wall two-path routing, projectile travel
+    combat.js          # Range-limited auto-aim/fire, powers, enemy bolts, base pulse, KO penalty
+    pickups.js         # Gold drops, despawn timer/blink flag, pickup radius, XP auto-award
+    buildings.js       # Tower pads, wall slots, base repair/upgrades, unlock gating
+    progression.js     # Unspent XP, KO loss, Rank 1-3 shop validation, Gold spend validation
+    events.js          # emit() into the capped frame-event list
+    rng.js             # Seeded RNG (no Math.random inside core logic)
+  data/                # All balance, rosters, rounds, unlock flags, map layout
+  input/               # inputManager.js
+  render/              # viewport (DPR fit), scene, shapes, vfx (particles/numbers/shake)
+  audio/               # sfx.js
+  ui/                  # hud, shop, screens, devDrawer, storage
 ```
 
-## 3. iPad Safari & Touch Rules
-- Include `viewport-fit=cover` in the viewport meta tag.
-- Apply `touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;` to the game container, canvas, and touch controls so dragging the thumbstick never scrolls, zooms, or selects text.
-- Clamp `devicePixelRatio` via `Math.min(window.devicePixelRatio || 1, 2)` and scale logical `1200 × 700` uniformly inside the viewport.
-- Clamp frame delta: `const dt = Math.min(rawDt, 0.05);` so switching tabs or Safari pauses never teleport enemies through the HQ Core.
-- Automatically pause combat on `document` `visibilitychange` when hidden.
-- Unlock `AudioContext` on the first user pointer/touch gesture (never crash if audio is blocked).
-- Keep all buttons, pad popovers, and cards **at least `48×48 px`**.
+Split a module (e.g. wall routing out of `movement.js`) before it passes the line target.
 
-## 4. Gameplay & Quality Guardrails
-- **Data-driven tuning:** Read enemy HP, costs, wave lists, and upgrade effects from `src/data/`. Do not bury balance constants inside rendering or UI code.
-- **Dirty-checked DOM updates:** Only write HUD text/DOM nodes when displayed values actually change (avoid rebuilding card/HUD DOM inside every animation frame).
-- **Performance caps:** Keep particles capped (e.g., max `150`) and floating damage numbers capped (e.g., max `40`) for steady 60 fps on iPad.
-- **Clean modal queueing:** Never display two modals at once. Push pending 3-card picks (level-up + wave clear) onto a queue and display one at a time.
-- **Forgiving kid UX:** Hero reaching `0 HP` triggers a 4s recover state (not instant defeat); only HQ Core reaching `0 HP` triggers Defeat. Provide a 1-tap **Play Again / Restart** that resets state cleanly with zero leaked timers or listeners.
+### Core ↔ presentation contract
+- Core pushes plain objects, e.g. `{ type: 'gold_despawn', x, y }` or `{ type: 'hero_ko' }`, to `state.events`. Core never calls render or audio.
+- Each frame `main.js` hands the list to render **and** audio, then clears it **once**. A consumer must not clear it itself, or the other misses events.
+- Drain every frame, including while paused or in a shop.
+- Events are for presentation only. The list is capped, so game logic and HUD values read **state**, never events.
+- Render and UI read state; they change it only through core functions.
+
+### Data-driven gating
+- Unlocks (XP shop, Gold spending, pads, wall slots, enemy types) come from flags in `src/data/`, read through one helper in `buildings.js`.
+- No `if (round === N)` checks in core, render, or UI.
+- Derive unlocks from data + current round; do not store copies that Restart or Skip Round can leave stale.
+
+## 3. iPhone / iPad Safari Rules
+- `viewport-fit=cover`; honor `env(safe-area-inset-*)`.
+- `touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;` on the game container, canvas and controls.
+- DPR = `Math.min(window.devicePixelRatio || 1, 2)`; scale the logical `1200 × 700` uniformly.
+- `dt = Math.min(rawDt, 0.05)`.
+- Pause on `visibilitychange` when hidden.
+- Every button and shop item **at least `48×48 px`**, including the compact landscape layout.
+- A second finger on a button (dash) must work while the thumbstick is held.
+
+## 4. Quality Guardrails
+- **Dirty-checked DOM:** write text/nodes only when a displayed value changes; never rebuild shop DOM per frame.
+- **Capped pools:** particles `<= 150`, floating numbers `<= 40`; also cap enemies, projectiles and events. Cosmetic pools drop the oldest item. **Gold is value, not decoration:** at its cap, merge into an existing drop.
+- **Web Audio:** created and resumed only from a user gesture; per-sound minimum repeat gap; mute persisted; never crash if blocked.
+- **Storage:** every `localStorage` access in `try/catch`, with an in-memory copy.
+- **Clean Restart:** one state factory; no leaked timers or listeners.
+- **One overlay at a time.** No pop-ups during a round.
 
 ## 5. Do Not Do
-- Do not add `package.json`, `node_modules`, bundlers, or external CDNs unless explicitly asked.
-- Do not refactor unrelated modules outside the current phase's checklist.
-- Do not add post-v1 features (economy pads, costumes, co-op, extra maps) during v1 phases.
+- No `package.json`, `node_modules`, bundlers or CDNs unless asked.
+- No refactors outside the current phase.
+- No post-PoC features (see `DESIGN.md` §10).
 
-## 6. Verification & Milestone Closeout
+## 6. Verification & Closeout
 At the end of every phase:
-1. Check syntax across all modified/added `.js` files (e.g., `node --check` where available).
-2. If `src/core/` or `src/data/` changed, run a lightweight headless Node script checking several simulated ticks (spawns, auto-fire damage, pad build, wave clear, restart reset, and zero `NaN` values). Delete any scratch test script afterward unless asked to keep it.
-3. Update `MILESTONES.md`: check off completed items and append a concise 3–5 line entry to the **Progress Log** (`What changed`, `Verified`, `Known gaps / iPad checks`).
-4. Report clearly what the user should tap-test on iPad Safari.
+1. `node --check` on all added/modified `.js` / `.mjs` files.
+2. If `src/core/` or `src/data/` changed, run a headless Node script ticking the simulation: spawns, auto-fire damage, pickups/despawn, KO penalty, purchases, gating, round clear, restart, zero `NaN`. From Phase 3 also: with all walls built, enemies from every edge reach the Base (none stuck). Delete scratch scripts unless asked to keep them.
+3. Confirm `src/core/` has no DOM/Canvas/Audio references and no imports from `render/`, `audio/`, `ui/`, `input/`.
+4. Update `MILESTONES.md`: check off items; add a Planned vs. Actual entry.
+5. State what to tap-test on a real iPhone/iPad.
 
 ## 7. Gotchas & Lessons Learned
 - **iPhone Silent switch:** set `navigator.audioSession.type = 'playback'` (feature-checked, try/catch) *before* creating the `AudioContext`, and create/`resume()` it inside a real `pointerdown`/`touchend`/`keydown` handler (capture phase) or Safari keeps it suspended.
-- **Sim stays pure:** core code emits sound cues into `state.vfx.ev` (capped); `main.js` drains them into `sfx.flush()` each frame. Same pattern for juice pools in `core/fx.js` (caps live in `VFX` in `data/config.js`).
-- **Safari storage:** `localStorage` can throw on read *and* write (private/blocked); wrap every access and keep an in-memory copy (`ui/storage.js`).
-- **Portrait overlay:** gate it with CSS `@media (orientation: portrait) and (max-aspect-ratio: 4/5)` and read the same query via `matchMedia` in JS to pause the sim; never rely on `screen.orientation` (missing on iOS).
-- **Full-bleed letterbox:** fill the whole canvas with the arena-matching colour *before* the scaled/clipped arena, and set the same colour on `html, body` + `theme-color`, so no seam shows in the safe-area bars.
-- **Flipping sprites:** `ctx.scale(face, 1)` with art drawn facing +x; `scale(-face)` made the hero face backwards.
-- **Capped pools:** shift the oldest item when full instead of skipping new ones, so effects never silently stop.
+- **Safari storage:** `localStorage` can throw on read *and* write (private/blocked).
+- **Portrait detection:** use `matchMedia` / canvas aspect; never rely on `screen.orientation` (missing on iOS).
+- **Full-bleed letterbox:** fill the whole canvas with the arena-matching colour *before* the clipped arena, and use the same colour on `html, body` + `theme-color`.
+- **`?v=` imports and Node:** `bump-version.mjs` adds query strings to imports. Node treats different URLs as different module instances, so scratch tests should read state returned by functions, not module-level variables.
+- **Capped pools:** shift the oldest cosmetic item when full instead of skipping new ones, so effects never silently stop.

@@ -1,100 +1,111 @@
-# Cape Watch — Game Design Brief (v1)
+# Cape Watch (PoC) — Game Design Brief
 
-> **Working title:** Cape Watch (placeholder — rename anytime)  
-> **Genre:** 2D top-down Action Tower Defense (*Thronefall* fixed build pads × *Bloons TD* lane waves × *Brotato* auto-firing hero & 3-card upgrades)  
-> **Target audience:** Ages 7–10 to start (forgiving, readable, punchy; structured in data tables so harder modes and deeper mechanics can be layered in later)  
-> **Platform:** iPad Safari first (landscape touch), with desktop keyboard/mouse fallback
+> **Working title:** Cape Watch (placeholder)
+> **Genre:** 2D top-down solo-hero base defense: auto-fire combat, between-round spending, a few fixed towers and walls
+> **Platform:** iPhone/iPad Safari first (landscape touch), desktop keyboard/mouse fallback
+> **Visuals:** Clean, high-contrast minimal geometric placeholders. Art direction stays open until after the PoC.
+> **Previous build:** v1 (lanes, 3-card picks, comic art) is retired. It lives in git at commit `8254693`.
 
----
-
-## 1. Elevator Pitch & Tone
-A bright, comic-book **Super Hero vs. Everything** plaza defense game. Between waves, you walk or tap glowing build pads to place superhero gadget turrets along the lane. During waves, you zoom around with a thumbstick dodging enemies, auto-firing comic powers, scooping up Coins and XP gems, and picking fun 3-card upgrades as waves escalate from sneaky Bugs and Goblins all the way to Rogue Bots, Dragons, and Super Villain bosses.
-
-**Visual & UI feel:** Bold dark outlines, saturated comic colors, clean rounded shapes, big icons, short 1-line card descriptions (no paragraphs of lore), instant Restart.
+Numbers below are **starting values**. They live in `src/data/` and are tuned by playtest.
+Items marked **(default)** were not in the brief; they are filled in so building can proceed, and can be changed.
 
 ---
 
-## 2. Core Loop
-1. **Prep Phase (between waves):** Calm pause with no stressful countdown timer. Glowing build pads ring the plaza. Walk near or tap a pad to build/upgrade a turret with Coins. Tap the big **START WAVE** button when ready.
-2. **Wave Phase (combat):** Enemies spawn from the lane portals and the arena perimeter and march in toward the central **HQ Power Core**.
-   - The **Hero** moves freely anywhere in the arena via floating virtual thumbstick (or WASD / Arrow keys) and **auto-aims + auto-fires** all equipped powers.
-   - **Turrets** auto-target and fire at enemies in range.
-   - Defeated enemies burst into **Coins** (turret currency) and **XP Gems** (hero level-up) with generous magnetic pull toward the Hero.
-3. **3-Card Upgrade Picks:**
-   - **Hero Level-Up:** Cleanly pauses combat and shows 3 colorful upgrade cards (pick 1).
-   - **Wave Clear:** Awards bonus Coins, heals the Hero slightly, and grants a guaranteed Wave-Clear 3-card pick before entering Prep Phase. *(Multiple pending picks queue one at a time—never overlap.)*
-4. **Win / Lose:**
-   - **Hero KO (forgiving for ages 7–10):** If Hero HP reaches `0`, the Hero takes a short 4-second **Stunned / Recovering** breather at the HQ Core while turrets keep defending—then pops back up at 60% HP.
-   - **Defeat:** Only happens when the **HQ Power Core** reaches `0 HP`.
-   - **Victory:** Clear **Wave 10** (defeating the final Super Villain boss) → celebration screen + **Play Again**.
+## 1. Pitch & Core Loop
+A lone flying hero defends a central **Base** (HP pool) against waves arriving from all edges.
 
----
+1. **Round (combat):** enemies spawn around the perimeter and converge on the Base. The hero flies, auto-fires, dodges bolts and grabs Gold before it vanishes.
+2. **Between rounds:** all spending happens here. **No mid-round upgrade pop-ups.** No countdown; tap **NEXT ROUND** when ready.
+3. **Win:** clear Round 5. **Defeat:** Base HP reaches 0. Hero KO is never an instant defeat.
 
-## 3. Arena & Controls
-- **Logical coordinate space:** `1200 × 700` landscape canvas, uniformly scaled to fit any iPad/desktop viewport cleanly.
-- **Map layout (v1):** One bright central plaza with the **HQ Power Core** at the center `(600, 350)`. Four straight approach lanes (N/E/S/W) converge on it, and some enemies also spawn at random points around the arena perimeter. Six static cover props (planters, bollards, barriers) sit around the approaches; the Hero slides around them and walkers steer around them (flyers glide over). Early waves use 1–2 sides, later waves open all four plus the perimeter; Prep shows pulsing arrows for the next wave's sides.
-- **Fixed Build Pads:** **8 glowing circular pads** (4 inner plaza-corner pads + 4 outer flank pads beside the approaches) so turrets get strong coverage without fiddly grid dragging.
-- **Touch controls (iPad primary):**
-  - Floating **virtual thumbstick** appears wherever you touch inside the left combat area (avoiding buttons/pads).
-  - **Tap a Build Pad** directly during Prep Phase (or walk within pad range and tap the icon) to open a compact build/upgrade popover.
-  - All buttons and card targets are **at least 48×48 px**.
-- **Desktop fallback:** `WASD` / Arrow keys to move, mouse click on pads/buttons, `Space` to start next wave during Prep.
+A round ends when every enemy has spawned and is gone **and** no Gold is left on the ground (collected or despawned), so the last kill's Gold is never lost **(default)**. Enemy bolts are cleared at round end.
 
----
+## 2. Arena & Controls
+- Logical arena `1200 × 700`, Base at center `(600, 350)`, hero and enemies clamped inside it.
+- **Touch:** floating virtual thumbstick; every button `>= 48×48 px`. **Desktop:** WASD / Arrows, mouse for buttons.
+- **Auto-aim / auto-fire:** each power targets the **closest enemy inside its own range**. Some powers are radial pulses around the hero.
+- **No starting dash.** Air Dash/Boost is bought in the XP shop; its button appears only once owned (`Space` / `Shift` on desktop).
+- Landscape is the design and tuning target. Portrait must not break (follow camera), but is not tuned **(default)**.
 
-## 4. Hero Powers (Auto-Fire, up to 4 Active Slots)
-Each power levels from **Lv 1 → Lv 5** via 3-card picks.
+## 3. Hero, Base & Death Penalty
+- At **0 HP** the hero is KO'd for **~7s** of dead air. Enemies keep damaging the Base unopposed (towers, once built, keep firing).
+- The hero revives next to the Base at **~50% HP** with ~1.5s of invulnerability **(default)**.
+- The KO removes **30% of unspent XP** (rounded down), once, at the moment of KO. **Gold is untouched.**
+- While KO'd the hero cannot be targeted or collect Gold.
+- If the round ends during a KO, the hero starts the next round revived **(default)**.
 
-| Power | Slot | Behavior | Best Against |
-| :--- | :--- | :--- | :--- |
-| **Power Blaster** | Starter | Fast energy bolts aimed at the nearest enemy | Everything |
-| **Bouncing Shield** | Unlockable | Ricochets between 2–4 nearby enemies | Bugs & Goblins |
-| **Freeze Beam** | Unlockable | Short chilling ray that damages + slows | Rogue Bots & Dragons |
-| **Sonic Boom** | Unlockable | Expanding radial ring around Hero with knockback | Getting swarmed |
+## 4. Two Currencies
+| | XP | Gold |
+| :--- | :--- | :--- |
+| Source | Auto-awarded on any kill (hero or tower) | Physical drops from kills |
+| Spent on | Hero (powers, traits) | Base, towers, walls |
+| Risk | 30% of unspent lost on KO | Drop despawns if not collected |
 
----
+Enemies that reach the Base give neither.
 
-## 5. Fixed Build Pad Turrets (Lv 1 → Lv 3)
-Players can also sell a turret back for **75% refund** if they want to swap combos.
+**Gold drops:** tight pickup radius (nearly touching), despawn after **~5.5s**, blink during the last **~2s**. Gold drops from Round 1 so players practice risky pickups; it banks until spending unlocks.
 
-| Turret | Build / Up 2 / Up 3 (starter coins) | Behavior | Combo Role |
-| :--- | :--- | :--- | :--- |
-| **Zap Coil** | `30` / `45` / `70` | Rapid single-target lightning bolts | Melts Rogue Bots, Dragons & Bosses |
-| **Frost Emitter** | `35` / `50` / `75` | Cold pulse slowing all enemies in radius | Locks groups in place for Boom Mortar |
-| **Boom Mortar** | `45` / `65` / `95` | Lobbed AoE blast shells on target spot | Clears Bug & Goblin swarms |
+## 5. Hero XP Shop (unlocks after Round 1)
+Non-random, à la carte. **2 compact rows, 8 items, Ranks 1–3, no respecs.** All owned powers fire at once.
 
-*(All costs, damage values, and ranges are starter targets living strictly in `src/data/` for easy balancing after playtesting.)*
+| Row | Item | Rank 0 → 3 |
+| :--- | :--- | :--- |
+| Powers | **Blaster** (owned at Rank 1) | Single bolts; R2–R3 damage / fire rate |
+| Powers | **Ember Burst** | Splash + burn; good vs clumps |
+| Powers | **Frost Ring** | Radial hero pulse that chills/slows; buys time |
+| Powers | **Chain Arc** | Zap that jumps between enemies; good vs spread packs |
+| Traits | **Max HP** | More hero HP |
+| Traits | **Gold Magnet** | Wider pickup radius |
+| Traits | **Move Speed** | Faster flight |
+| Traits | **Air Dash/Boost** | Starts locked. R1 dash; R2 shorter cooldown; R3 brief invulnerability during dash **(default)** |
 
----
+**Cost curve (XP):** Rank 1 **20–30** (cheap utility, modest DPS so enemies don't melt) · Rank 2 **55–70** · Rank 3 **110–130** (real power spikes).
 
-## 6. Enemy Roster (All 5 Enemy Families + Bosses)
-All v1 enemies walk (or fly) straight toward the HQ Core, steering around cover, keeping pathing reliable and readable while giving each family a distinct silhouette, color, speed, and reward.
+**Budget hypothesis (default):** about 40 / 70 / 110 / 160 XP earned in Rounds 1–4 (~380 total) against ~1,600 to max everything, so choices matter.
 
-| Family | Variant Name | Intro Wave | Look & Silhouette | Behavior / Feel |
-| :--- | :--- | :--- | :--- | :--- |
-| **Bugs** | Beetle Bug | Wave 1 | Bright lime/teal rounded shell, bobbing legs | Fast, tiny, low HP swarms |
-| **Goblins** | Scrap Goblin | Wave 1 | Green pointed ears, mischievous grin, coin sack | Quick runner, drops extra Coins |
-| **Rogue Bots** | Tin Bot | Wave 3 | Chunky steel square, glowing visor | Slow, armored high HP; vulnerable to Zap Coil |
-| **Dragons** | Mini Drake | Wave 5 | Crimson body, flapping wings, slight hover shadow | Sturdy flyer/glider sweeping along the lane |
-| **Super Villains** | *Baron Volt* (Mini-Boss) / *Overlord Grime* (Final Boss) | Wave 5 & Wave 10 | Oversized cape, crown/helm, boss HP bar at top | Heavy HP, periodic telegraphed speed surge, drops huge Coin + XP burst |
+## 6. Gold Spending (unlocks after Round 2)
 
----
+### Base
+- **Repair HP**
+- **Max HP**
+- **Defensive Pulse:** radial pushback + damage around the Base. Fires automatically when an enemy is inside its radius and the cooldown is ready **(default)**.
 
-## 7. 3-Card Upgrade Picks (Ages 7–10 Readable)
-- Each card shows: **Large icon**, **2–3 word title**, **1 short effect line** (e.g., `"+25% Faster Zaps!"`), and a **rarity border** (`Common` gray-blue / `Rare` bright blue / `Epic` gold).
-- **Upgrade pool categories:**
-  - **New Hero Power** (if fewer than 4 active slots filled)
-  - **Power Upgrade** (`+Damage`, `+Fire Rate`, or `+Bounce/Radius` on an owned power)
-  - **Hero Stat Boost** (Move Speed, Max HP, Coin/XP Magnet Range, Hero Damage, Fire Rate)
-  - **Turret Tech** (All Turret Damage, Turret Range, Bonus Coins each Wave)
+### Towers (two types only, on fixed pads)
+- **Zap Coil:** basic single-target.
+- **Boom Mortar:** lobbed AoE blast.
 
----
+### Walls (fixed choke-point slots only)
+- A built wall **splits an incoming stream into two paths around it**. Walls never seal an approach: with every slot filled, every spawn point still has a walkable route to the Base.
+- The **hero flies over** walls. Hero shots, tower shots and enemy bolts pass over them too **(default)**.
+- **Normal enemies detour** and never damage walls. Only **Wall-Breakers** attack a wall in their path.
+- A surviving wall returns to full HP at the next round; a destroyed one must be bought again **(default)**, so walls are not a repair chore.
 
-## 8. Not in v1 (Planned Backlog)
-Keep these **out** of v1 so the first playable game finishes cleanly and stays fun to iterate on:
-- Economy build pads (coin generators / farms)
-- Multiple maps or multi-lane arenas
-- Difficulty toggles (*Heroic*, *Nightmare*) & Endless Mode
-- Unlockable heroes, capes, and color cosmetics
-- 2-player shared-screen / pass-the-iPad co-op
-- External spritesheets, sound packs, or `npm` build tools
+## 7. Enemies (perimeter spawns, multi-direction)
+| Role | Feel | Priority tradeoff |
+| :--- | :--- | :--- |
+| **Runner** | Fast, low HP, low Base damage | Arrives soon |
+| **Crusher** | Slow, high HP, high Base damage | Must die before it arrives |
+| **Shooter** | Stops at range, fires slow, readable bolts/orbs | Pressures the hero's position |
+| **Wall-Breaker** | Attacks walls in its path; otherwise walks to the Base | Protects your layout |
+
+- An enemy that reaches the Base deals its damage once and is removed **(default)**.
+- Shooters fire at the hero when in range, otherwise at the Base (also during a KO) **(default)**.
+- Bolts are high-contrast and slow enough to dodge. Pre-shot laser telegraphs are post-PoC.
+
+## 8. Rollout (data-driven)
+Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or rendering.
+
+| Round | New for the player | Shown |
+| :--- | :--- | :--- |
+| 1 | Solo combat: move, auto-fire, dodge, grab Gold | No shops, no pads, no wall slots |
+| Before 2 | **XP shop** | Still no pads or wall slots |
+| Before 3 | **Gold spending:** Base, towers, walls | Pads, wall slots, Gold shop |
+| 4–5 | Escalation; Wall-Breakers join | Everything |
+
+## 9. Run Length & Difficulty
+- **5 rounds.** The round schema takes 7–10+ without code changes.
+- Rounds 1–2 teach. Rounds 3–5 are challenging and punish sloppy play without unfair wipes.
+- **Slope target:** a player who isn't trying or spending smartly would probably lose around **Round 7** once Rounds 6–7 are enabled. Rounds 6–7 exist only as disabled data for checking this.
+
+## 10. Post-PoC Backlog (do not build)
+Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra towers and powers · full art pass · multiple maps · difficulty presets
