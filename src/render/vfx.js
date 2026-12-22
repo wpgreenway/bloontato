@@ -1,6 +1,6 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { CAPS } from '../data/config.js?v=mxypn8s5';
-import { COLORS, circle } from './shapes.js?v=mxypn8s5';
+import { CAPS } from '../data/config.js?v=mxyq6k9f';
+import { COLORS, circle } from './shapes.js?v=mxyq6k9f';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];

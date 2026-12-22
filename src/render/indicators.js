@@ -1,7 +1,9 @@
 // Screen-space edge arrows for off-screen enemies and the Base (portrait camera).
-import { COLORS, circle, polygon } from './shapes.js?v=mxypn8s5';
+import { COLORS, circle, polygon } from './shapes.js?v=mxyq6k9f';
 
 const HUD_H = 84;
+const THREAT = ['crusher', 'shooter', 'runner'];  // most dangerous first
+const SHAPE = { runner: [3, -Math.PI / 2], crusher: [4, Math.PI / 4], shooter: [4, 0] };
 
 export function drawIndicators(ctx, view, state, t) {
   if (!view.portrait) return;
@@ -22,15 +24,42 @@ export function drawIndicators(ctx, view, state, t) {
     polygon(ctx, p.x, p.y, size, 3, p.a, color, COLORS.ink, 2);
   }
 
-  // one arrow per screen direction and type, so a pack doesn't become a smear
-  const seen = new Map();
+  // Arrow at the group's average bearing on that side, a count badge coloured by the biggest threat,
+  // and one small shape for each enemy type present.
+  function marker(side, g) {
+    const x = g.x / g.n, y = g.y / g.n;
+    const along = (v, lo, hi) => Math.min(hi - 30, Math.max(lo + 30, v));
+    const p = side === 'W' || side === 'E'
+      ? { x: side === 'W' ? x0 : x1, y: along(y, y0, y1), a: side === 'W' ? Math.PI : 0 }
+      : { x: along(x, x0, x1), y: side === 'N' ? y0 : y1, a: side === 'N' ? -Math.PI / 2 : Math.PI / 2 };
+    const types = THREAT.filter(type => g.types.has(type));
+    const inX = -Math.cos(p.a), inY = -Math.sin(p.a);  // towards the screen centre
+    arrow(p, COLORS[types[0]], 11);
+    const bx = p.x + inX * 22, by = p.y + inY * 22;
+    circle(ctx, bx, by, 13, COLORS[types[0]], COLORS.ink, 2);
+    ctx.fillStyle = COLORS.ink; ctx.font = '900 15px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(g.n), bx, by + 1);
+    ctx.textBaseline = 'alphabetic';
+    types.forEach((type, i) => {
+      const off = (i - (types.length - 1) / 2) * 14;
+      const sx = bx + inX * 24 + (inX ? 0 : off), sy = by + inY * 24 + (inX ? off : 0);
+      const [sides, rot] = SHAPE[type];
+      polygon(ctx, sx, sy, 7, sides, rot, COLORS[type], COLORS.ink, 2);
+    });
+  }
+
+  // Summaries, not instances: at most one marker per screen side, however many enemies are out there.
+  const sides = {};
   for (const e of state.enemies) {
     const s = toScreen(e);
     if (!offscreen(s, e.r * view.scale)) continue;
-    const p = edge(s), key = e.type + Math.round(p.a / 0.3);
-    if (!seen.has(key) || seen.get(key).p.d > p.d) seen.set(key, { p, type: e.type });
+    const dx = (s[0] - cx) / (x1 - x0), dy = (s[1] - cy) / (y1 - y0);
+    const key = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'W' : 'E') : (dy < 0 ? 'N' : 'S');
+    const g = sides[key] ||= { x: 0, y: 0, n: 0, types: new Set() };
+    g.x += s[0]; g.y += s[1]; g.n++; g.types.add(e.type);
   }
-  for (const { p, type } of seen.values()) arrow(p, COLORS[type], type === 'crusher' ? 15 : 11);
+  for (const key in sides) marker(key, sides[key]);
 
   const bs = toScreen(state.base);
   if (offscreen(bs, state.base.r * view.scale)) {

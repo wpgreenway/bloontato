@@ -1,10 +1,10 @@
-import { ARENA, BOLT, GOLD } from '../data/config.js?v=mxypn8s5';
-import { BLASTER } from '../data/powers.js?v=mxypn8s5';
-import { PICKUP_R } from '../data/traits.js?v=mxypn8s5';
-import { isBlinking } from '../core/pickups.js?v=mxypn8s5';
-import { createViewport } from './viewport.js?v=mxypn8s5';
-import { drawIndicators } from './indicators.js?v=mxypn8s5';
-import { COLORS, circle, drawBase, drawBolt, drawDrop, drawEnemy, drawHero, drawShot } from './shapes.js?v=mxypn8s5';
+import { ARENA, BOLT, GOLD } from '../data/config.js?v=mxyq6k9f';
+import { BLASTER } from '../data/powers.js?v=mxyq6k9f';
+import { PICKUP_R } from '../data/traits.js?v=mxyq6k9f';
+import { isBlinking } from '../core/pickups.js?v=mxyq6k9f';
+import { createViewport } from './viewport.js?v=mxyq6k9f';
+import { drawIndicators } from './indicators.js?v=mxyq6k9f';
+import { COLORS, circle, drawBase, drawBolt, drawDrop, drawEnemy, drawHero, drawShot } from './shapes.js?v=mxyq6k9f';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');

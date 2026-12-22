@@ -1,7 +1,7 @@
-import { ARENA, HERO } from '../data/config.js?v=mxypn8s5';
-import { emit } from './events.js?v=mxypn8s5';
-import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxypn8s5';
-import { ENEMIES } from '../data/enemies.js?v=mxypn8s5';
+import { ARENA, HERO } from '../data/config.js?v=mxyq6k9f';
+import { emit } from './events.js?v=mxyq6k9f';
+import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxyq6k9f';
+import { ENEMIES } from '../data/enemies.js?v=mxyq6k9f';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

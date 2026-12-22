@@ -24,8 +24,8 @@ A round ends when every enemy has spawned and been killed **and** no Gold is lef
 - Logical arena `1200 × 700`, Base at center `(600, 350)`, hero and enemies clamped inside it.
 - **Touch:** floating virtual thumbstick; every button `>= 48×48 px`. **Desktop:** WASD / Arrows, mouse for buttons.
 - **Auto-aim / auto-fire:** each power targets the **closest enemy inside its own range**. Some powers are radial pulses around the hero.
-- **No starting dash.** Air Dash/Boost is bought in the XP shop; its button appears only once owned (`Space` / `Shift` on desktop).
-- Landscape is the main tuning target. **Portrait is supported with a scrollable map:** the camera follows the hero during a round; between rounds, drag to scroll to pads and wall slots. Off-screen threats and Base damage need edge indicators **(default)**.
+- **No starting dash.** Air Dash/Boost is bought in the XP shop; its button appears only once owned (`Space` / `Shift` on desktop). A remembered setting puts the action buttons on the left or right.
+- Landscape is the main tuning target. **Portrait is supported with a scrollable map:** the camera follows the hero during a round; between rounds, drag to scroll to pads and wall slots. Off-screen threats and Base damage need edge indicators **(default)**. Threat indicators summarize (at most one per screen side, with a count and the types present), never one per enemy.
 
 ## 3. Hero, Base & Death Penalty
 - The hero **flies**, so melee enemies cannot hurt them. Only ranged attacks damage the hero.

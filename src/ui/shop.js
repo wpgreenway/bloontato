@@ -1,6 +1,6 @@
 // Between-round XP shop. Cards are built once; only changed values are written. Purchases go through core.
-import { MAX_RANK, SHOP } from '../data/shop.js?v=mxypn8s5';
-import { buyRank, nextCost, shopOpen } from '../core/progression.js?v=mxypn8s5';
+import { MAX_RANK, SHOP } from '../data/shop.js?v=mxyq6k9f';
+import { buyRank, nextCost, shopOpen } from '../core/progression.js?v=mxyq6k9f';
 
 const ARM_MS = 600;  // purchases can't be undone: ignore taps right after the shop appears
 
@@ -42,8 +42,8 @@ export function createShop(rounds, { getState, next }) {
       const hk = `${s.round}|${s.base.hp}|${s.xp}`;
       if (hk !== headKey) {
         headKey = hk;
-        head.title.textContent = `Round ${s.round} of ${rounds} cleared`;
-        head.base.textContent = `Base HP ${s.base.hp}/${s.base.maxHp}`;
+        head.title.textContent = `Round ${s.round}/${rounds} done`;
+        head.base.textContent = `Base ${s.base.hp}/${s.base.maxHp}`;
         head.xp.textContent = `XP ${s.xp}`;
       }
       for (const c of cards) {

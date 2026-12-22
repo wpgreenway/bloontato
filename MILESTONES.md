@@ -24,7 +24,7 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 **Playtest gate:** Is dodging while grabbing Gold fun in Round 1? Are bolts readable on a phone? Does a KO sting without feeling unfair?
 
 ## PoC Phase 2 — À La Carte XP Shop (unlocks after Round 1)
-**Status:** Built 2026-12-22; awaiting iPhone/iPad playtest
+**Status:** Built 2026-12-22; playtested, all 5 rounds beaten
 
 - [x] 2-row, 8-item between-round shop from data tables; Ranks 1–3, no respecs.
 - [x] Powers: Blaster R2–R3, Ember Burst, Frost Ring, Chain Arc.
@@ -105,6 +105,13 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
   - *Files touched:* `src/**`, index.html, styles.css, MILESTONES.md.
   - *Device checks / known gaps:* Not run on real iOS Safari. Scripted players are only a guide to human difficulty.
 
+- **2026-12-22 / Phase 2 playtest fixes:**
+  - *Planned:* Summarized off-screen arrows; left/right setting for action buttons.
+  - *Actual:* At most one marker per screen side (count badge in the biggest threat's colour, plus a shape per type present). DASH L/R button beside the sound button outside rounds, saved in storage; on the left, the dev drawer moves to the right corner.
+  - *Verified:* `node --check`; Chromium at landscape and portrait phone sizes with no console errors, shop without overlap or clipping, setting kept after reload, two-finger Dash on both sides.
+  - *Files touched:* src/render/indicators.js, src/ui/{sideToggle,storage}.js, src/main.js, index.html, styles.css, DESIGN.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari.
+
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*
 
@@ -115,3 +122,7 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
 - **2026-12-22 / iPhone, landscape (Phase 1 build):**
   - *Felt:* Plays much better than v1 and feels good. Lost at the end of Round 3 because there were no upgrades.
   - *Tuned:* Phase 2 XP shop, aimed at making Round 3 winnable but not trivial with sensible purchases.
+
+- **2026-12-22 / Phase 2 build:**
+  - *Felt:* Beat all 5 rounds. Off-screen arrows should summarize, not show every enemy. DASH on the right is awkward for right-handed players, who reach for it with the left hand.
+  - *Tuned:* Summary arrows and an action-side setting. Difficulty left for Phase 4.

@@ -1,6 +1,6 @@
-import { BASE, HERO } from '../data/config.js?v=mxypn8s5';
-import { SHOP } from '../data/shop.js?v=mxypn8s5';
-import { makeRng } from './rng.js?v=mxypn8s5';
+import { BASE, HERO } from '../data/config.js?v=mxyq6k9f';
+import { SHOP } from '../data/shop.js?v=mxyq6k9f';
+import { makeRng } from './rng.js?v=mxyq6k9f';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 export function createState(seed = 1) {

@@ -1,5 +1,5 @@
 // Canvas sizing: DPR fit, safe areas, landscape letterbox, portrait follow camera.
-import { ARENA } from '../data/config.js?v=mxypn8s5';
+import { ARENA } from '../data/config.js?v=mxyq6k9f';
 
 const PORTRAIT_MIN_VIEW = 480, PORTRAIT_MAX_VIEW = 560, PORTRAIT_HEIGHT_FRAC = 0.7;
 

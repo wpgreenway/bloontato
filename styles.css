@@ -24,6 +24,12 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
   border-radius: 50%; cursor: pointer; }
 #mute.off { background: #5a1f2b; }
 
+#side { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 6px); right: calc(env(safe-area-inset-right) + 68px);
+  width: 58px; height: 52px; padding: 0; font: inherit; font-size: 10px; font-weight: 800; line-height: 1.3; color: #a9b8d6;
+  background: #24334f; border: 3px solid #3b4f76; border-radius: 16px; cursor: pointer; }
+#side b { display: block; font-size: 13px; color: #fff; }
+#side[hidden] { display: none; }
+
 /* ---- Title / between rounds / end screens ---- */
 #screen { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center;
   gap: 16px; text-align: center; background: rgba(5, 8, 15, .82);
@@ -47,17 +53,20 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
   background: #35e0ff; opacity: .9; cursor: pointer; }
 #dash.cooling { color: #fff; border-color: #3b4f76; background: linear-gradient(to top, #24334f calc(100% - var(--wait)), #0b1120 0); }
 #dash[hidden] { display: none; }
+/* left-side actions: DASH takes the dev button's corner, so the dev drawer moves right */
+#game.actions-left #dash { right: auto; left: calc(env(safe-area-inset-left) + 22px); }
+#game.actions-left:not(.shopping) #dev { left: auto; right: calc(env(safe-area-inset-right) + 10px); align-items: flex-end; }
 
 /* ---- XP shop: powers row + traits row (two columns in portrait). Never scrolls. ---- */
 #shop { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: 8px; background: #101826;
   padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px); }
 #shop.show { display: flex; }
 /* side padding keeps clear of the dev (left) and sound (right) corner buttons */
-.shop-head { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 62px 0 56px; }
-.shop-info { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
+.shop-head { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 126px 0 56px; }
+.shop-info { display: flex; flex-direction: column; min-width: 0; font-size: 14px; white-space: nowrap; }
 .shop-info span { color: #a9b8d6; font-weight: 700; }
 .s-xp { font-size: 24px; font-weight: 900; color: #c9a7ff; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#shop .s-next { min-width: 0; min-height: 50px; padding: 0 20px; font-size: 19px; white-space: nowrap; }
+#shop .s-next { flex-shrink: 0; min-width: 0; min-height: 50px; padding: 0 20px; font-size: 19px; white-space: nowrap; }
 .shop-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 8px; width: 100%; max-width: 900px; max-height: 420px; margin: 0 auto; }
 .card { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; min-width: 48px; min-height: 48px; padding: 4px;
@@ -75,6 +84,12 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
 .card[data-state="buy"] .c-cost { background: #3ddc84; color: #05080f; }
 .card[data-state="max"] .c-cost { color: #3ddc84; }
 #game.shopping #dev { top: calc(env(safe-area-inset-top) + 8px); bottom: auto; flex-direction: column; }
+@media (orientation: landscape) and (max-width: 620px) {  /* smallest phones: tighten the header */
+  .shop-head { gap: 8px; }
+  #shop .s-next { padding: 0 12px; font-size: 16px; }
+  .shop-info { font-size: 13px; }
+  .s-xp { font-size: 20px; }
+}
 @media (orientation: portrait) {
   .shop-head { flex-wrap: wrap; gap: 6px 12px; }
   .shop-info { width: 100%; text-align: center; min-height: 48px; justify-content: center; }
@@ -102,6 +117,7 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
   .shop-grid { gap: 6px; }
   .c-name { font-size: 14px; } .c-text { font-size: 12px; } .c-cost { font-size: 15px; }
   #dash { width: 76px; height: 76px; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px); }
+  #game.actions-left #dash { right: auto; left: calc(env(safe-area-inset-left) + 14px); }
 }
 @media (orientation: portrait) {
   .pill { padding: 5px 9px; font-size: 14px; }

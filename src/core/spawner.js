@@ -1,6 +1,6 @@
-import { ARENA, CAPS } from '../data/config.js?v=mxypn8s5';
-import { ENEMIES } from '../data/enemies.js?v=mxypn8s5';
-import { ROUNDS } from '../data/rounds.js?v=mxypn8s5';
+import { ARENA, CAPS } from '../data/config.js?v=mxyq6k9f';
+import { ENEMIES } from '../data/enemies.js?v=mxyq6k9f';
+import { ROUNDS } from '../data/rounds.js?v=mxyq6k9f';
 
 export function loadRound(state) {
   const queue = [];
