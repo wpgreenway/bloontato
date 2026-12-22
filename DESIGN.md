@@ -119,8 +119,8 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 - **Towers lead.** After the early rounds the hero aids the towers, not the other way round.
 - **Looser lanes, still a swarm.** Set approach lanes with freedom inside them, as in Thronefall. Enemies should not file along a narrow Bloons-style track.
 - **The Base can move.** A map may put it off centre, e.g. fortified at the far right, defending several lanes from the left with real vertical spread.
-- **Barricades replace walls.** They slow ground enemies without stopping them (crossed iron bars or wooden stakes).
-- **Towers:** three types to start. Later, more are unlocked through play and each gets a deeper upgrade tree.
+- **Barricades replace walls.** They slow ground enemies without stopping them (crossed iron bars or wooden stakes). They are breakable: they take damage as enemies push through and can be repaired with Gold between rounds.
+- **Towers:** three types to start: Zap Coil (one target), Boom Mortar (area blast) and a slowing tower (frost or tar). Later, more are unlocked through play and each gets a deeper upgrade tree.
 - **Run length:** about 10 rounds per map.
 - **Deferred:** tower unlocks and endless mode.
 
@@ -135,8 +135,7 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 
 **Open questions**
 - What is the Base, and what is the theme and lore?
-- What is the third tower?
-- Are barricades placed in fixed slots, and can they be destroyed? Do heavy enemies treat them differently?
+- Do heavy enemies treat barricades differently?
 - How far does the hero's XP shop shrink or shift toward supporting towers?
 - What do later maps add (likely lanes, enemies and towers)?
 

@@ -63,14 +63,47 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 
 ---
 
-## Next Version (direction agreed, phases not yet planned)
-See `DESIGN.md` §10: tower-led play, looser swarm lanes, a movable Base, slowing barricades, three starter towers, about 10 rounds per map.
+## Next Version
+Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per session**, then playtest on iPhone/iPad. The Bastion replaces the current arena.
 
-- [x] Compare rough map sketches before any game code. First map: the Bastion (`DESIGN.md` §10).
-- [ ] Settle the open questions in `DESIGN.md` §10 that the first new map depends on.
-- [ ] Plan the build phases.
+### V2 Phase 1: Bastion map and lane movement
+**Status:** Not started
+- [ ] Map data: Base on the right, three lanes, tower spots. Keep the layout in `src/data/` so more maps can follow.
+- [ ] Enemies enter at the lane mouths and move as a spread swarm inside their lane, never off it.
+- [ ] Remove walls and wall slots. Wall-Breakers leave the rounds until Phase 2.
+- [ ] Draw the new terrain; move the hero start; check portrait camera and off-screen markers.
+- [ ] Keep 5 rounds, Zap Coil and Boom Mortar. Rough tuning only; update `tools/soak.mjs`.
 
-Still open from before: UI refinement (scope to be agreed) and real-device Safari QA (Phase 4).
+**Playtest gate:** Does it feel like a swarm, not a line? Is where to put a tower a real choice? Is flying between lanes fun?
+
+### V2 Phase 2: Barricades and the slowing tower
+**Status:** Not started
+- [ ] One barricade spot per lane: slows, takes damage, repair or rebuy with Gold.
+- [ ] Third tower that slows enemies.
+- [ ] Wall-Breakers return as barricade breakers.
+- [ ] Update the wall and line-of-sight rules in `CLAUDE.md` §2 and §6.
+
+**Playtest gate:** Do you mix tower types? Do barricades change where you fight?
+
+### V2 Phase 3: Towers lead
+**Status:** Not started
+- [ ] One upgrade level per tower (deeper trees stay in the backlog).
+- [ ] Shift Gold income and prices so towers carry the later rounds.
+- [ ] Reshape the hero shop toward supporting towers (agree the items first).
+
+**Playtest gate:** After the early rounds, do towers do the main work while the hero still matters?
+
+### V2 Phase 4: 10-round run
+**Status:** Not started
+- [ ] Rounds 6–10, with pacing and escalation across all 10.
+- [ ] Balance with the soak players and a real run.
+
+**Playtest gate:** Can a careful player win? Does a careless one struggle? Is the run length right?
+
+### V2 Phase 5: UI refinement and device QA
+**Status:** Not started
+- [ ] HUD and menus to match the diorama style (scope to be agreed).
+- [ ] iPhone/iPad Safari QA: sound unlock, Silent switch, safe areas, 60 fps, touch targets.
 
 ---
 
