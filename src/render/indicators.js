@@ -1,5 +1,7 @@
 // Screen-space edge arrows for off-screen enemies and the Base (portrait camera).
-import { COLORS, circle, enemyShape, polygon } from './shapes.js?v=mxysbsau';
+import { enemyShape } from './enemies.js?v=mxysbsau';
+import { circle, ngon, roundPoly, solid } from './shapes.js?v=mxysbsau';
+import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=mxysbsau';
 
 const HUD_H = 84;
 const THREAT = ['crusher', 'breaker', 'shooter', 'runner'];  // most dangerous first
@@ -20,7 +22,7 @@ export function drawIndicators(ctx, view, state, t) {
     return { x: cx + dx * k, y: cy + dy * k, a: Math.atan2(dy, dx), d: Math.hypot(dx, dy) };
   }
   function arrow(p, color, size) {
-    polygon(ctx, p.x, p.y, size, 3, p.a, color, COLORS.ink, 2);
+    solid(ctx, roundPoly(ngon(p.x, p.y, size, 3, p.a), 3), color, color, 0);
   }
 
   // Arrow at the group's average bearing on that side, a count badge coloured by the biggest threat,
@@ -33,17 +35,20 @@ export function drawIndicators(ctx, view, state, t) {
       : { x: along(x, x0, x1), y: side === 'N' ? y0 : y1, a: side === 'N' ? -Math.PI / 2 : Math.PI / 2 };
     const types = THREAT.filter(type => g.types.has(type));
     const inX = -Math.cos(p.a), inY = -Math.sin(p.a);  // towards the screen centre
-    arrow(p, COLORS[types[0]], 11);
+    const color = ROLE[types[0]].top;
+    arrow(p, color, 11);
     const bx = p.x + inX * 22, by = p.y + inY * 22;
-    circle(ctx, bx, by, 13, COLORS[types[0]], COLORS.ink, 2);
-    ctx.fillStyle = COLORS.ink; ctx.font = '900 15px system-ui, sans-serif';
+    circle(ctx, bx, by, 13, color, CREAM, 2);
+    ctx.font = `900 15px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5;
+    ctx.strokeStyle = TRACK; ctx.fillStyle = CREAM;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String(g.n), bx, by + 1);
+    ctx.strokeText(String(g.n), bx, by + 1); ctx.fillText(String(g.n), bx, by + 1);
     ctx.textBaseline = 'alphabetic';
     types.forEach((type, i) => {
       const off = (i - (types.length - 1) / 2) * 14;
       const sx = bx + inX * 24 + (inX ? 0 : off), sy = by + inY * 24 + (inX ? off : 0);
-      enemyShape(ctx, type, sx, sy, 6, -Math.PI / 2, COLORS[type], 2);
+      circle(ctx, sx, sy, 9, CREAM, INK, 1);
+      enemyShape(ctx, type, sx, sy, 6, -Math.PI / 2, 1);
     });
   }
 
@@ -63,8 +68,10 @@ export function drawIndicators(ctx, view, state, t) {
   if (offscreen(bs, state.base.r * view.scale)) {
     const p = edge(bs), hurt = state.base.hitT > 0 && Math.floor(t * 8) % 2 === 0;
     const bx = p.x - Math.cos(p.a) * 14, by = p.y - Math.sin(p.a) * 14;
-    if (state.base.hitT > 0) circle(ctx, bx, by, 24, null, COLORS.baseHurt, 4);
-    polygon(ctx, bx, by, 15, 6, 0, hurt ? COLORS.baseHurt : COLORS.base, COLORS.ink, 3);
-    arrow({ x: p.x + Math.cos(p.a) * 6, y: p.y + Math.sin(p.a) * 6, a: p.a }, state.base.hitT > 0 ? COLORS.baseHurt : COLORS.base, 8);
+    const alarm = state.base.hitT > 0;
+    if (alarm) circle(ctx, bx, by, 24, null, ROLE.runner.top, 4);
+    solid(ctx, roundPoly(ngon(bx, by - 2, 15, 8, Math.PI / 8), 3), hurt ? KEEP.hurtTop : KEEP.top, hurt ? KEEP.hurtSide : KEEP.side, 4);
+    circle(ctx, bx, by - 2, 5.5, hurt ? KEEP.hurtCore : KEEP.core, INK, 1);
+    arrow({ x: p.x + Math.cos(p.a) * 6, y: p.y + Math.sin(p.a) * 6, a: p.a }, alarm ? KEEP.hurtTop : KEEP.top, 8);
   }
 }

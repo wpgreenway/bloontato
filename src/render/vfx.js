@@ -1,6 +1,7 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
 import { BASE, CAPS } from '../data/config.js?v=mxysbsau';
-import { COLORS, circle } from './shapes.js?v=mxysbsau';
+import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TRACK } from './theme.js?v=mxysbsau';
+import { circle, ring as drawRing } from './shapes.js?v=mxysbsau';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];
@@ -15,31 +16,59 @@ export function createVfx() {
   }
   const num = (x, y, text, color, size = 20) => push(nums, CAPS.numbers, { x, y, text, color, size, t: 0.8 });
 
-  const ring = (x, y, radius, color, t) => push(rings, CAPS.fx, { x, y, radius, color, t, max: t });
+  const ring = (x, y, radius, color, t, dash) => push(rings, CAPS.fx, { x, y, radius, color, t, max: t, dash });
+  // arrival marker: pulsing ring plus a chevron pointing inland, toward the Base
+  const spawn = e => push(rings, CAPS.fx, {
+    x: e.x, y: e.y, radius: e.kind === 'runner' ? 30 : 44, color: FX.spawn, t: 0.7, max: 0.7,
+    face: Math.atan2(BASE.y - e.y, BASE.x - e.x),
+  });
 
   const ON = {
-    frost: e => ring(e.x, e.y, e.radius, '#9fd8ff', 0.4),
-    ember_burst: e => { ring(e.x, e.y, e.radius, '#ff9f1c', 0.3); burst(e.x, e.y, '#ffb347', 8, 180); },
+    frost: e => ring(e.x, e.y, e.radius, FX.frost, 0.4),
+    ember_burst: e => { ring(e.x, e.y, e.radius, FX.ember, 0.3); burst(e.x, e.y, SHOT_ART.emberCore, 8, 180); },
     arc: e => push(arcs, CAPS.fx, { points: e.points, t: 0.16 }),
-    dash: e => burst(e.x, e.y, COLORS.hero, 12, 140),
-    hit: e => burst(e.x, e.y, COLORS.shot, 3, 100),
-    enemy_spawn: e => ring(e.x, e.y, e.kind === 'runner' ? 36 : 54, COLORS[e.kind], 0.5),
-    bolt_fire: e => burst(e.x, e.y, COLORS.bolt, 4, 90),
-    mortar_fire: e => burst(e.x, e.y, '#8fa3c8', 5, 80),
-    base_low: () => { num(BASE.x, BASE.y - 70, 'BASE LOW!', COLORS.baseHurt, 34); ring(BASE.x, BASE.y, 110, COLORS.baseHurt, 0.6); shake = Math.max(shake, 10); },
-    enemy_die: e => { burst(e.x, e.y, COLORS[e.kind], e.kind === 'runner' ? 8 : 20, e.kind === 'runner' ? 160 : 220); num(e.x, e.y - 14, `+${e.xp} XP`, '#c9a7ff', 18); },
-    gold_pickup: e => { burst(e.x, e.y, COLORS.gold, 6); num(e.x, e.y - 10, `+${e.value}`, COLORS.gold, 26); },
-    gold_despawn: e => { burst(e.x, e.y, '#7d8aa5', 4, 60); num(e.x, e.y, '✕', '#7d8aa5', 18); },
-    hero_hit: e => { burst(e.x, e.y, COLORS.bolt, 10); num(e.x, e.y - 24, `-${e.amount}`, COLORS.bolt, 28); shake = 8; },
-    hero_ko: e => { burst(e.x, e.y, COLORS.cape, 30, 260); num(e.x, e.y - 40, e.xpLost ? `KO! -${e.xpLost} XP` : 'KO!', COLORS.white, 34); shake = 14; },
-    hero_revive: e => burst(e.x, e.y, COLORS.hero, 24, 220),
-    tower_zap: e => push(arcs, CAPS.fx, { points: [{ x: e.x, y: e.y }, { x: e.tx, y: e.ty }], t: 0.1 }),
-    mortar_hit: e => { ring(e.x, e.y, e.radius, '#ffffff', 0.3); burst(e.x, e.y, '#ffd9a0', 10, 200); },
-    wall_hit: e => burst(e.x, e.y, '#c3a37a', 4, 100),
-    wall_down: e => { burst(e.x, e.y, '#c3a37a', 24, 240); num(e.x, e.y - 20, 'WALL DOWN', '#c3a37a', 26); shake = Math.max(shake, 8); },
-    pulse: e => { ring(e.x, e.y, e.radius, '#e8f1ff', 0.45); shake = Math.max(shake, 4); },
-    base_hit: e => { burst(e.x, e.y, COLORS.baseHurt, 3, 90); shake = Math.max(shake, 3); },
+    dash: e => burst(e.x, e.y, HERO_ART.cape, 12, 140),
+    hit: e => burst(e.x, e.y, SHOT_ART.body, 3, 100),
+    enemy_spawn: spawn,
+    bolt_fire: e => burst(e.x, e.y, BOLT_ART.body, 4, 90),
+    mortar_fire: e => burst(e.x, e.y, FX.smoke, 5, 80),
+    base_low: () => { num(BASE.x, BASE.y - 70, 'BASE LOW!', FX.alarm, 34); ring(BASE.x, BASE.y, 110, FX.spawn, 0.6); shake = Math.max(shake, 10); },
+    enemy_die: e => { burst(e.x, e.y, ROLE[e.kind].top, e.kind === 'runner' ? 8 : 20, e.kind === 'runner' ? 160 : 220); num(e.x, e.y - 14, `+${e.xp} XP`, FX.xp, 19); },
+    gold_pickup: e => { burst(e.x, e.y, GOLD_ART.face, 6); num(e.x, e.y - 10, `+${e.value}`, FX.gold, 27); },
+    gold_despawn: e => { burst(e.x, e.y, FX.smoke, 4, 60); num(e.x, e.y, '✕', FX.lost, 18); },
+    hero_hit: e => { burst(e.x, e.y, BOLT_ART.body, 10); num(e.x, e.y - 24, `-${e.amount}`, FX.hurt, 29); shake = 8; },
+    hero_ko: e => { burst(e.x, e.y, HERO_ART.cape, 30, 260); num(e.x, e.y - 40, e.xpLost ? `KO! -${e.xpLost} XP` : 'KO!', FX.ko, 34); shake = 14; },
+    hero_revive: e => burst(e.x, e.y, HERO_ART.helmet, 24, 220),
+    tower_zap: e => push(arcs, CAPS.fx, { points: [{ x: e.x, y: e.y - 24 }, { x: e.tx, y: e.ty }], t: 0.1 }),
+    mortar_hit: e => { ring(e.x, e.y, e.radius, FX.blast, 0.3); burst(e.x, e.y, FX.spark, 10, 200); },
+    wall_hit: e => burst(e.x, e.y, FX.splinter, 4, 100),
+    wall_down: e => { burst(e.x, e.y, FX.splinter, 24, 240); num(e.x, e.y - 20, 'WALL DOWN', FX.wall, 27); shake = Math.max(shake, 8); },
+    pulse: e => { ring(e.x, e.y, e.radius, FX.pulse, 0.45); shake = Math.max(shake, 4); },
+    base_hit: e => { burst(e.x, e.y, FX.dust, 3, 90); shake = Math.max(shake, 3); },
   };
+
+  function drawRings(ctx) {
+    for (const r of rings) {
+      const k = r.t / r.max;
+      ctx.globalAlpha = Math.max(0, Math.min(1, k * 1.4));
+      if (r.face === undefined) {
+        const radius = r.radius * (1 - k * 0.4);
+        drawRing(ctx, r.x, r.y, radius, r.color, 10 * k + 2);
+        drawRing(ctx, r.x, r.y, radius * 0.86, r.color, 2);
+        continue;
+      }
+      const pulse = Math.sin((r.max - r.t) * 16);
+      drawRing(ctx, r.x, r.y, r.radius + pulse * 4, r.color, 4, [14, 9]);
+      const c = Math.cos(r.face), s = Math.sin(r.face), d = r.radius + 10 + pulse * 4;
+      const at = (u, v) => [r.x + c * u - s * v, r.y + s * u + c * v];
+      ctx.beginPath();
+      ctx.moveTo(...at(d, -10)); ctx.lineTo(...at(d + 11, 0)); ctx.lineTo(...at(d, 10));
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 8; ctx.strokeStyle = TRACK; ctx.stroke();
+      ctx.lineWidth = 4.5; ctx.strokeStyle = FX.spawnLit; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
 
   return {
     consume(events) { for (const e of events) ON[e.type]?.(e); },
@@ -59,14 +88,9 @@ export function createVfx() {
       }
     },
     draw(ctx) {
-      for (const r of rings) {
-        const k = r.t / r.max;
-        ctx.globalAlpha = Math.max(0, k);
-        circle(ctx, r.x, r.y, r.radius * (1 - k * 0.4), null, r.color, 6);
-      }
+      drawRings(ctx);
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       for (const a of arcs) {
-        ctx.globalAlpha = 1;
         ctx.beginPath();
         a.points.forEach((p, i) => {
           if (!i) return ctx.moveTo(p.x, p.y);
@@ -74,14 +98,16 @@ export function createVfx() {
           ctx.lineTo((p.x + q.x) / 2 + (Math.random() - 0.5) * 24, (p.y + q.y) / 2 + (Math.random() - 0.5) * 24);
           ctx.lineTo(p.x, p.y);
         });
-        ctx.strokeStyle = '#7b5cff'; ctx.lineWidth = 7; ctx.stroke();
-        ctx.strokeStyle = COLORS.white; ctx.lineWidth = 3; ctx.stroke();
+        ctx.strokeStyle = FX.beamHalo; ctx.lineWidth = 15; ctx.stroke();
+        ctx.strokeStyle = TRACK; ctx.lineWidth = 8; ctx.stroke();
+        ctx.strokeStyle = FX.beam; ctx.lineWidth = 6; ctx.stroke();
+        ctx.strokeStyle = FX.beamCore; ctx.lineWidth = 2.5; ctx.stroke();
       }
       for (const p of parts) { ctx.globalAlpha = Math.max(0, p.t / p.max); circle(ctx, p.x, p.y, p.r, p.color); }
-      ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = COLORS.ink;
+      ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = STROKE.text; ctx.strokeStyle = TRACK;
       for (const n of nums) {
         ctx.globalAlpha = Math.min(1, n.t * 3);
-        ctx.font = `900 ${n.size}px system-ui, sans-serif`;
+        ctx.font = `900 ${n.size}px ${FONT}`;
         ctx.strokeText(n.text, n.x, n.y); ctx.fillStyle = n.color; ctx.fillText(n.text, n.x, n.y);
       }
       ctx.globalAlpha = 1;

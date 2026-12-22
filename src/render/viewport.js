@@ -58,7 +58,7 @@ export function createViewport(canvas) {
   v.toWorld = (x, y) => ({ x: (x - v.ox) / v.scale, y: (y - v.oy) / v.scale, scale: v.scale });
 
   v.update = (focus, build) => {
-    if (canvas.clientWidth !== v.W || canvas.clientHeight !== v.H) resize();
+    if (canvas.clientWidth !== v.W || canvas.clientHeight !== v.H || Math.min(window.devicePixelRatio || 1, 2) !== v.dpr) resize();
     v.scale = v.combatScale;
     if (build?.rect.w > 0 && build.rect.h > 0) { v.cam.x = -1; fitBuild(build); return; }
     if (v.portrait) {
