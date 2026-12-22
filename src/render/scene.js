@@ -1,9 +1,10 @@
-import { ARENA, BOLT, GOLD } from '../data/config.js?v=mxy3x24u';
-import { BLASTER } from '../data/powers.js?v=mxy3x24u';
-import { isBlinking } from '../core/pickups.js?v=mxy3x24u';
-import { createViewport } from './viewport.js?v=mxy3x24u';
-import { drawIndicators } from './indicators.js?v=mxy3x24u';
-import { COLORS, circle, drawBase, drawBolt, drawDrop, drawEnemy, drawHero, drawShot } from './shapes.js?v=mxy3x24u';
+import { ARENA, BOLT, GOLD } from '../data/config.js?v=mxypn8s5';
+import { BLASTER } from '../data/powers.js?v=mxypn8s5';
+import { PICKUP_R } from '../data/traits.js?v=mxypn8s5';
+import { isBlinking } from '../core/pickups.js?v=mxypn8s5';
+import { createViewport } from './viewport.js?v=mxypn8s5';
+import { drawIndicators } from './indicators.js?v=mxypn8s5';
+import { COLORS, circle, drawBase, drawBolt, drawDrop, drawEnemy, drawHero, drawShot } from './shapes.js?v=mxypn8s5';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');
@@ -44,7 +45,8 @@ export function createScene(canvas, input, vfx) {
       for (const e of state.enemies) drawEnemy(ctx, e, state.base, t);
       for (const d of state.drops) drawDrop(ctx, d, GOLD.r, isBlinking(d), t);  // above enemies: gold must stay visible
       for (const s of state.shots) drawShot(ctx, s);
-      drawHero(ctx, state.hero, t, BLASTER.range);
+      const magnet = state.ranks.magnet;
+      drawHero(ctx, state.hero, t, BLASTER[state.ranks.blaster].range, magnet ? PICKUP_R[magnet] + GOLD.r : 0);
       for (const b of state.bolts) drawBolt(ctx, b, BOLT.drawR);  // bolts on top: they must stay readable
       vfx.draw(ctx);
       ctx.restore();

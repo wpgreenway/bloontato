@@ -1,4 +1,6 @@
-// The one overlay: title, between rounds, win, defeat. Rebuilt only when the phase or round changes.
+// Title, win, defeat (and the between-round screen while the shop is locked; ui/shop.js replaces it after). Rebuilt only when the phase or round changes.
+import { shopOpen } from '../core/progression.js?v=mxypn8s5';
+
 const ARM_MS = 450;  // ignore taps right after a screen appears under a busy thumb
 
 export function createScreens(rounds, { start, restart }) {
@@ -20,7 +22,7 @@ export function createScreens(rounds, { start, restart }) {
       case 'title': return ['<h1>CAPE WATCH</h1><p>Defend the Base. Grab the gold before it fades.</p>' +
         '<p class="hint">Drag anywhere to fly (or WASD / arrows). You fire on your own.</p>' +
         (best ? `<p class="hint">Best round cleared: ${best}</p>` : ''), 'START', start];
-      case 'between': return [`<h2>Round ${s.round} cleared</h2>${stats(s)}<p>Round ${s.round + 1} of ${rounds} is next.</p>`, 'NEXT ROUND', start];
+      case 'between': return shopOpen(s) ? null : [`<h2>Round ${s.round} cleared</h2>${stats(s)}<p>Round ${s.round + 1} of ${rounds} is next.</p>`, 'NEXT ROUND', start];
       case 'won': return [`<h1>YOU WIN</h1><p>All ${rounds} rounds cleared.</p>${stats(s)}`, 'PLAY AGAIN', restart];
       case 'lost': return [`<h1>DEFEAT</h1><p>The Base fell in round ${s.round}.</p>${stats(s)}`, 'RESTART', restart];
       default: return null;

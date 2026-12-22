@@ -1,5 +1,6 @@
-import { BASE, HERO } from '../data/config.js?v=mxy3x24u';
-import { makeRng } from './rng.js?v=mxy3x24u';
+import { BASE, HERO } from '../data/config.js?v=mxypn8s5';
+import { SHOP } from '../data/shop.js?v=mxypn8s5';
+import { makeRng } from './rng.js?v=mxypn8s5';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 export function createState(seed = 1) {
@@ -12,8 +13,11 @@ export function createState(seed = 1) {
     base: { x: BASE.x, y: BASE.y, r: BASE.r, hp: BASE.hp, maxHp: BASE.hp, hitT: 0 },
     hero: {
       x: HERO.spawn.x, y: HERO.spawn.y, r: HERO.r, hp: HERO.hp, maxHp: HERO.hp,
-      face: -Math.PI / 2, koT: 0, invulnT: 0, cooldown: 0,
+      face: -Math.PI / 2, koT: 0, invulnT: 0,
+      cd: { blaster: 0, ember: 0, frost: 0, arc: 0 },
+      dashT: 0, dashCd: 0, dashX: 0, dashY: 0,
     },
+    ranks: Object.fromEntries(SHOP.map(i => [i.id, i.startRank])),
     xp: 0,
     gold: 0,
     spawn: { t: 0, queue: [] },

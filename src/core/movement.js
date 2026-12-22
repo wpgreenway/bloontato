@@ -1,5 +1,7 @@
-import { ARENA, HERO } from '../data/config.js?v=mxy3x24u';
-import { ENEMIES } from '../data/enemies.js?v=mxy3x24u';
+import { ARENA, HERO } from '../data/config.js?v=mxypn8s5';
+import { emit } from './events.js?v=mxypn8s5';
+import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxypn8s5';
+import { ENEMIES } from '../data/enemies.js?v=mxypn8s5';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -10,16 +12,38 @@ export function hasLineOfSight(state, from, to, kind) {
   return true;
 }
 
+function placeHero(h, x, y) {
+  h.x = clamp(x, HERO.margin, ARENA.w - HERO.margin);
+  h.y = clamp(y, HERO.margin, ARENA.h - HERO.margin);
+}
+
+// `input.dash` is a one-shot press. The dash follows the stick, or the last heading when the stick is idle.
 export function moveHero(state, input, dt) {
   const h = state.hero;
   if (h.koT > 0) return;
+  h.dashCd = Math.max(0, h.dashCd - dt);
   let x = input?.x || 0, y = input?.y || 0;
   const m = Math.hypot(x, y);
-  if (!(m > 0)) return;
   if (m > 1) { x /= m; y /= m; }
-  h.x = clamp(h.x + x * HERO.speed * dt, HERO.margin, ARENA.w - HERO.margin);
-  h.y = clamp(h.y + y * HERO.speed * dt, HERO.margin, ARENA.h - HERO.margin);
-  h.face = Math.atan2(y, x);
+  if (m > 0) h.face = Math.atan2(y, x);
+
+  const dash = DASH_RANKS[state.ranks.dash];
+  if (input?.dash && dash && h.dashCd <= 0 && h.dashT <= 0) {
+    h.dashT = DASH.time;
+    h.dashCd = dash.cooldown;
+    h.dashX = Math.cos(h.face);
+    h.dashY = Math.sin(h.face);
+    if (dash.safe) h.invulnT = Math.max(h.invulnT, DASH.time + DASH.grace);
+    emit(state, 'dash', { x: h.x, y: h.y });
+  }
+  if (h.dashT > 0) {
+    const step = DASH.speed * Math.min(dt, h.dashT);
+    h.dashT -= dt;
+    placeHero(h, h.x + h.dashX * step, h.y + h.dashY * step);
+  } else if (m > 0) {
+    const speed = SPEED[state.ranks.speed];
+    placeHero(h, h.x + x * speed * dt, h.y + y * speed * dt);
+  }
 }
 
 // ---- Attack positions around the Base ----
@@ -56,16 +80,17 @@ export function moveEnemies(state, dt) {
   const base = state.base;
   for (const e of state.enemies) {
     const def = ENEMIES[e.type];
+    const speed = def.speed * (e.chillT > 0 ? e.chillMul : 1);
     if (def.ranged) {
       const d = dist(e, base);
       if (d > def.ranged.standoff || !hasLineOfSight(state, e, base, 'ground-ground'))
-        stepToward(e, base.x, base.y, Math.min(def.speed * dt, Math.max(0, d - base.r - e.r)));
+        stepToward(e, base.x, base.y, Math.min(speed * dt, Math.max(0, d - base.r - e.r)));
       continue;
     }
     if (!e.slot && dist(e, base) < base.r + 130) e.slot = claimSlot(state, e);
-    if (!e.slot) { stepToward(e, base.x, base.y, def.speed * dt); continue; }
+    if (!e.slot) { stepToward(e, base.x, base.y, speed * dt); continue; }
     const a = e.slot.i * TAU / SLOTS;
-    e.attacking = stepToward(e, base.x + Math.cos(a) * e.slot.radius, base.y + Math.sin(a) * e.slot.radius, def.speed * dt);
+    e.attacking = stepToward(e, base.x + Math.cos(a) * e.slot.radius, base.y + Math.sin(a) * e.slot.radius, speed * dt);
   }
 }
 

@@ -1,5 +1,5 @@
 // Screen-space edge arrows for off-screen enemies and the Base (portrait camera).
-import { COLORS, circle, polygon } from './shapes.js?v=mxy3x24u';
+import { COLORS, circle, polygon } from './shapes.js?v=mxypn8s5';
 
 const HUD_H = 84;
 

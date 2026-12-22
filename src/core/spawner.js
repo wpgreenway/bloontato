@@ -1,6 +1,6 @@
-import { ARENA, CAPS } from '../data/config.js?v=mxy3x24u';
-import { ENEMIES } from '../data/enemies.js?v=mxy3x24u';
-import { ROUNDS } from '../data/rounds.js?v=mxy3x24u';
+import { ARENA, CAPS } from '../data/config.js?v=mxypn8s5';
+import { ENEMIES } from '../data/enemies.js?v=mxypn8s5';
+import { ROUNDS } from '../data/rounds.js?v=mxypn8s5';
 
 export function loadRound(state) {
   const queue = [];
@@ -24,7 +24,7 @@ export function spawnEnemy(state, type, x, y) {
   const def = ENEMIES[type];
   const e = {
     id: state.nextId++, type, x, y, r: def.r, hp: def.hp, maxHp: def.hp,
-    slot: null, attacking: false, cooldown: def.ranged ? def.ranged.firstShot : 0, flashT: 0,
+    slot: null, attacking: false, burnT: 0, burnDps: 0, chillT: 0, chillMul: 1, cooldown: def.ranged ? def.ranged.firstShot : 0, flashT: 0,
   };
   state.enemies.push(e);
   return e;

@@ -1,11 +1,13 @@
 const STICK_R = 64;
 const KEYS = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+const DASH_KEYS = new Set(['Space', 'ShiftLeft', 'ShiftRight']);
 
-export function createInput(canvas) {
+// `inCombat` keeps Space from pressing a focused button mid-round.
+export function createInput(canvas, inCombat = () => false) {
   const keys = new Set();
   const stick = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
   const api = { onTap: null };
-  let down = null;
+  let down = null, dash = false;
   const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 
   canvas.addEventListener('pointerdown', e => {
@@ -30,7 +32,10 @@ export function createInput(canvas) {
   });
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
-  window.addEventListener('keydown', e => { if (KEYS[e.code]) { keys.add(KEYS[e.code]); e.preventDefault(); } });
+  window.addEventListener('keydown', e => {
+    if (KEYS[e.code]) { keys.add(KEYS[e.code]); e.preventDefault(); }
+    if (DASH_KEYS.has(e.code) && inCombat()) { if (!e.repeat) dash = true; e.preventDefault(); }
+  });
   window.addEventListener('keyup', e => keys.delete(KEYS[e.code]));
   window.addEventListener('blur', () => { keys.clear(); stick.active = false; });
 
@@ -43,8 +48,11 @@ export function createInput(canvas) {
         const dx = stick.x - stick.ox, dy = stick.y - stick.oy, m = Math.hypot(dx, dy);
         if (m > 6) { const k = Math.min(1, m / STICK_R) / m; x += dx * k; y += dy * k; }
       }
-      return { x, y };
+      const pressed = dash;
+      dash = false;
+      return { x, y, dash: pressed };
     },
-    reset() { keys.clear(); stick.active = false; down = null; },
+    pressDash() { dash = true; },
+    reset() { keys.clear(); stick.active = false; down = null; dash = false; },
   });
 }

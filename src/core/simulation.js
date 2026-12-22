@@ -1,16 +1,18 @@
-import { HERO } from '../data/config.js?v=mxy3x24u';
-import { ROUNDS } from '../data/rounds.js?v=mxy3x24u';
-import { emit } from './events.js?v=mxy3x24u';
-import { loadRound, tickSpawner } from './spawner.js?v=mxy3x24u';
-import { moveEnemies, moveHero } from './movement.js?v=mxy3x24u';
-import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxy3x24u';
-import { tickPickups } from './pickups.js?v=mxy3x24u';
+import { HERO } from '../data/config.js?v=mxypn8s5';
+import { ROUNDS } from '../data/rounds.js?v=mxypn8s5';
+import { emit } from './events.js?v=mxypn8s5';
+import { loadRound, tickSpawner } from './spawner.js?v=mxypn8s5';
+import { moveEnemies, moveHero } from './movement.js?v=mxypn8s5';
+import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxypn8s5';
+import { tickPowers, tickStatuses } from './powers.js?v=mxypn8s5';
+import { tickPickups } from './pickups.js?v=mxypn8s5';
 
 export const roundCount = () => ROUNDS.length;
 
 function beginCombat(state) {
   const h = state.hero;
-  Object.assign(h, { x: HERO.spawn.x, y: HERO.spawn.y, hp: h.maxHp, koT: 0, invulnT: 0, cooldown: 0, face: -Math.PI / 2 });
+  Object.assign(h, { x: HERO.spawn.x, y: HERO.spawn.y, hp: h.maxHp, koT: 0, invulnT: 0, dashT: 0, dashCd: 0, face: -Math.PI / 2 });
+  for (const k in h.cd) h.cd[k] = 0;
   state.shots.length = 0;
   state.bolts.length = 0;
   state.drops.length = 0;
@@ -47,7 +49,9 @@ export function tick(state, input, dt) {
   moveHero(state, input, dt);
   moveEnemies(state, dt);
   tickHero(state, dt);
+  tickPowers(state, dt);
   tickShots(state, dt);
+  tickStatuses(state, dt);
   tickEnemyAttacks(state, dt);
   tickBolts(state, dt);
   tickPickups(state, dt);

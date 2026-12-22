@@ -1,14 +1,15 @@
-import { BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxy3x24u';
-import { ENEMIES } from '../data/enemies.js?v=mxy3x24u';
-import { BLASTER } from '../data/powers.js?v=mxy3x24u';
-import { emit } from './events.js?v=mxy3x24u';
-import { dist, hasLineOfSight, moveProjectile } from './movement.js?v=mxy3x24u';
-import { killEnemy } from './pickups.js?v=mxy3x24u';
-import { loseXpOnKo } from './progression.js?v=mxy3x24u';
+import { BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxypn8s5';
+import { ENEMIES } from '../data/enemies.js?v=mxypn8s5';
+import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxypn8s5';
+import { emit } from './events.js?v=mxypn8s5';
+import { dist, hasLineOfSight, moveProjectile } from './movement.js?v=mxypn8s5';
+import { hurtEnemy } from './pickups.js?v=mxypn8s5';
+import { explodeEmber } from './powers.js?v=mxypn8s5';
+import { loseXpOnKo } from './progression.js?v=mxypn8s5';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 
-function aim(from, to, speed) {
+export function aim(from, to, speed) {
   const a = Math.atan2(to.y - from.y, to.x - from.x);
   return { x: from.x, y: from.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed };
 }
@@ -28,6 +29,7 @@ export function koHero(state) {
   h.hp = 0;
   h.koT = KO.time;
   h.invulnT = 0;
+  h.dashT = 0;
   emit(state, 'hero_ko', { x: h.x, y: h.y, xpLost: loseXpOnKo(state) });
 }
 
@@ -49,9 +51,10 @@ export function damageHero(state, amount) {
   if (h.hp <= 0) koHero(state);
 }
 
-function nearestEnemy(state, from, range) {
+export function nearestEnemy(state, from, range, skip) {
   let best = null, bd = Infinity;
   for (const e of state.enemies) {
+    if (skip?.has(e)) continue;
     const d = dist(from, e) - e.r;
     if (d <= range && d < bd) { bd = d; best = e; }
   }
@@ -66,13 +69,15 @@ export function tickHero(state, dt) {
     return;
   }
   h.invulnT = Math.max(0, h.invulnT - dt);
-  h.cooldown = Math.max(0, h.cooldown - dt);
-  if (h.cooldown > 0 || state.shots.length >= CAPS.shots) return;
-  const target = nearestEnemy(state, h, BLASTER.range);
-  if (!target) return;
-  h.cooldown = BLASTER.interval;
-  state.shots.push({ ...aim(h, target, BLASTER.speed), life: BLASTER.life, target: target.id });
+}
+
+// A homing hero projectile. kind: 'bolt' (single target) or 'ember' (splashes where it lands).
+export function fireShot(state, kind, target) {
+  if (state.shots.length >= CAPS.shots) return false;
+  const h = state.hero, spec = kind === 'ember' ? EMBER_SHOT : SHOT;
+  state.shots.push({ ...aim(h, target, spec.speed), kind, speed: spec.speed, r: spec.r, life: spec.life, target: target.id });
   emit(state, 'shot', { x: h.x, y: h.y });
+  return true;
 }
 
 export function tickShots(state, dt) {
@@ -80,18 +85,15 @@ export function tickShots(state, dt) {
     const s = state.shots[i];
     const target = state.enemies.find(e => e.id === s.target);
     if (target) {  // light homing so a shot at a live target lands
-      const v = aim(s, target, BLASTER.speed);
+      const v = aim(s, target, s.speed);
       s.vx = v.vx; s.vy = v.vy;
     }
     const alive = moveProjectile(s, dt);
-    const hit = state.enemies.find(e => dist(s, e) <= e.r + BLASTER.r);
-    if (hit) {
-      state.shots.splice(i, 1);
-      hit.hp -= BLASTER.damage;
-      hit.flashT = 0.1;
-      emit(state, 'hit', { x: hit.x, y: hit.y, amount: BLASTER.damage });
-      if (hit.hp <= 0) killEnemy(state, hit);
-    } else if (!alive) state.shots.splice(i, 1);
+    const hit = state.enemies.find(e => dist(s, e) <= e.r + s.r);
+    if (!hit && alive) continue;
+    state.shots.splice(i, 1);
+    if (s.kind === 'ember') explodeEmber(state, s.x, s.y, EMBER[state.ranks.ember]);
+    else if (hit) hurtEnemy(state, hit, BLASTER[state.ranks.blaster].damage);
   }
 }
 
@@ -108,7 +110,7 @@ export function tickEnemyAttacks(state, dt) {
   for (const e of state.enemies) {
     const def = ENEMIES[e.type];
     e.flashT = Math.max(0, e.flashT - dt);
-    e.cooldown = Math.max(0, e.cooldown - dt);
+    e.cooldown = Math.max(0, e.cooldown - dt * (e.chillT > 0 ? e.chillMul : 1));
     if (def.ranged) {
       if (e.cooldown > 0) continue;
       const r = def.ranged;

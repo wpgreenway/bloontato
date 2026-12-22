@@ -1,8 +1,9 @@
-import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=mxy3x24u';
-import { ENEMIES } from '../data/enemies.js?v=mxy3x24u';
-import { emit } from './events.js?v=mxy3x24u';
-import { addGold, addXp } from './progression.js?v=mxy3x24u';
-import { clamp, dist } from './movement.js?v=mxy3x24u';
+import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=mxypn8s5';
+import { PICKUP_R } from '../data/traits.js?v=mxypn8s5';
+import { ENEMIES } from '../data/enemies.js?v=mxypn8s5';
+import { emit } from './events.js?v=mxypn8s5';
+import { addGold, addXp } from './progression.js?v=mxypn8s5';
+import { clamp, dist } from './movement.js?v=mxypn8s5';
 
 export const isBlinking = drop => drop.t <= GOLD.blink;
 
@@ -31,11 +32,19 @@ export function killEnemy(state, e) {
   emit(state, 'enemy_die', { x: e.x, y: e.y, kind: e.type, xp: def.xp });
 }
 
+export function hurtEnemy(state, e, amount) {
+  if (e.hp <= 0) return;
+  e.hp -= amount;
+  e.flashT = 0.1;
+  emit(state, 'hit', { x: e.x, y: e.y, amount });
+  if (e.hp <= 0) killEnemy(state, e);
+}
+
 export function tickPickups(state, dt) {
   const h = state.hero;
   for (let i = state.drops.length - 1; i >= 0; i--) {
     const d = state.drops[i];
-    if (h.koT <= 0 && dist(h, d) <= HERO.pickupR + GOLD.r) {
+    if (h.koT <= 0 && dist(h, d) <= PICKUP_R[state.ranks.magnet] + GOLD.r) {
       addGold(state, d.value);
       state.drops.splice(i, 1);
       emit(state, 'gold_pickup', { x: d.x, y: d.y, value: d.value });

@@ -6,7 +6,7 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 ---
 
 ## PoC Phase 1 — Clean Modular Core & Round 1 Solo Loop
-**Status:** Built 2026-12-22; awaiting iPhone/iPad playtest
+**Status:** Built 2026-12-22; playtested on iPhone (landscape)
 
 - [x] Preserve the v1 commit `8254693` as `legacy-v1` (a branch: the tag push was refused).
 - [x] Reuse verified utilities (thumbstick, synth, dev drawer shell, storage wrappers, RNG, DPR/dt loop, touch-lock and safe-area CSS).
@@ -24,14 +24,14 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 **Playtest gate:** Is dodging while grabbing Gold fun in Round 1? Are bolts readable on a phone? Does a KO sting without feeling unfair?
 
 ## PoC Phase 2 — À La Carte XP Shop (unlocks after Round 1)
-**Status:** Not started
+**Status:** Built 2026-12-22; awaiting iPhone/iPad playtest
 
-- [ ] 2-row, 8-item between-round shop from data tables; Ranks 1–3, no respecs.
-- [ ] Powers: Blaster R2–R3, Ember Burst, Frost Ring, Chain Arc.
-- [ ] Traits: Max HP, Gold Magnet, Move Speed, Air Dash/Boost (locked at Rank 0; button appears once owned).
-- [ ] Cheap Rank 1 (20–30) vs pricier Rank 2 (55–70) and Rank 3 (110–130).
-- [ ] Compact landscape layout, `>=48px` targets, fits a small iPhone without scrolling.
-- [ ] Unlock gating comes from data.
+- [x] 2-row, 8-item between-round shop from data tables; Ranks 1–3, no respecs.
+- [x] Powers: Blaster R2–R3, Ember Burst, Frost Ring, Chain Arc.
+- [x] Traits: Max HP, Gold Magnet, Move Speed, Air Dash/Boost (locked at Rank 0; button appears once owned).
+- [x] Cheap Rank 1 (20–30) vs pricier Rank 2 (55–70) and Rank 3 (110–130).
+- [x] Compact landscape layout, `>=48px` targets, fits a small iPhone without scrolling.
+- [x] Unlock gating comes from data.
 
 **Playtest gate:** Do purchases feel different? Can you read and buy quickly on a phone? Does anything make enemies melt?
 
@@ -95,9 +95,23 @@ Frost Emitter · Rounds 6–10+ · respecs · pre-shot laser telegraphs · extra
   - *Files touched:* `src/**`, index.html, styles.css, manifest.webmanifest, README.md, CLAUDE.md (dropped the v1 warning); removed PHASE1_HANDOFF.md.
   - *Device checks / known gaps:* Not run on real iOS Safari (sound, Silent switch, safe areas, rotation, frame rate). A scripted dodging player with only the Rank 1 Blaster clears Rounds 1-3 and loses in Round 4; expected until the XP shop and Phase 4 tuning.
 
+- **2026-12-22 / PoC Phase 2:**
+  - *Planned:* À la carte XP shop: 8 items, Ranks 1-3, four powers, four traits, Air Dash button, data-driven unlock.
+  - *Actual:* Done. Catalogue in `data/shop.js`, rank stats in `data/powers.js` and `data/traits.js`, validation in `core/progression.js`, powers in `core/powers.js`. Full-screen shop (2 rows in landscape, 2 columns in portrait) replaces the between-round screen.
+  - *Chosen values:* Costs R1/R2/R3: Blaster owned/60/120, Ember 25/65/125, Frost 25/60/115, Arc 25/65/125, Max HP, Magnet and Speed 20/55/110, Dash 30/65/120 (1580 to max). Max HP 10/13/17/22. Pickup radius 22/42/62/90. Speed 260/290/320/360. Dash 0.18s at 850px/s, cooldown 3.5/2.2/2.0s, Rank 3 invulnerable.
+  - *Deviations & why:* One tap buys (no confirm); taps are ignored for 0.6s after the shop appears. Ember and Chain Arc were toned down after the first headless run cleared all 5 rounds with them most of the time. Round data unchanged.
+  - *Verified:* `node --check`; headless script (gating, costs, every power at every rank, burn/chill, traits, dash, KO, restart, full runs, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at nine landscape and portrait sizes down to 568x320 and 320x568: no console errors, scroll, clipping or overlap; Dash fired from a second finger with the thumbstick held.
+  - *Balance (scripted player, 40 seeds, clears Round 3: casual / average skill):* no purchases 0% / 3%; Blaster first 78% / 98%; Ember + Arc 90% / 93%; Frost + Ember 63% / 80%; several Rank 1s 98% / 100%; mobility first 0% / 8%; traits only 3% / 15%. Winning runs end Round 3 with about 25-50% Base HP. Most damage builds then fall in Round 4 or 5 (no Base repair until Phase 3).
+  - *Files touched:* `src/**`, index.html, styles.css, MILESTONES.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari. Scripted players are only a guide to human difficulty.
+
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*
 
 - **Date / Device:**
   - *Felt:* ...
   - *Tuned:* ...
+
+- **2026-12-22 / iPhone, landscape (Phase 1 build):**
+  - *Felt:* Plays much better than v1 and feels good. Lost at the end of Round 3 because there were no upgrades.
+  - *Tuned:* Phase 2 XP shop, aimed at making Round 3 winnable but not trivial with sensible purchases.
