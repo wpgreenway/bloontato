@@ -1,6 +1,6 @@
 // Canvas sizing: DPR fit, safe areas, landscape letterbox, portrait follow camera.
-import { ARENA } from '../data/config.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
+import { ARENA } from '../data/config.js?v=mxzbgmph';
+import { MAP } from '../data/maps.js?v=mxzbgmph';
 
 // Base tab: how far landscape may zoom in on the map's buildView.
 const BUILD_MAX_SCALE = 0.85;

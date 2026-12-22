@@ -1,12 +1,12 @@
 // Built defences in action: Zap Coil, Boom Mortar (lobbed shells) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=mxzb2s3y';
-import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
-import { PULSE, TOWERS } from '../data/defenses.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
-import { walkable } from './lanes.js?v=mxzb2s3y';
-import { emit } from './events.js?v=mxzb2s3y';
-import { dist, clamp } from './movement.js?v=mxzb2s3y';
-import { hurtEnemy } from './pickups.js?v=mxzb2s3y';
+import { ARENA, CAPS } from '../data/config.js?v=mxzbgmph';
+import { ENEMIES } from '../data/enemies.js?v=mxzbgmph';
+import { PULSE, TOWERS } from '../data/defenses.js?v=mxzbgmph';
+import { MAP } from '../data/maps.js?v=mxzbgmph';
+import { walkable } from './lanes.js?v=mxzbgmph';
+import { emit } from './events.js?v=mxzbgmph';
+import { dist, clamp } from './movement.js?v=mxzbgmph';
+import { hurtEnemy } from './pickups.js?v=mxzbgmph';
 
 // Closest enemy inside `range`.
 function nearest(state, from, range) {

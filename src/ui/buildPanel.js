@@ -1,8 +1,8 @@
 // The Base tab of the between-round shop: a see-through map view (tap tower pads, drag to scroll in portrait)
 // and a small dock of Gold purchases for whatever is selected. All validation is in core/buildings.js.
-import { BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
-import { buildTower, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse } from '../core/buildings.js?v=mxzb2s3y';
+import { BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzbgmph';
+import { MAP } from '../data/maps.js?v=mxzbgmph';
+import { buildTower, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse } from '../core/buildings.js?v=mxzbgmph';
 
 const DRAG_PX = 10, TAP_PX = 34;
 

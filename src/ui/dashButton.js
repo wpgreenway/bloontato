@@ -1,5 +1,5 @@
 // On-screen DASH button, shown only once owned. Uses pointerdown: iOS sends no `click` for a second finger.
-import { DASH_RANKS } from '../data/traits.js?v=mxzb2s3y';
+import { DASH_RANKS } from '../data/traits.js?v=mxzbgmph';
 
 export function createDashButton(press) {
   const el = document.getElementById('dash');

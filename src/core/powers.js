@@ -1,9 +1,9 @@
 // The four hero powers and the burn / chill they leave behind. All hero attacks are air-to-ground.
-import { ARC, BLASTER, EMBER, FROST } from '../data/powers.js?v=mxzb2s3y';
-import { fireShot, nearestEnemy } from './combat.js?v=mxzb2s3y';
-import { emit } from './events.js?v=mxzb2s3y';
-import { dist } from './movement.js?v=mxzb2s3y';
-import { hurtEnemy, killEnemy } from './pickups.js?v=mxzb2s3y';
+import { ARC, BLASTER, EMBER, FROST } from '../data/powers.js?v=mxzbgmph';
+import { fireShot, nearestEnemy } from './combat.js?v=mxzbgmph';
+import { emit } from './events.js?v=mxzbgmph';
+import { dist } from './movement.js?v=mxzbgmph';
+import { hurtEnemy, killEnemy } from './pickups.js?v=mxzbgmph';
 
 const FIRE = {
   blaster(state, p) {

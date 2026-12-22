@@ -1,9 +1,9 @@
-import { CAPS } from '../data/config.js?v=mxzb2s3y';
-import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
-import { pointAt } from './lanes.js?v=mxzb2s3y';
-import { emit } from './events.js?v=mxzb2s3y';
-import { isUnlocked } from './buildings.js?v=mxzb2s3y';
+import { CAPS } from '../data/config.js?v=mxzbgmph';
+import { ENEMIES } from '../data/enemies.js?v=mxzbgmph';
+import { MAP } from '../data/maps.js?v=mxzbgmph';
+import { pointAt } from './lanes.js?v=mxzbgmph';
+import { emit } from './events.js?v=mxzbgmph';
+import { isUnlocked } from './buildings.js?v=mxzbgmph';
 
 const PACK_GAP = 0.18;  // seconds between members of a pack
 const laneIndex = id => MAP.lanes.findIndex(l => l.id === id);
