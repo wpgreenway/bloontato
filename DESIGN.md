@@ -126,12 +126,12 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 - **Run length:** about 10 rounds per map.
 - **Deferred:** tower unlocks and endless mode.
 
-**First new map: the Bastion (chosen 2026-12-22 from rough sketches; positions are starting points, logical 1200×700)**
-- Base against the right edge, about (1100, 350).
-- Three wide lanes enter from the left at about y = 100, 350 and 610 and close in on the Base. Ground enemies stay in the lanes.
-- About seven tower spots, more than a run can easily fill. The two near the meeting point, about (930, 225) and (930, 480), are the strongest; others sit between lanes further out.
-- One barricade spot per lane, about halfway (x ≈ 640).
-- Main decision: defend each lane early, or mass at the meeting point. The hero covers the weakest lane. **Balance risk:** massing near the Base must not always be best.
+**First new map: the Bastion (revised after the first playtest; layout lives in `src/data/maps.js`)**
+- The map is 2000×1500, larger than the screen. The camera follows the hero in landscape and portrait; between rounds, drag to look around.
+- Base near the right edge. Three lanes enter from separate places (top edge, left edge, bottom edge), zigzag at angles, and join only close to the Base. Ground enemies stay in the lanes.
+- Eight tower spots. Six cover one lane each, well out along it, and thin it early. Two just outside the court cover two lanes each, but only once enemies are nearly at the Base.
+- One barricade spot per lane, about halfway.
+- Main decision: thin certain lanes early, or catch more of them late where they converge. The hero can't hold everything from the Base and has to fly out.
 
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
 

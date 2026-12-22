@@ -11,22 +11,22 @@ export const ROUNDS = [
     g('shooter', 1, 14, 0, ['T']), g('shooter', 1, 27, 0, ['B']),
     g('crusher', 1, 18, 0, ['M']),
   ] },
-  { hpMul: 1.2, groups: [
+  { hpMul: 1.35, groups: [
     g('runner', 6, 1, 1.3, ['T', 'M'], 3), g('runner', 6, 14, 1.2, ['M', 'B'], 3), g('runner', 5, 30, 1.0, ALL, 5),
     g('shooter', 5, 8, 7),
     g('crusher', 2, 12, 16),
   ] },
-  { hpMul: 1.3, groups: [
+  { hpMul: 1.45, groups: [
     g('runner', 10, 1, 1.0, ['T', 'B'], 5), g('runner', 8, 18, 0.9, ['M', 'T'], 4), g('runner', 7, 38, 0.8, ALL, 4),
     g('shooter', 7, 6, 7),
     g('crusher', 4, 10, 12),
   ] },
-  { hpMul: 1.4, groups: [
+  { hpMul: 1.55, groups: [
     g('runner', 12, 1, 0.95, ['T', 'M'], 4), g('runner', 12, 19, 0.85, ['M', 'B'], 4), g('runner', 12, 40, 0.9, ALL, 4),
     g('shooter', 10, 5, 6),
     g('crusher', 6, 8, 10),
   ] },
-  { hpMul: 1.6, groups: [
+  { hpMul: 1.7, groups: [
     g('runner', 14, 1, 0.85, ALL, 5), g('runner', 15, 23, 0.75, ALL, 5), g('runner', 15, 44, 0.8, ALL, 5),
     g('shooter', 12, 4, 5.5),
     g('crusher', 9, 6, 7.5),
@@ -35,12 +35,12 @@ export const ROUNDS = [
 
 // Disabled Rounds 6-7: not part of the game. tools/soak.mjs --extra appends them to check the difficulty slope.
 export const EXTRA_ROUNDS = [
-  { hpMul: 1.8, groups: [
+  { hpMul: 1.9, groups: [
     g('runner', 16, 1, 0.7, ALL, 6), g('runner', 17, 22, 0.65, ALL, 6), g('runner', 20, 42, 0.7, ALL, 5),
     g('shooter', 14, 4, 4.5),
     g('crusher', 11, 6, 6),
   ] },
-  { hpMul: 2.0, groups: [
+  { hpMul: 2.1, groups: [
     g('runner', 18, 1, 0.65, ALL, 6), g('runner', 20, 20, 0.6, ALL, 6), g('runner', 25, 42, 0.6, ALL, 5),
     g('shooter', 16, 4, 4),
     g('crusher', 13, 5, 5.5),

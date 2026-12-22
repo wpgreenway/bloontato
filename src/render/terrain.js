@@ -1,9 +1,9 @@
 // The static island, baked once per canvas size / DPR. Only the foam pulse is drawn every frame.
-import { ARENA } from '../data/config.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
-import { COURT, DEPTH, INK, LAND, PATH, LIGHT, ROCK, SHADOW, WATER } from './theme.js?v=mxzb2s3y';
-import { circle, ellipse, line, roundPoly, roundRect, TAU } from './shapes.js?v=mxzb2s3y';
-import { drawGroves } from './nature.js?v=mxzb2s3y';
+import { ARENA } from '../data/config.js?v=mxzbv7ss';
+import { MAP } from '../data/maps.js?v=mxzbv7ss';
+import { COURT, DEPTH, INK, LAND, PATH, LIGHT, ROCK, SHADOW, WATER } from './theme.js?v=mxzbv7ss';
+import { circle, ellipse, line, roundPoly, roundRect, TAU } from './shapes.js?v=mxzbv7ss';
+import { drawGroves } from './nature.js?v=mxzbv7ss';
 
 const MARGIN = 70;          // world units of sea baked round the arena
 const MAX_PIXELS = 7e6;     // keeps the bitmap well inside iOS Safari's canvas limit
@@ -41,16 +41,19 @@ function coastPoints() {
       pts.push([cx + Math.cos(a) * corner, cy + Math.sin(a) * corner]);
     }
   };
-  side(l + corner, t, r - corner, t, 20, 0, 1);  bend(r - corner, t + corner, -Math.PI / 2);
-  side(r, t + corner, r, b - corner, 11, 1, 0);  bend(r - corner, b - corner, 0);
-  side(r - corner, b, l + corner, b, 20, 0, 1);  bend(l + corner, b - corner, Math.PI / 2);
-  side(l, b - corner, l, t + corner, 11, 1, 0);  bend(l + corner, t + corner, Math.PI);
+  const across = Math.round((r - l) / 58), down = Math.round((b - t) / 58);
+  side(l + corner, t, r - corner, t, across, 0, 1);  bend(r - corner, t + corner, -Math.PI / 2);
+  side(r, t + corner, r, b - corner, down, 1, 0);  bend(r - corner, b - corner, 0);
+  side(r - corner, b, l + corner, b, across, 0, 1);  bend(l + corner, b - corner, Math.PI / 2);
+  side(l, b - corner, l, t + corner, down, 1, 0);  bend(l + corner, t + corner, Math.PI);
   return pts;
 }
 
 const COAST_PTS = coastPoints();
 const LAND_PATH = roundPoly(COAST_PTS, 30);
 // silhouette including the cliff: where the sea actually meets the island
+// how much bigger than one screen's worth of ground the map is
+const SPREAD = ARENA.w * ARENA.h / (1200 * 700);
 const SHORE_PATH = roundPoly(COAST_PTS.map(([x, y]) => [x, y > COAST.b - COAST.corner ? y + DEPTH.cliff : y]), 30);
 
 function strokePath(ctx, path, width, color) {
@@ -62,7 +65,7 @@ function sea(ctx, rand) {
   ctx.fillRect(-MARGIN, -MARGIN, ARENA.w + MARGIN * 2, ARENA.h + MARGIN * 2);
   strokePath(ctx, SHORE_PATH, 100, WATER.mid);
   strokePath(ctx, SHORE_PATH, 46, WATER.shallow);
-  for (let i = 0; i < 90; i++) {  // glints in the open water
+  for (let i = 0; i < 90 * SPREAD; i++) {  // glints in the open water
     const x = -MARGIN + rand() * (ARENA.w + MARGIN * 2), y = rand() < 0.5 ? -MARGIN + rand() * 50 : ARENA.h + 18 + rand() * 45;
     line(ctx, x, y, x + 8 + rand() * 14, y, 2, 'rgba(226,250,250,0.22)');
   }
@@ -91,23 +94,23 @@ function cliff(ctx, rand) {
 function meadow(ctx, rand) {
   ctx.fillStyle = LAND.grass; ctx.fill(LAND_PATH);
   ctx.save(); ctx.clip(LAND_PATH);
-  for (let i = 0; i < 46; i++) {  // soft sunlit patches and shade bands
+  for (let i = 0; i < 46 * SPREAD; i++) {  // soft sunlit patches and shade bands
     const x = rand() * ARENA.w, y = rand() * ARENA.h, rx = 50 + rand() * 90, ry = rx * (0.35 + rand() * 0.3);
     const color = i % 5 < 3 ? LAND.sun : LAND.shade, rot = rand() * 0.6 - 0.3;
     ctx.globalAlpha = 0.45; ellipse(ctx, x, y, rx, ry, color, null, 0, rot);
     ctx.globalAlpha = 0.6; ellipse(ctx, x - 4, y - 3, rx * 0.65, ry * 0.65, color, null, 0, rot);
   }
   ctx.globalAlpha = 1;
-  for (let i = 0; i < 3200; i++) {
+  for (let i = 0; i < 3200 * SPREAD; i++) {
     ctx.fillStyle = i % 2 ? LAND.grainDark : LAND.grainLit;
     ctx.fillRect(rand() * ARENA.w, rand() * ARENA.h, 2.2, 2.2);
   }
-  for (let i = 0; i < 150; i++) {  // two-blade tufts
+  for (let i = 0; i < 150 * SPREAD; i++) {  // two-blade tufts
     const x = 24 + rand() * (ARENA.w - 48), y = 24 + rand() * (COAST.b - 44);
     line(ctx, x, y + 3, x - 4, y - 3, 2, LAND.tuft);
     line(ctx, x, y + 3, x + 4, y - 5, 2, LAND.tuftLit);
   }
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < 22 * SPREAD; i++) {
     const x = 40 + rand() * (ARENA.w - 80), y = 36 + rand() * (COAST.b - 70);
     for (let k = 0; k < 3; k++) {
       const fx = x + rand() * 18 - 9, fy = y + rand() * 12 - 6;
@@ -126,7 +129,8 @@ function meadow(ctx, rand) {
 function lanes(ctx, rand) {
   const path = new Path2D(), width = MAP.laneHalf * 2;
   for (const { points } of MAP.lanes) {
-    path.moveTo(points[0].x - MARGIN, points[0].y);
+    const [a, b] = points, k = MARGIN / Math.hypot(b.x - a.x, b.y - a.y);  // run on past the shore
+    path.moveTo(a.x - (b.x - a.x) * k, a.y - (b.y - a.y) * k);
     for (const q of points.slice(1)) path.lineTo(q.x, q.y);
   }
   ctx.save(); ctx.clip(LAND_PATH);
@@ -188,7 +192,7 @@ export function createTerrain() {
     meadow(ctx, rand);
     lanes(ctx, rand);
     courtyard(ctx, rand);
-    drawGroves(ctx);
+    drawGroves(ctx, rand);
   }
 
   return {

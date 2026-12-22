@@ -1,17 +1,17 @@
-import { BOLT, GOLD } from '../data/config.js?v=mxzb2s3y';
-import { BLASTER } from '../data/powers.js?v=mxzb2s3y';
-import { PICKUP_R } from '../data/traits.js?v=mxzb2s3y';
-import { isBlinking } from '../core/pickups.js?v=mxzb2s3y';
-import { createViewport } from './viewport.js?v=mxzb2s3y';
-import { createDefenseArt, drawShells } from './defenses.js?v=mxzb2s3y';
-import { drawIndicators } from './indicators.js?v=mxzb2s3y';
-import { createTerrain } from './terrain.js?v=mxzb2s3y';
-import { drawBase } from './base.js?v=mxzb2s3y';
-import { drawEnemy } from './enemies.js?v=mxzb2s3y';
-import { createHeroArt } from './hero.js?v=mxzb2s3y';
-import { drawBolt, drawDrop, drawShot } from './items.js?v=mxzb2s3y';
-import { circle, ring } from './shapes.js?v=mxzb2s3y';
-import { WATER } from './theme.js?v=mxzb2s3y';
+import { BOLT, GOLD } from '../data/config.js?v=mxzbv7ss';
+import { BLASTER } from '../data/powers.js?v=mxzbv7ss';
+import { PICKUP_R } from '../data/traits.js?v=mxzbv7ss';
+import { isBlinking } from '../core/pickups.js?v=mxzbv7ss';
+import { createViewport } from './viewport.js?v=mxzbv7ss';
+import { createDefenseArt, drawShells } from './defenses.js?v=mxzbv7ss';
+import { drawIndicators } from './indicators.js?v=mxzbv7ss';
+import { createTerrain } from './terrain.js?v=mxzbv7ss';
+import { drawBase } from './base.js?v=mxzbv7ss';
+import { drawEnemy } from './enemies.js?v=mxzbv7ss';
+import { createHeroArt } from './hero.js?v=mxzbv7ss';
+import { drawBolt, drawDrop, drawShot } from './items.js?v=mxzbv7ss';
+import { circle, ring } from './shapes.js?v=mxzbv7ss';
+import { WATER } from './theme.js?v=mxzbv7ss';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');

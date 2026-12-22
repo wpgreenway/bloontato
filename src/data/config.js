@@ -1,7 +1,8 @@
-import { MAP } from './maps.js?v=mxzb2s3y';
+import { MAP } from './maps.js?v=mxzbv7ss';
 
 // Core balance values (logical px, seconds). Tune here, not in logic or render code.
-export const ARENA = { w: 1200, h: 700 };
+export const ARENA = MAP.size;          // the whole map
+export const VIEW = { w: 1200, h: 700 };  // how much of it the combat camera aims to show in landscape
 export const MAX_DT = 0.05;
 
 export const BASE = { x: MAP.base.x, y: MAP.base.y, r: 46, hp: 250, lowFrac: 0.25 };  // lowFrac: HUD warning and alarm

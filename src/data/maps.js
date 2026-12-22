@@ -1,27 +1,30 @@
-// Map layouts in logical 1200x700 coordinates. Add a map here; core, render and UI read it through MAP.
+// Map layouts in logical px. A map may be larger than the 1200x700 view; the camera follows the hero.
+// Add a map here; core, render and UI read it through MAP.
 const p = (x, y) => ({ x, y });
+const lane = (id, ...pts) => ({ id, points: pts.map(([x, y]) => p(x, y)) });
 
 export const BASTION = {
   id: 'bastion',
-  base: p(1100, 350),
-  heroSpawn: p(930, 350),  // also the revive point
+  size: { w: 2000, h: 1500 },
+  base: p(1770, 750),
+  heroSpawn: p(1580, 750),  // also the revive point
   // Ground enemies enter at the first point of a lane and never leave it (or the court round the Base).
   laneHalf: 62,
   court: 145,
+  // Far apart and zigzagging from separate entrances, joining only close to the Base.
   lanes: [
-    { id: 'T', points: [p(0, 100), p(820, 100), p(1000, 175), p(1100, 350)] },
-    { id: 'M', points: [p(0, 350), p(1100, 350)] },
-    { id: 'B', points: [p(0, 600), p(820, 600), p(1000, 525), p(1100, 350)] },
+    lane('T', [420, 0], [440, 250], [760, 370], [1040, 140], [1390, 190], [1510, 490], [1770, 750]),
+    lane('M', [0, 750], [300, 890], [620, 720], [930, 900], [1250, 750], [1770, 750]),
+    lane('B', [420, 1500], [320, 1300], [690, 1180], [960, 1390], [1360, 1320], [1510, 1010], [1770, 750]),
   ],
-  // Listed strongest first: the two at the meeting point cover the most path.
+  // The two `join` pads cover two lanes each, but only just outside the court. The rest cover one lane, earlier.
   pads: [
-    { id: 'meetN', x: 920, y: 232 }, { id: 'meetS', x: 920, y: 468 },
-    { id: 'midN', x: 710, y: 225 }, { id: 'midS', x: 710, y: 475 },
-    { id: 'outN', x: 470, y: 225 }, { id: 'outS', x: 470, y: 475 },
-    { id: 'far', x: 250, y: 475 },
+    { id: 'joinN', x: 1500, y: 650, join: true }, { id: 'joinS', x: 1500, y: 850, join: true },
+    { id: 'T2', x: 1330, y: 310 }, { id: 'B2', x: 1320, y: 1190 }, { id: 'M2', x: 930, y: 775 },
+    { id: 'T1', x: 750, y: 230 }, { id: 'B1', x: 690, y: 1310 }, { id: 'M1', x: 320, y: 760 },
   ],
-  // What the Base tab frames: every pad and the Base.
-  buildView: { x: 690, y: 350, w: 960, h: 420 },
+  // Where the Base tab first looks.
+  buildFocus: p(1300, 750),
 };
 
 export const MAP = BASTION;

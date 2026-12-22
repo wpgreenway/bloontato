@@ -1,9 +1,9 @@
-import { CAPS } from '../data/config.js?v=mxzb2s3y';
-import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
-import { pointAt } from './lanes.js?v=mxzb2s3y';
-import { emit } from './events.js?v=mxzb2s3y';
-import { isUnlocked } from './buildings.js?v=mxzb2s3y';
+import { CAPS } from '../data/config.js?v=mxzbv7ss';
+import { ENEMIES } from '../data/enemies.js?v=mxzbv7ss';
+import { MAP } from '../data/maps.js?v=mxzbv7ss';
+import { mouth } from './lanes.js?v=mxzbv7ss';
+import { emit } from './events.js?v=mxzbv7ss';
+import { isUnlocked } from './buildings.js?v=mxzbv7ss';
 
 const PACK_GAP = 0.18;  // seconds between members of a pack
 const laneIndex = id => MAP.lanes.findIndex(l => l.id === id);
@@ -31,7 +31,7 @@ export function spawnEnemy(state, type, x, y, hpMul = 1, lane = 0, side = 0) {
   const def = ENEMIES[type], hp = Math.round(def.hp * hpMul);
   const e = {
     id: state.nextId++, type, x, y, r: def.r, hp, maxHp: hp,
-    lane, side, pace: 0.9 + state.rng() * 0.2, stand: def.ranged ? def.ranged.standoff - state.rng() * 40 : 0,
+    lane, side, seg: 0, pace: 0.9 + state.rng() * 0.2, stand: def.ranged ? def.ranged.standoff - state.rng() * 40 : 0,
     slot: null, hx: 1, hy: 0, attacking: false, burnT: 0, burnDps: 0, chillT: 0, chillMul: 1, cooldown: def.ranged ? def.ranged.firstShot : 0, flashT: 0,
   };
   state.enemies.push(e);
@@ -45,8 +45,7 @@ export function tickSpawner(state, dt) {
   while (s.queue.length && s.queue[0].at <= s.t && state.enemies.length < CAPS.enemies) {
     const { type, lane } = s.queue.shift();
     const r = ENEMIES[type].r, side = state.rng() * 2 - 1;
-    const mouth = pointAt(lane, r), off = side * (MAP.laneHalf - r);
-    const x = mouth.x - mouth.dy * off, y = mouth.y + mouth.dx * off;
+    const { x, y } = mouth(lane, r, side * (MAP.laneHalf - r));
     spawnEnemy(state, type, x, y, state.rounds[state.round - 1].hpMul ?? 1, lane, side);
     emit(state, 'enemy_spawn', { x, y, kind: type });
   }

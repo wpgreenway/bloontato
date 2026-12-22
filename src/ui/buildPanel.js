@@ -1,8 +1,8 @@
-// The Base tab of the between-round shop: a see-through map view (tap tower pads, drag to scroll in portrait)
+// The Base tab of the between-round shop: a see-through map view (tap tower pads, drag to scroll)
 // and a small dock of Gold purchases for whatever is selected. All validation is in core/buildings.js.
-import { BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
-import { buildTower, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse } from '../core/buildings.js?v=mxzb2s3y';
+import { BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzbv7ss';
+import { MAP } from '../data/maps.js?v=mxzbv7ss';
+import { buildTower, maxHpOffer, pulseOffer, repairBase, repairOffer, towerOffer, upgradeBaseHp, upgradePulse } from '../core/buildings.js?v=mxzbv7ss';
 
 const DRAG_PX = 10, TAP_PX = 34;
 
@@ -15,7 +15,7 @@ function cardsFor(s, sel) {
       ({ name: TOWERS[type].name, text: TOWERS[type].text, offer: towerOffer(s, sel.id, type), buy: () => buildTower(s, sel.id, type) })) };
   }
   const pulse = PULSE.ranks[s.pulseRank + 1];
-  return { title: 'Base · tap a tower pad', cards: [
+  return { title: 'Base · tap a pad, drag to look', cards: [
     { name: 'Repair', text: `+${REPAIR.amount} Base HP`, offer: repairOffer(s), label: s.base.hp >= s.base.maxHp ? 'FULL' : null, buy: () => repairBase(s) },
     { name: 'Max HP', text: `Base HP +${BASE_HP.bonus}`, offer: maxHpOffer(s), buy: () => upgradeBaseHp(s) },
     { name: s.pulseRank ? 'Pulse II' : 'Pulse', text: pulse ? 'Base pushes foes back' : 'Fully upgraded', offer: pulseOffer(s), buy: () => upgradePulse(s) },
@@ -33,8 +33,7 @@ export function createBuildPanel(root, { getState, toWorld, armed }) {
   const slots = [...root.querySelectorAll('.card')].map(el => ({
     el, name: el.querySelector('.c-name'), text: el.querySelector('.c-text'), cost: el.querySelector('.c-cost'), key: '',
   }));
-  // start on the Base end of the map, where the strongest pads are
-  const home = () => ({ x: MAP.base.x - 170, y: MAP.base.y });
+  const home = () => ({ ...MAP.buildFocus });
   let sel = null, cam = home(), cards = [], drag = null, headKey = '';
 
   root.querySelector('.b-dock').addEventListener('click', e => {

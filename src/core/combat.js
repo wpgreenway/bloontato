@@ -1,11 +1,11 @@
-import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxzb2s3y';
-import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
-import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxzb2s3y';
-import { emit } from './events.js?v=mxzb2s3y';
-import { dist, moveProjectile } from './movement.js?v=mxzb2s3y';
-import { hurtEnemy } from './pickups.js?v=mxzb2s3y';
-import { explodeEmber } from './powers.js?v=mxzb2s3y';
-import { loseXpOnKo } from './progression.js?v=mxzb2s3y';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxzbv7ss';
+import { ENEMIES } from '../data/enemies.js?v=mxzbv7ss';
+import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxzbv7ss';
+import { emit } from './events.js?v=mxzbv7ss';
+import { dist, moveProjectile } from './movement.js?v=mxzbv7ss';
+import { hurtEnemy } from './pickups.js?v=mxzbv7ss';
+import { explodeEmber } from './powers.js?v=mxzbv7ss';
+import { loseXpOnKo } from './progression.js?v=mxzbv7ss';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 

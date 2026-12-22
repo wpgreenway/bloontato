@@ -1,12 +1,12 @@
 // Built defences in action: Zap Coil, Boom Mortar (lobbed shells) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=mxzb2s3y';
-import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
-import { PULSE, TOWERS } from '../data/defenses.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
-import { walkable } from './lanes.js?v=mxzb2s3y';
-import { emit } from './events.js?v=mxzb2s3y';
-import { dist, clamp } from './movement.js?v=mxzb2s3y';
-import { hurtEnemy } from './pickups.js?v=mxzb2s3y';
+import { ARENA, CAPS } from '../data/config.js?v=mxzbv7ss';
+import { ENEMIES } from '../data/enemies.js?v=mxzbv7ss';
+import { PULSE, TOWERS } from '../data/defenses.js?v=mxzbv7ss';
+import { MAP } from '../data/maps.js?v=mxzbv7ss';
+import { project, walkable } from './lanes.js?v=mxzbv7ss';
+import { emit } from './events.js?v=mxzbv7ss';
+import { dist, clamp } from './movement.js?v=mxzbv7ss';
+import { hurtEnemy } from './pickups.js?v=mxzbv7ss';
 
 // Closest enemy inside `range`.
 function nearest(state, from, range) {
@@ -64,6 +64,7 @@ function knockBack(state, e, amount) {
     const to = { x: clamp(e.x + Math.cos(a) * amount * k, e.r, ARENA.w - e.r), y: clamp(e.y + Math.sin(a) * amount * k, e.r, ARENA.h - e.r) };
     if (!walkable(e.lane, to, e.r)) continue;
     e.x = to.x; e.y = to.y;
+    e.seg = project(e.lane, e).seg;  // it may be back before a bend
     return;
   }
 }

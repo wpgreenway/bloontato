@@ -196,6 +196,15 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Files touched:* `src/{core,data,render,ui}`, tools/soak.mjs, index.html, DESIGN.md, MILESTONES.md.
   - *Device checks / known gaps:* Not run on real iOS Safari. In phone landscape the HUD pills overlap the top edge of the top lane. Frame time with a full swarm not measured on a device. `CLAUDE.md` still describes walls (updated in Phase 2).
 
+- **2026-12-22 / V2 Phase 1 rework after playtest:**
+  - *Planned:* Map larger than the screen, separate angled zigzag lanes, a real tower choice, and no winning from the Base.
+  - *Actual:* Done. Map 2000x1500 with a following camera in both orientations and off-screen markers in landscape. Lanes enter from the top, left and bottom edges and join near the Base. Eight pads: six cover one lane, two by the Base cover two. Enemies now walk corner by corner (the old look-ahead steering could freeze on a sharp bend). Scenery scattered from a seed. Base tab is zoomed out and drags in both orientations.
+  - *Tuning:* Enemy speed x1.2 (Runner 115, Crusher 48, Shooter 72) for the longer routes. Enemy HP per round x1.0 / 1.35 / 1.45 / 1.55 / 1.7.
+  - *Soak (300 seeds, % winning):* lazy 21, casual 54, careful 100, camper (careful skill, never leaves the Base) 25. Building lane pads first: casual 48, camper 19.
+  - *Verified:* `node --check`; headless checks (all lanes and enemy types under Pulse knockback: none off the lane, stuck or inside the Base; unlocks, purchases, KO, despawn, skip to win, reset, no NaN); Chromium touch emulation at 844x390, 390x844, 1180x820 with no errors.
+  - *Files touched:* `src/{core,data,render,ui}`, tools/soak.mjs, index.html, DESIGN.md, CLAUDE.md, MILESTONES.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari; scrolling and frame rate on the larger map need a device. Rounds run longer.
+
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*
 
@@ -218,3 +227,7 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - **2026-12-22 / Phase 4 build:**
   - *Felt:* Won all 5 rounds. Repaired the Base once, with one Zap Coil and one Boom Mortar. Wants towers to matter more, with the hero as their aide after the early rounds (see Direction After the PoC).
   - *Tuned:* Nothing. PoC phases closed; UI refinement is next.
+
+- **2026-12-22 / V2 Phase 1 build:**
+  - *Felt:* The hero can still sit by the Base; lanes are so close that the hero and one tower each cover two. Lanes are just three straight lines. The map need not fit one landscape screen.
+  - *Tuned:* See the V2 Phase 1 rework entry.

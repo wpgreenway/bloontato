@@ -1,9 +1,9 @@
-// Canvas sizing: DPR fit, safe areas, landscape letterbox, portrait follow camera.
-import { ARENA } from '../data/config.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
+// Canvas sizing: DPR fit, safe areas, and a camera that follows the hero over maps larger than the screen.
+import { ARENA, VIEW } from '../data/config.js?v=mxzbv7ss';
+import { MAP } from '../data/maps.js?v=mxzbv7ss';
 
-// Base tab: how far landscape may zoom in on the map's buildView.
-const BUILD_MAX_SCALE = 0.85;
+// Base tab: zoomed out to show much of the map at once; drag to see the rest.
+const BUILD_SCALE = 0.36;
 const PORTRAIT_MIN_VIEW = 480, PORTRAIT_MAX_VIEW = 560, PORTRAIT_HEIGHT_FRAC = 0.7;
 
 export function createViewport(canvas) {
@@ -25,7 +25,7 @@ export function createViewport(canvas) {
     v.portrait = v.H > v.W;
     v.scale = v.combatScale = v.portrait
       ? Math.min(Math.max(v.W / PORTRAIT_MAX_VIEW, v.H * PORTRAIT_HEIGHT_FRAC / ARENA.h), v.W / PORTRAIT_MIN_VIEW)
-      : Math.min(v.W / ARENA.w, v.H / ARENA.h);
+      : Math.min(v.W / VIEW.w, v.H / VIEW.h);
     v.cam.x = -1;
   }
 
@@ -39,25 +39,14 @@ export function createViewport(canvas) {
   // Called every frame: iOS can report the new size late after rotation, so compare instead of trusting events.
   // `build` = { rect, cam } while the Base tab shows the map inside `rect`.
   function fitBuild({ rect, cam }) {
-    if (v.portrait) {
-      v.scale = v.combatScale;
-      const within = (lo, size, world, at) => (world * v.scale <= size ? lo + (size - world * v.scale) / 2
-        : Math.min(lo, Math.max(lo + size - world * v.scale, lo + size / 2 - at * v.scale)));
-      v.ox = within(rect.l, rect.w, ARENA.w, cam.x);
-      v.oy = within(rect.t, rect.h, ARENA.h, cam.y);
-      // hand the clamped position back so a drag past the edge doesn't pile up
-      cam.x = (rect.l + rect.w / 2 - v.ox) / v.scale;
-      cam.y = (rect.t + rect.h / 2 - v.oy) / v.scale;
-    } else {
-      const whole = Math.min(rect.w / ARENA.w, rect.h / ARENA.h);
-      const f = MAP.buildView;
-      v.scale = Math.max(whole, Math.min(BUILD_MAX_SCALE, rect.w / f.w, rect.h / f.h));
-      // centre on the pads, without scrolling past an edge of the arena
-      const along = (lo, size, world, at) => (world * v.scale <= size ? lo + (size - world * v.scale) / 2
-        : Math.min(lo, Math.max(lo + size - world * v.scale, lo + size / 2 - at * v.scale)));
-      v.ox = along(rect.l, rect.w, ARENA.w, f.x);
-      v.oy = along(rect.t, rect.h, ARENA.h, f.y);
-    }
+    v.scale = Math.max(BUILD_SCALE, Math.min(rect.w / ARENA.w, rect.h / ARENA.h));
+    const within = (lo, size, world, at) => (world * v.scale <= size ? lo + (size - world * v.scale) / 2
+      : Math.min(lo, Math.max(lo + size - world * v.scale, lo + size / 2 - at * v.scale)));
+    v.ox = within(rect.l, rect.w, ARENA.w, cam.x);
+    v.oy = within(rect.t, rect.h, ARENA.h, cam.y);
+    // hand the clamped position back so a drag past the edge doesn't pile up
+    cam.x = (rect.l + rect.w / 2 - v.ox) / v.scale;
+    cam.y = (rect.t + rect.h / 2 - v.oy) / v.scale;
   }
 
   v.toWorld = (x, y) => ({ x: (x - v.ox) / v.scale, y: (y - v.oy) / v.scale, scale: v.scale });
@@ -66,16 +55,11 @@ export function createViewport(canvas) {
     if (canvas.clientWidth !== v.W || canvas.clientHeight !== v.H || Math.min(window.devicePixelRatio || 1, 2) !== v.dpr) resize();
     v.scale = v.combatScale;
     if (build?.rect.w > 0 && build.rect.h > 0) { v.cam.x = -1; fitBuild(build); return; }
-    if (v.portrait) {
-      const c = v.cam;
-      if (c.x < 0) { c.x = focus.x; c.y = focus.y; }
-      else { c.x += (focus.x - c.x) * 0.15; c.y += (focus.y - c.y) * 0.15; }
-      v.ox = axis(v.W, ARENA.w, c.x, 0, 0);
-      v.oy = axis(v.H, ARENA.h, c.y, v.safe.t + 90, v.safe.b);  // room to scroll clear of the HUD
-    } else {
-      v.ox = (v.W - ARENA.w * v.scale) / 2;
-      v.oy = (v.H - ARENA.h * v.scale) / 2;
-    }
+    const c = v.cam;
+    if (c.x < 0) { c.x = focus.x; c.y = focus.y; }
+    else { c.x += (focus.x - c.x) * 0.15; c.y += (focus.y - c.y) * 0.15; }
+    v.ox = axis(v.W, ARENA.w, c.x, 0, 0);
+    v.oy = axis(v.H, ARENA.h, c.y, v.safe.t + (v.portrait ? 90 : 50), v.safe.b);  // room to scroll clear of the HUD
   };
   resize();
   return v;

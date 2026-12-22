@@ -1,6 +1,8 @@
 // Pines and shrubs for the baked terrain, kept clear of the lanes, the court and the tower spots.
-import { NATURE, SHADOW } from './theme.js?v=mxzb2s3y';
-import { circle, ellipse, rimLight, roundPoly, solid } from './shapes.js?v=mxzb2s3y';
+import { MAP } from '../data/maps.js?v=mxzbv7ss';
+import { project } from '../core/lanes.js?v=mxzbv7ss';
+import { NATURE, SHADOW } from './theme.js?v=mxzbv7ss';
+import { circle, ellipse, rimLight, roundPoly, solid } from './shapes.js?v=mxzbv7ss';
 
 function pine(ctx, x, y, s) {
   ellipse(ctx, x + 11 * s, y + 9 * s, 19 * s, 10 * s, SHADOW.fill);
@@ -23,16 +25,23 @@ function shrub(ctx, x, y, r) {
   }
 }
 
-// [kind, x, y, scale]: the far corners, then clumps in the gaps between lanes
-const SCENERY = [
-  ['pine', 1154, 52, 1], ['pine', 1118, 46, 0.75], ['shrub', 1084, 38, 9], ['pine', 1158, 92, 0.8], ['shrub', 1128, 78, 10],
-  ['pine', 1154, 636, 1], ['pine', 1116, 644, 0.75], ['shrub', 1082, 650, 9], ['pine', 1158, 594, 0.8], ['shrub', 1128, 606, 10],
-  ['pine', 52, 232, 0.85], ['shrub', 88, 236, 10], ['shrub', 130, 224, 8],
-  ['pine', 54, 482, 0.85], ['shrub', 92, 486, 10], ['shrub', 140, 470, 8],
-  ['shrub', 340, 222, 8], ['shrub', 590, 228, 9], ['shrub', 368, 478, 9], ['shrub', 590, 472, 8], ['shrub', 824, 214, 8], ['shrub', 824, 488, 8],
-];
+// Clumps of pines and shrubs scattered over the open ground. `rand` is seeded, so the map always looks the same.
+function open(x, y) {
+  return MAP.lanes.every((_, i) => project(i, { x, y }).d > MAP.laneHalf + 34)
+    && MAP.pads.every(p => Math.hypot(p.x - x, p.y - y) > 66)
+    && Math.hypot(MAP.base.x - x, MAP.base.y - y) > MAP.court + 40;
+}
 
-export function drawGroves(ctx) {
-  const items = SCENERY.map(([kind, x, y, s]) => ({ kind, x, y, s })).sort((a, b) => a.y - b.y);
-  for (const i of items) (i.kind === 'pine' ? pine : shrub)(ctx, i.x, i.y, i.s);
+export function drawGroves(ctx, rand) {
+  const { w, h } = MAP.size, items = [];
+  for (let n = 0; n < 130; n++) {
+    const x = 40 + rand() * (w - 80), y = 40 + rand() * (h - 100), big = rand() < 0.45;
+    for (let k = 0; k < (big ? 3 : 2); k++) {
+      const px = x + rand() * 70 - 35, py = y + rand() * 44 - 22;
+      if (px < 30 || px > w - 30 || py < 40 || py > h - 55 || !open(px, py)) continue;
+      items.push(big && k < 2 ? { draw: pine, x: px, y: py, s: 0.7 + rand() * 0.35 } : { draw: shrub, x: px, y: py, s: 7 + rand() * 4 });
+    }
+  }
+  items.sort((a, b) => a.y - b.y);
+  for (const i of items) i.draw(ctx, i.x, i.y, i.s);
 }

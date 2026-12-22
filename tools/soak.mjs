@@ -34,6 +34,8 @@ export const POLICIES = {
   casual:  { react: 0.40, dodge: 0.55, wobble: 0.35, goldReach: 260, spend: 'simple' },
   // Dodges well, fetches Gold, builds towers first and repairs when hurt.
   careful: { react: 0.18, dodge: 0.90, wobble: 0.10, goldReach: 450, spend: 'smart' },
+  // Plays as well as `careful` but never leaves the Base. It should not be able to win this way.
+  camper:  { react: 0.18, dodge: 0.90, wobble: 0.10, goldReach: 220, spend: 'smart', post: true },
 };
 
 const XP_PLAN = ['ember', 'blaster', 'arc', 'maxHp', 'blaster', 'ember', 'frost', 'arc', 'speed', 'magnet', 'ember', 'arc'];
@@ -53,11 +55,11 @@ function shop(state, policy, rng) {
   }
   // Gold
   const pads = () => MAP.pads.filter(p => !state.towers[p.id]);
-  // `lazy` picks any pad; the others fill the strongest first (--pads far reverses that, to test massing at the Base).
+  // `lazy` picks any pad; the others fill the strongest first (--pads lanes builds out along the lanes before the two pads by the Base).
   const tower = type => {
     const free = pads();
     if (!free.length) return false;
-    const pad = policy.spend === 'random' ? pick(free) : opt('pads', 'near') === 'far' ? free.at(-1) : free[0];
+    const pad = policy.spend === 'random' ? pick(free) : (opt('pads', 'join') === 'lanes' && free.find(p => !p.join)) || free[0];
     return B.buildTower(state, pad.id, type);
   };
   const hurt = () => state.base.hp / state.base.maxHp;
@@ -120,7 +122,7 @@ function decide(state, policy, memory, rng) {
       if (gap < near && gap / speed < d.t) { near = gap; coin = d; }
     }
     if (coin && (best > 1 || near < 90)) dir = toward(coin);
-    else if (threat) dir = toward(threat, BLASTER[state.ranks.blaster].range * 0.75);
+    else if (threat && !policy.post) dir = toward(threat, BLASTER[state.ranks.blaster].range * 0.75);
     else dir = toward(MAP.heroSpawn, 20);
   }
   const a = (rng() - 0.5) * 2 * policy.wobble, c = Math.cos(a), s = Math.sin(a);

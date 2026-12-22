@@ -1,9 +1,9 @@
-import { ARENA, HERO } from '../data/config.js?v=mxzb2s3y';
-import { emit } from './events.js?v=mxzb2s3y';
-import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzb2s3y';
-import { ENEMIES } from '../data/enemies.js?v=mxzb2s3y';
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
-import { confine, pointAt, project, walkable } from './lanes.js?v=mxzb2s3y';
+import { ARENA, HERO } from '../data/config.js?v=mxzbv7ss';
+import { emit } from './events.js?v=mxzbv7ss';
+import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzbv7ss';
+import { ENEMIES } from '../data/enemies.js?v=mxzbv7ss';
+import { MAP } from '../data/maps.js?v=mxzbv7ss';
+import { confine, corner, turned, walkable } from './lanes.js?v=mxzbv7ss';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -84,12 +84,13 @@ function takeSlot(state, e, step) {
   return Math.abs(off) <= step / d && Math.abs(e.slot.radius - d) <= step;
 }
 
-// Walk down the lane towards a point a little ahead, weaving about a preferred place across its width.
-const LOOK = 60, WEAVE = 0.3, WEAVE_RATE = 0.8;
+// Walk the lane bend by bend, weaving about a preferred place across its width.
+const WEAVE = 0.3, WEAVE_RATE = 0.8;
 function march(state, e, step) {
-  const q = project(e.lane, e), p = pointAt(e.lane, q.s + LOOK);
+  while (turned(e.lane, e.seg, e)) e.seg++;
   const off = clamp(e.side + WEAVE * Math.sin(state.time * WEAVE_RATE + e.id), -1, 1) * (MAP.laneHalf - e.r);
-  stepToward(e, p.x - p.dy * off, p.y + p.dx * off, step);
+  const to = corner(e.lane, e.seg, off);
+  stepToward(e, to.x, to.y, step);
   confine(e.lane, e);
 }
 

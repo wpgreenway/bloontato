@@ -1,7 +1,7 @@
-import { BASE, HERO } from '../data/config.js?v=mxzb2s3y';
-import { ROUNDS } from '../data/rounds.js?v=mxzb2s3y';
-import { SHOP } from '../data/shop.js?v=mxzb2s3y';
-import { makeRng } from './rng.js?v=mxzb2s3y';
+import { BASE, HERO } from '../data/config.js?v=mxzbv7ss';
+import { ROUNDS } from '../data/rounds.js?v=mxzbv7ss';
+import { SHOP } from '../data/shop.js?v=mxzbv7ss';
+import { makeRng } from './rng.js?v=mxzbv7ss';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 // `rounds` is the run's round list; only the balance soak passes anything but the default.

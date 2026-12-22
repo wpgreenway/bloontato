@@ -58,7 +58,7 @@ Split a module (e.g. wall routing out of `movement.js`) before it passes the lin
 ## 3. iPhone / iPad Safari Rules
 - `viewport-fit=cover`; honor `env(safe-area-inset-*)`.
 - `touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;` on the game container, canvas and controls.
-- DPR = `Math.min(window.devicePixelRatio || 1, 2)`; scale the logical `1200 × 700` uniformly.
+- DPR = `Math.min(window.devicePixelRatio || 1, 2)`; scale uniformly from a `1200 × 700` view; maps may be larger, with a camera that follows the hero.
 - `dt = Math.min(rawDt, 0.05)`.
 - Pause on `visibilitychange` when hidden.
 - Every button and shop item **at least `48×48 px`**, including the compact landscape layout.

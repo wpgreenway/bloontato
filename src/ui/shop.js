@@ -1,9 +1,9 @@
 // Between-round shop: header with tabs, the XP grid (Hero) and the Gold build view (Base).
 // Cards are built once; only changed values are written. Purchases go through core.
-import { MAX_RANK, SHOP } from '../data/shop.js?v=mxzb2s3y';
-import { buyRank, nextCost, shopOpen } from '../core/progression.js?v=mxzb2s3y';
-import { buildOpen } from '../core/buildings.js?v=mxzb2s3y';
-import { createBuildPanel } from './buildPanel.js?v=mxzb2s3y';
+import { MAX_RANK, SHOP } from '../data/shop.js?v=mxzbv7ss';
+import { buyRank, nextCost, shopOpen } from '../core/progression.js?v=mxzbv7ss';
+import { buildOpen } from '../core/buildings.js?v=mxzbv7ss';
+import { createBuildPanel } from './buildPanel.js?v=mxzbv7ss';
 
 const ARM_MS = 600;  // purchases can't be undone: ignore taps right after the shop appears
 

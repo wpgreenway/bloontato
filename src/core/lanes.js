@@ -1,36 +1,45 @@
 // Lane geometry: where ground enemies may walk. One walkable() test serves movement, separation and knockback.
-import { MAP } from '../data/maps.js?v=mxzb2s3y';
+import { MAP } from '../data/maps.js?v=mxzbv7ss';
 
 const EPS = 0.5;
 
-const PATHS = MAP.lanes.map(lane => {
-  const segs = [];
-  let length = 0;
-  for (let i = 1; i < lane.points.length; i++) {
-    const a = lane.points[i - 1], b = lane.points[i], len = Math.hypot(b.x - a.x, b.y - a.y);
-    segs.push({ a, b, len, at: length, dx: (b.x - a.x) / len, dy: (b.y - a.y) / len });
-    length += len;
-  }
-  return { segs, length };
-});
+const PATHS = MAP.lanes.map(({ points }) => points.slice(1).map((b, i) => {
+  const a = points[i], len = Math.hypot(b.x - a.x, b.y - a.y);
+  return { a, b, len, dx: (b.x - a.x) / len, dy: (b.y - a.y) / len };
+}));
 
-// Closest point of a lane's centre line to p: { x, y, d: distance from p, s: distance along the lane }.
+// Closest point of a lane's centre line to p: distance `d` from p and which segment it is on.
 export function project(lane, p) {
   let best = null;
-  for (const g of PATHS[lane].segs) {
+  PATHS[lane].forEach((g, seg) => {
     const t = Math.max(0, Math.min(g.len, (p.x - g.a.x) * g.dx + (p.y - g.a.y) * g.dy));
     const x = g.a.x + g.dx * t, y = g.a.y + g.dy * t, d = Math.hypot(p.x - x, p.y - y);
-    if (!best || d < best.d) best = { x, y, d, s: g.at + t };
-  }
+    if (!best || d < best.d) best = { x, y, d, seg };
+  });
   return best;
 }
 
-// Centre-line point `s` along a lane, with the direction of travel there.
-export function pointAt(lane, s) {
-  const { segs, length } = PATHS[lane];
-  const along = Math.max(0, Math.min(length, s));
-  const g = segs.find(seg => along <= seg.at + seg.len) ?? segs.at(-1);
-  return { x: g.a.x + g.dx * (along - g.at), y: g.a.y + g.dy * (along - g.at), dx: g.dx, dy: g.dy };
+// Where to walk to on segment `seg`, keeping `off` to one side: the end of the segment, mitred at bends.
+export function corner(lane, seg, off) {
+  const g = PATHS[lane][seg], next = PATHS[lane][seg + 1];
+  let nx = -g.dy, ny = g.dx;
+  if (next) {
+    const k = 1 + g.dx * next.dx + g.dy * next.dy;
+    nx = (nx - next.dy) / k; ny = (ny + next.dx) / k;
+  }
+  return { x: g.b.x + nx * off, y: g.b.y + ny * off };
+}
+
+// Has p walked past the bend at the end of segment `seg`? (The last segment has none.)
+export function turned(lane, seg, p) {
+  const g = PATHS[lane][seg], next = PATHS[lane][seg + 1];
+  return !!next && (p.x - g.b.x) * (g.dx + next.dx) + (p.y - g.b.y) * (g.dy + next.dy) >= -1;
+}
+
+// The point just inside the lane's entrance, `off` to one side.
+export function mouth(lane, inset, off) {
+  const g = PATHS[lane][0];
+  return { x: g.a.x + g.dx * inset - g.dy * off, y: g.a.y + g.dy * inset + g.dx * off };
 }
 
 const inCourt = (p, r) => Math.hypot(p.x - MAP.base.x, p.y - MAP.base.y) <= MAP.court - r + EPS;

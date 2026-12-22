@@ -1,13 +1,12 @@
-// Screen-space edge arrows for off-screen enemies and the Base (portrait camera).
-import { enemyShape } from './enemies.js?v=mxzb2s3y';
-import { circle, ngon, roundPoly, solid } from './shapes.js?v=mxzb2s3y';
-import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=mxzb2s3y';
+// Screen-space edge arrows for off-screen enemies and the Base.
+import { enemyShape } from './enemies.js?v=mxzbv7ss';
+import { circle, ngon, roundPoly, solid } from './shapes.js?v=mxzbv7ss';
+import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=mxzbv7ss';
 
 const HUD_H = 84;
 const THREAT = ['crusher', 'breaker', 'shooter', 'runner'];  // most dangerous first
 
 export function drawIndicators(ctx, view, state, t) {
-  if (!view.portrait) return;
   const x0 = view.safe.l + 16, x1 = view.W - view.safe.r - 16;
   const y0 = view.safe.t + HUD_H + 16, y1 = view.H - view.safe.b - 16;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
