@@ -77,7 +77,7 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 **Playtest gate:** Does it feel like a swarm, not a line? Is where to put a tower a real choice? Is flying between lanes fun?
 
 ### V2 Phase 2: Barricades and the slowing tower
-**Status:** Built 2026-12-23; awaiting playtest
+**Status:** Built 2026-12-23; playtested and accepted
 - [x] One barricade spot per lane: slows, takes damage, repair or rebuy with Gold.
 - [x] Third tower that slows enemies (Tar Pot).
 - [x] Wall-Breakers return as barricade breakers.
@@ -258,3 +258,7 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - **2026-12-23 / Second tuning pass (device):**
   - *Felt:* The early Zap Coil being an automatic buy is fine as a tutorial step. The two closest pads may still be overpowered; fine for now, to be thought through separately. Round length is much better.
   - *Tuned:* Nothing. XP balance waits for the Phase 3 hero shop rework.
+
+- **2026-12-23 / V2 Phase 2 build (device):**
+  - *Felt:* All feels pretty good to play. No other immediate feedback.
+  - *Tuned:* Nothing.
