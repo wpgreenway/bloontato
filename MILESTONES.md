@@ -102,14 +102,31 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 
 **Playtest gate:** Do runs build differently? Is each store a real choice?
 
-### V2 Phase 5: 10-round run
+### V2 Phase 5: Outposts, coins and lane preview
+**Status:** Not started
+- [ ] One outpost per lane that holds enemies, pays Gold if it survives and can be rebuilt (position, HP, income and price agreed first).
+- [ ] Remove barricades; Wall-Breakers target outposts. Update `CLAUDE.md` §2 and §6.
+- [ ] Coins stay until a short countdown after the last enemy dies.
+- [ ] Lane preview between rounds.
+- [ ] Soak player: towers alone against towers plus hero.
+
+**Playtest gate:** Is leaving the Base worth it and fun? Is choosing what to defend or rebuild a real decision?
+
+### V2 Phase 6: Hero support and mid-round events
+**Status:** Not started
+- [ ] Retune the Blaster and store toward support; rework Courier.
+- [ ] Mid-round events with a warning (list agreed first).
+
+**Playtest gate:** Do towers do the main work while the hero decides close rounds? Do events feel fair and unpredictable?
+
+### V2 Phase 7: 10-round run
 **Status:** Not started
 - [ ] Rounds 6–10, with pacing and escalation across all 10.
 - [ ] Balance with the soak players and a real run.
 
 **Playtest gate:** Can a careful player win? Does a careless one struggle? Is the run length right?
 
-### V2 Phase 6: UI refinement and device QA
+### V2 Phase 8: UI refinement and device QA
 **Status:** Not started
 - [ ] HUD and menus to match the diorama style (scope to be agreed).
 - [ ] iPhone/iPad Safari QA: sound unlock, Silent switch, safe areas, 60 fps, touch targets.
@@ -257,6 +274,10 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Verified:* `node --check`; Chromium touch emulation at 844x390, 667x375, 568x320, 390x844, 320x568, 1180x820, title through win screen: no errors, clipping or overlap.
   - *Device checks / known gaps:* Not run on real iOS Safari. Frame rate with the backdrop blur not measured on a device. Defeat screen not captured (same layout as the win screen).
 
+- **2026-12-23 / Outposts and hero support planning:**
+  - *Actual:* Docs only. Recorded the direction in DESIGN.md §10; added V2 Phases 5-6 and moved the 10-round run and UI QA to Phases 7-8.
+  - *Files touched:* DESIGN.md, MILESTONES.md.
+
 ## Playtest & Tuning Log
 *(Latest entry is at the end.)*
 *(After each playtest: date, device, what felt off, what changed.)*
@@ -300,3 +321,7 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - **2026-12-23 / V2 Phase 3 build:**
   - *Felt:* The hero's upgrade choices are too obvious: no reason to take flight speed or gold pickup while damage is on offer. Towers will be hard to balance until this is reworked. Wants a different build each run.
   - *Tuned:* Nothing. Decided on a refreshing store (new V2 Phase 4).
+
+- **2026-12-23 / V2 Phase 4 build:**
+  - *Felt:* Visuals look good and smooth, and the skills on sale make sense. Still a little too easy and predictable: converging lanes make staying near the Base tempting, especially with Courier. Wants a Steam-game feel on iPhone/iPad.
+  - *Tuned:* Nothing. Planned outposts and hero support (V2 Phases 5-6).

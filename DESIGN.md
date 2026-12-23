@@ -158,6 +158,20 @@ Why: in the fixed shop the best buys were obvious. Each run should build differe
 | Economy | Prospector | 45 | 2 | Wider grab; collected coins worth 50 / 100% more (not tower kills) |
 | Economy | Field Medic | 25 | 3 | Every 5 coins collected repairs the Base 5 / 10 / 15 HP |
 
+**Outposts and hero support (agreed 2026-12-23, not built; replaces barricades, and the Gold despawn in §4)**
+
+Why: the lanes meet at the Base, so staying home is the best play, and each round asks the same question.
+
+- **Planning comes first.** Towers are the primary damage and the hero is real-time support. Target: each round is just a little too hard for towers alone.
+- **One outpost per lane**, part way out. While it stands, enemies stop to attack it, and it pays Gold at round end. Once it falls, enemies walk through to the Base and it pays nothing that round. Rebuilding costs Gold and is optional, so a lane can be left open.
+- **Outposts replace barricades.**
+- **Coins no longer despawn during combat.** A short countdown after the last enemy dies (about 6s **(default)**) is the last chance to collect.
+- **Lane preview:** before a round, each lane shows a rough strength and the enemy types **(default)**.
+- **Hero tuned for support:** the Blaster finishes off leaks but cannot hold a lane alone, store weapons lean toward control, and Courier no longer rewards camping a tower cluster **(default)**.
+- **Mid-round events (later phase, default):** towers answer what the preview shows, the hero answers what it doesn't. Each event gives a few seconds' warning and can be handled by flying there, whatever was built. Candidates: a flank party entering behind an outpost, a sapper heading for a tower, a fleeing Gold carrier, a surge in one lane.
+
+Still open: the outpost's position, HP, income and rebuild price; whether outposts later come in types (mine, beacon, barracks).
+
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
 
 **Open questions**
