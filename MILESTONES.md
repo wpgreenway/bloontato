@@ -95,14 +95,21 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 
 **Playtest gate:** After the early rounds, do towers do the main work while the hero still matters?
 
-### V2 Phase 4: 10-round run
+### V2 Phase 4: Hero store
+**Status:** Not started; direction agreed 2026-12-23, items and rules still to be agreed
+- [ ] Replace the fixed hero shop with a store that offers a changing set of powers, weapons and passives, so each run builds differently.
+- [ ] Balance towers against the new hero (no further tower tuning before this).
+
+**Playtest gate:** Do runs build differently? Is each store a real choice?
+
+### V2 Phase 5: 10-round run
 **Status:** Not started
 - [ ] Rounds 6–10, with pacing and escalation across all 10.
 - [ ] Balance with the soak players and a real run.
 
 **Playtest gate:** Can a careful player win? Does a careless one struggle? Is the run length right?
 
-### V2 Phase 5: UI refinement and device QA
+### V2 Phase 6: UI refinement and device QA
 **Status:** Not started
 - [ ] HUD and menus to match the diorama style (scope to be agreed).
 - [ ] iPhone/iPad Safari QA: sound unlock, Silent switch, safe areas, 60 fps, touch targets.
@@ -235,6 +242,7 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Device checks / known gaps:* Not run on real iOS Safari. The careful player still never loses the 5 rounds. Soak players use Overcharge crudely, so its value needs a human read.
 
 ## Playtest & Tuning Log
+*(Latest entry is at the end.)*
 *(After each playtest: date, device, what felt off, what changed.)*
 
 - **Date / Device:**
@@ -272,3 +280,7 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - **2026-12-23 / V2 Phase 2 build (device):**
   - *Felt:* All feels pretty good to play. No other immediate feedback.
   - *Tuned:* Nothing.
+
+- **2026-12-23 / V2 Phase 3 build:**
+  - *Felt:* The hero's upgrade choices are too obvious: no reason to take flight speed or gold pickup while damage is on offer. Towers will be hard to balance until this is reworked. Wants a different build each run.
+  - *Tuned:* Nothing. Decided on a refreshing store (new V2 Phase 4).

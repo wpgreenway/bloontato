@@ -146,6 +146,10 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 - Ranks cost 15–40 XP, then 35–50, then 65–85.
 - Rounds 1–2 are hero-led. By Rounds 4–5 towers should do most of the damage, and where the hero flies (which tower to boost, whom to mark, what leaked into the court) should still decide the result.
 
+**Hero store (agreed 2026-12-23, not built; replaces the fixed hero shop)**
+- Each break offers a changing set of powers, weapons and passives, so every run builds differently.
+- Items should change how you play, ideally in relation to towers, and some carry a trade-off. Items and rules are still to be agreed.
+
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
 
 **Open questions**
