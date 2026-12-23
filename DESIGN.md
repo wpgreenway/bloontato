@@ -114,7 +114,7 @@ Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or re
 - **Slope target:** a player who isn't trying or spending smartly would probably lose around **Round 7** once Rounds 6–7 are enabled. Rounds 6–7 exist only as disabled data for checking this.
 
 ## 10. Next Version Direction (agreed 2026-12-22)
-Phased in `MILESTONES.md`. Built so far: the Bastion map and lane movement (walls removed).
+Phased in `MILESTONES.md`. Built so far: the Bastion map and lane movement (walls removed), barricades and the slowing tower.
 
 The core loop is strong. The gaps are a map that isn't engaging and no progression past Round 5.
 
@@ -122,7 +122,7 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 - **Looser lanes, still a swarm.** Set approach lanes with freedom inside them, as in Thronefall. Enemies should not file along a narrow Bloons-style track.
 - **The Base can move.** A map may put it off centre, e.g. fortified at the far right, defending several lanes from the left with real vertical spread.
 - **Barricades replace walls.** They slow ground enemies without stopping them (crossed iron bars or wooden stakes). They are breakable: they take damage as enemies push through and can be repaired with Gold between rounds.
-- **Towers:** three types to start: Zap Coil (one target), Boom Mortar (area blast) and a slowing tower (frost or tar). Later, more are unlocked through play and each gets a deeper upgrade tree.
+- **Towers:** three types to start: Zap Coil (one target), Boom Mortar (area blast) and the Tar Pot (leaves a slowing puddle, no damage). Later, more are unlocked through play and each gets a deeper upgrade tree.
 - **Run length:** about 10 rounds per map.
 - **Deferred:** tower unlocks and endless mode.
 
@@ -130,8 +130,11 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 - The map is 2000×1500, larger than the screen. The camera follows the hero in landscape and portrait; between rounds, drag to look around.
 - Base near the right edge. Three lanes enter from separate places (top edge, left edge, bottom edge), zigzag at angles, and join only close to the Base. Ground enemies stay in the lanes.
 - Eight tower spots. Six cover one lane each, well out along it, and thin it early. Two just outside the court cover two lanes each, but only once enemies are nearly at the Base.
-- One barricade spot per lane, about halfway.
-- Gold spending starts after Round 1 with only a Zap Coil on the two spots by the Base. Lane spots, the Mortar and Base upgrades follow after Round 2.
+- One barricade spot per lane, about halfway. A barricade slows enemies to 40% speed as they cross it (Crushers only to 60%) and each crossing wears it, Crushers far more than the rest. Wall-Breakers stop and break it. It can be repaired between rounds; a destroyed one is bought again.
+- The Tar Pot goes on lane spots only, so it cannot strengthen the two by the Base.
+- Slows never stack: the strongest applies.
+- Barricades unlock with the lane spots; the Tar Pot and Wall-Breakers one round later.
+- Gold spending starts after Round 1 with only a Zap Coil on the two spots by the Base. Lane spots, the Mortar, barricades and Base upgrades follow after Round 2.
 - Towers never hit enemies inside the court. Anything that gets that far is the hero's job.
 - Rounds are short: spawning ends by about 30s.
 - Main decision: thin certain lanes early, or catch more of them late where they converge. The hero can't hold everything from the Base and has to fly out.
@@ -140,7 +143,6 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 
 **Open questions**
 - What is the Base, and what is the theme and lore?
-- Do heavy enemies treat barricades differently?
 - How far does the hero's XP shop shrink or shift toward supporting towers?
 - What do later maps add (likely lanes, enemies and towers)?
 

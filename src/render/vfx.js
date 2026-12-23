@@ -1,7 +1,7 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { BASE, CAPS } from '../data/config.js?v=mxzd4a5w';
-import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TRACK } from './theme.js?v=mxzd4a5w';
-import { circle, ring as drawRing } from './shapes.js?v=mxzd4a5w';
+import { BASE, CAPS } from '../data/config.js?v=mxzf5b6i';
+import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=mxzf5b6i';
+import { circle, ring as drawRing } from './shapes.js?v=mxzf5b6i';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];
@@ -41,8 +41,10 @@ export function createVfx() {
     hero_revive: e => burst(e.x, e.y, HERO_ART.helmet, 24, 220),
     tower_zap: e => push(arcs, CAPS.fx, { points: [{ x: e.x, y: e.y - 24 }, { x: e.tx, y: e.ty }], t: 0.1 }),
     mortar_hit: e => { ring(e.x, e.y, e.radius, FX.blast, 0.3); burst(e.x, e.y, FX.spark, 10, 200); },
-    wall_hit: e => burst(e.x, e.y, FX.splinter, 4, 100),
-    wall_down: e => { burst(e.x, e.y, FX.splinter, 24, 240); num(e.x, e.y - 20, 'WALL DOWN', FX.wall, 27); shake = Math.max(shake, 8); },
+    barricade_hit: e => burst(e.x, e.y, FX.splinter, 4, 100),
+    barricade_down: e => { burst(e.x, e.y, FX.splinter, 24, 240); num(e.x, e.y - 20, 'BARRICADE DOWN', FX.wall, 27); shake = Math.max(shake, 8); },
+    tar_fire: e => burst(e.x, e.y, FX.smoke, 4, 70),
+    tar_hit: e => burst(e.x, e.y, TAR.body, 10, 150),
     pulse: e => { ring(e.x, e.y, e.radius, FX.pulse, 0.45); shake = Math.max(shake, 4); },
     base_hit: e => { burst(e.x, e.y, FX.dust, 3, 90); shake = Math.max(shake, 3); },
   };

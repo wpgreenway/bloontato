@@ -1,5 +1,5 @@
 // Lane geometry: where ground enemies may walk. One walkable() test serves movement, separation and knockback.
-import { MAP } from '../data/maps.js?v=mxzd4a5w';
+import { MAP } from '../data/maps.js?v=mxzf5b6i';
 
 const EPS = 0.5;
 
@@ -8,10 +8,16 @@ const PATHS = MAP.lanes.map(({ points }) => points.slice(1).map((b, i) => {
   return { a, b, len, dx: (b.x - a.x) / len, dy: (b.y - a.y) / len };
 }));
 
+export const laneIndex = id => MAP.lanes.findIndex(l => l.id === id);
+// Unit direction of travel on segment `seg`.
+export const segDir = (lane, seg) => PATHS[lane][seg];
+
 // Closest point of a lane's centre line to p: distance `d` from p and which segment it is on.
-export function project(lane, p) {
+// Segments before `from` are ignored.
+export function project(lane, p, from = 0) {
   let best = null;
   PATHS[lane].forEach((g, seg) => {
+    if (seg < from) return;
     const t = Math.max(0, Math.min(g.len, (p.x - g.a.x) * g.dx + (p.y - g.a.y) * g.dy));
     const x = g.a.x + g.dx * t, y = g.a.y + g.dy * t, d = Math.hypot(p.x - x, p.y - y);
     if (!best || d < best.d) best = { x, y, d, seg };
@@ -48,10 +54,11 @@ export const inCourt = (p, r = 0) => Math.hypot(p.x - MAP.base.x, p.y - MAP.base
 // Does a body of radius r at p lie wholly inside its lane or the court round the Base?
 export const walkable = (lane, p, r) => inCourt(p, r) || project(lane, p).d <= MAP.laneHalf - r + EPS;
 
-// Pull a body that has strayed back to the edge of its lane.
+// Pull a body that has strayed back to the edge of its lane. Never onto a stretch it has already left: at a bend
+// sharper than a right angle that would drag it backwards, and a slow walker would wedge there for good.
 export function confine(lane, e) {
   if (inCourt(e, e.r)) return;
-  const q = project(lane, e), max = MAP.laneHalf - e.r;
+  const q = project(lane, e, e.seg), max = MAP.laneHalf - e.r;
   if (q.d <= max) return;
   e.x = q.x + (e.x - q.x) * max / q.d;
   e.y = q.y + (e.y - q.y) * max / q.d;

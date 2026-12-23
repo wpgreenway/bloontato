@@ -1,5 +1,5 @@
 // Canvas primitives shared by every drawing module. No shadowBlur: glows are stacked low-alpha discs.
-import { BAR, INK, LIGHT, SHADOW, STROKE, TRACK } from './theme.js?v=mxzd4a5w';
+import { BAR, INK, LIGHT, SHADOW, STROKE, TRACK } from './theme.js?v=mxzf5b6i';
 
 export const TAU = Math.PI * 2;
 

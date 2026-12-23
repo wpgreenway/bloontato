@@ -23,10 +23,14 @@ src/
     gameState.js       # Canonical state factory + clean reset
     simulation.js      # Thin tick orchestrator + phase transitions
     spawner.js         # Multi-direction/edge schedules, enemy pacing
-    movement.js        # Hero flight bounds, ground steering, wall two-path routing, projectile travel
-    combat.js          # Range-limited auto-aim/fire, powers, enemy bolts, base pulse, KO penalty
+    movement.js        # Hero flight bounds, lane walking, spacing, attack places, projectile travel
+    lanes.js           # Lane geometry and the walkable() test
+    barricades.js      # Barricade wear and breaking; every ground slow
+    combat.js          # Range-limited auto-aim/fire, enemy bolts and attacks, KO penalty
+    powers.js          # Hero powers, burn and chill
+    defenses.js        # Towers, lobbed shells, tar puddles, Base pulse
     pickups.js         # Gold drops, despawn timer/blink flag, pickup radius, XP auto-award
-    buildings.js       # Tower pads, wall slots, base repair/upgrades, unlock gating
+    buildings.js       # Unlock gating and every Gold purchase (towers, barricades, Base)
     progression.js     # Unspent XP, KO loss, Rank 1-3 shop validation, Gold spend validation
     events.js          # emit() into the capped frame-event list
     rng.js             # Seeded RNG (no Math.random inside core logic)
@@ -37,7 +41,7 @@ src/
   ui/                  # hud, shop, screens, devDrawer, storage
 ```
 
-Split a module (e.g. wall routing out of `movement.js`) before it passes the line target.
+Split a module before it passes the line target.
 
 ### Core ↔ presentation contract
 - Core pushes plain objects, e.g. `{ type: 'gold_despawn', x, y }` or `{ type: 'hero_ko' }`, to `state.events`. Core never calls render or audio.
@@ -46,12 +50,15 @@ Split a module (e.g. wall routing out of `movement.js`) before it passes the lin
 - Events are for presentation only. The list is capped, so game logic and HUD values read **state**, never events.
 - Render and UI read state; they change it only through core functions.
 
-### Line of sight
-- Each shot is air-to-ground, ground-to-air or ground-to-ground. Only ground-to-ground is blocked by walls (lobbed shots arc over).
-- Use one shared wall/segment test in `movement.js` for routing and line of sight, so the two never disagree.
+### Lanes, barricades and slows
+- Ground enemies never leave their lane or the court round the Base. Anything that moves them (walking, spacing, knockback) respects the `walkable()` test in `lanes.js`.
+- There are no walls and no line-of-sight blocking. Hero attacks, tower shots and enemy bolts all pass over barricades.
+- Barricades slow ground enemies without stopping them; only Wall-Breakers stop to break them.
+- Movement slows (barricade, tar, Frost Ring) never stack: `slowFactor()` in `barricades.js` takes the strongest.
+- A slowed enemy must still get through: check any new slow or lane bend with slow walkers.
 
 ### Data-driven gating
-- Unlocks (XP shop, Gold spending, pads, wall slots, enemy types) come from flags in `src/data/`, read through one helper in `buildings.js`.
+- Unlocks (XP shop, Gold spending, pads, barricades, tower types, enemy types) come from flags in `src/data/`, read through one helper in `buildings.js`.
 - No `if (round === N)` checks in core, render, or UI.
 - Derive unlocks from data + current round; do not store copies that Restart or Skip Round can leave stale.
 
@@ -80,7 +87,7 @@ Split a module (e.g. wall routing out of `movement.js`) before it passes the lin
 ## 6. Verification & Closeout
 At the end of every phase:
 1. `node --check` on all added/modified `.js` / `.mjs` files.
-2. If `src/core/` or `src/data/` changed, run a headless Node script ticking the simulation: spawns, auto-fire damage, pickups/despawn, KO penalty, purchases, gating, round clear, restart, zero `NaN`. From Phase 3 also: with all walls built, enemies from every edge reach the Base (none stuck), and no ground-to-ground shot crosses a wall. Delete scratch scripts unless asked to keep them.
+2. If `src/core/` or `src/data/` changed, run a headless Node script ticking the simulation: spawns, auto-fire damage, pickups/despawn, KO penalty, purchases, gating, round clear, restart, zero `NaN`. Also: in every lane, with barricades built and with slows applied (lone walkers and crowds), no enemy gets stuck or leaves its lane. Delete scratch scripts unless asked to keep them.
 3. Confirm `src/core/` has no DOM/Canvas/Audio references and no imports from `render/`, `audio/`, `ui/`, `input/`.
 4. Update `MILESTONES.md`: check off items; add a Planned vs. Actual entry.
 5. State what to tap-test on a real iPhone/iPad.

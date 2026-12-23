@@ -1,7 +1,7 @@
-import { BASE, HERO } from '../data/config.js?v=mxzd4a5w';
-import { ROUNDS } from '../data/rounds.js?v=mxzd4a5w';
-import { SHOP } from '../data/shop.js?v=mxzd4a5w';
-import { makeRng } from './rng.js?v=mxzd4a5w';
+import { BASE, HERO } from '../data/config.js?v=mxzf5b6i';
+import { ROUNDS } from '../data/rounds.js?v=mxzf5b6i';
+import { SHOP } from '../data/shop.js?v=mxzf5b6i';
+import { makeRng } from './rng.js?v=mxzf5b6i';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 // `rounds` is the run's round list; only the balance soak passes anything but the default.
@@ -27,12 +27,14 @@ export function createState(seed = 1, rounds = ROUNDS) {
     baseHpRank: 0,
     pulseRank: 0,
     towers: {},  // padId -> { type, cd }
+    barricades: {},  // spot id -> { hp }; absent until bought, and again once destroyed
     spawn: { t: 0, queue: [] },
     enemies: [],
     shots: [],   // hero projectiles (air-to-ground)
     bolts: [],   // enemy projectiles (ground-to-air at the hero, ground-to-ground at the Base)
     drops: [],   // gold on the ground
     shells: [],  // Boom Mortar shells in the air
+    puddles: [], // tar on the ground
     events: [],
   };
 }

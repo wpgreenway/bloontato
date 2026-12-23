@@ -1,5 +1,5 @@
 // Hero traits, indexed by rank (0 = the unupgraded hero).
-import { HERO } from './config.js?v=mxzd4a5w';
+import { HERO } from './config.js?v=mxzf5b6i';
 
 export const MAX_HP = [HERO.hp, 13, 17, 22];
 export const PICKUP_R = [HERO.pickupR, 42, 62, 90];

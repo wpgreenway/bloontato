@@ -1,8 +1,8 @@
 // Unlock gating, plus every Gold purchase and its validation. UI only calls these.
-import { UNLOCKS } from '../data/unlocks.js?v=mxzd4a5w';
-import { BASE_HP, BASE_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzd4a5w';
-import { MAP } from '../data/maps.js?v=mxzd4a5w';
-import { emit } from './events.js?v=mxzd4a5w';
+import { UNLOCKS } from '../data/unlocks.js?v=mxzf5b6i';
+import { BASE_HP, BARRICADE, BASE_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzf5b6i';
+import { MAP } from '../data/maps.js?v=mxzf5b6i';
+import { emit } from './events.js?v=mxzf5b6i';
 
 // The one place unlock flags are read. Derived from data + round every time, never stored.
 export const isUnlocked = (key, round) => round >= (UNLOCKS[key] ?? Infinity);
@@ -22,12 +22,27 @@ export const pulseOffer = state => baseOffer(state, PULSE.costs[state.pulseRank]
 // What the coming round's break offers. Locked things are not shown at all.
 export const baseUpgradesOpen = state => featureOpen(state, BASE_UNLOCK);
 export const padOpen = (state, pad) => featureOpen(state, pad.unlock);
-export const towerTypes = state => Object.keys(TOWERS).filter(type => featureOpen(state, TOWERS[type].unlock));
+// With a pad, only what that pad can take.
+export const towerTypes = (state, pad) => Object.keys(TOWERS).filter(type =>
+  featureOpen(state, TOWERS[type].unlock) && !(pad?.join && TOWERS[type].laneOnly));
+export const barricadesOpen = state => featureOpen(state, BARRICADE.unlock);
+
+// Buys an empty spot, or repairs a damaged barricade (priced by what is missing).
+export function barricadeOffer(state, id) {
+  const b = state.barricades[id], missing = b ? 1 - b.hp / BARRICADE.hp : 0;
+  const cost = !MAP.barricades.some(s => s.id === id) ? null : !b ? BARRICADE.cost : missing > 0 ? Math.ceil(BARRICADE.repair * missing) : null;
+  return offer(state, cost, barricadesOpen(state));
+}
+export function buyBarricade(state, id) {
+  if (!pay(state, barricadeOffer(state, id), 'barricade')) return false;
+  state.barricades[id] = { hp: BARRICADE.hp };
+  return true;
+}
 
 export function towerOffer(state, padId, type) {
   const pad = MAP.pads.find(p => p.id === padId);
   const free = !!pad && !state.towers[padId] && !!TOWERS[type];
-  const open = free && padOpen(state, pad) && towerTypes(state).includes(type);
+  const open = free && padOpen(state, pad) && towerTypes(state, pad).includes(type);
   return offer(state, free ? TOWERS[type].cost : null, open);
 }
 function pay(state, o, id) {

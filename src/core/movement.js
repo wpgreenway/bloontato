@@ -1,9 +1,10 @@
-import { ARENA, HERO } from '../data/config.js?v=mxzd4a5w';
-import { emit } from './events.js?v=mxzd4a5w';
-import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzd4a5w';
-import { ENEMIES } from '../data/enemies.js?v=mxzd4a5w';
-import { MAP } from '../data/maps.js?v=mxzd4a5w';
-import { confine, corner, turned, walkable } from './lanes.js?v=mxzd4a5w';
+import { ARENA, HERO } from '../data/config.js?v=mxzf5b6i';
+import { emit } from './events.js?v=mxzf5b6i';
+import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzf5b6i';
+import { ENEMIES } from '../data/enemies.js?v=mxzf5b6i';
+import { MAP } from '../data/maps.js?v=mxzf5b6i';
+import { blocking, slowFactor, wearBarricade } from './barricades.js?v=mxzf5b6i';
+import { confine, corner, turned, walkable } from './lanes.js?v=mxzf5b6i';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -101,12 +102,13 @@ function separate(state, dt) {
   for (let i = 0; i < list.length; i++)
     for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j], want = (a.r + b.r) * OVERLAP;
-      if (a.slot || b.slot) continue;  // attackers have their own places, and don't block the way in
+      if (a.slot || b.slot || a.chewing || b.chewing) continue;  // attackers have their own places, and don't block the way in
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
       if (d >= want) continue;
-      const k = Math.min(max, (want - d) / 2) / (d || 1);
-      nudge(a, -dx * k, -dy * k);
-      nudge(b, d ? dx * k : max, dy * k);
+      // a slowed body is pushed less too, so a crowd can't hold it back
+      const half = (want - d) / 2, ka = Math.min(max * a.slowF, half) / (d || 1), kb = Math.min(max * b.slowF, half) / (d || 1);
+      nudge(a, -dx * ka, -dy * ka);
+      nudge(b, d ? dx * kb : max * b.slowF, dy * kb);
     }
 }
 // Nobody is pushed off the lane or into the Base.
@@ -120,15 +122,20 @@ export function moveEnemies(state, dt) {
   const base = state.base;
   for (const e of state.enemies) {
     const def = ENEMIES[e.type];
-    const step = def.speed * e.pace * (e.chillT > 0 ? e.chillMul : 1) * dt;
+    e.slowF = slowFactor(state, e);
+    const step = def.speed * e.pace * e.slowF * dt;
+    const x = e.x, y = e.y;
+    e.chewing = blocking(state, e);
+    if (e.chewing) continue;  // stays put and bites (combat.js)
     if (def.ranged) {
       const gap = dist(e, base) - e.stand;
       if (gap > 0) march(state, e, Math.min(step, gap));
+      wearBarricade(state, e, Math.hypot(e.x - x, e.y - y));
       continue;
     }
     // claimed only once inside the court, so the way to the slot never crosses open ground
     if (!e.slot && dist(e, base) <= MAP.court - e.r) e.slot = claimSlot(state, e);
-    if (!e.slot) march(state, e, step);
+    if (!e.slot) { march(state, e, step); wearBarricade(state, e, Math.hypot(e.x - x, e.y - y)); }
     else e.attacking = takeSlot(state, e, step);
   }
   separate(state, dt);

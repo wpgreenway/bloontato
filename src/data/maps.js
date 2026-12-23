@@ -23,6 +23,10 @@ export const BASTION = {
     { id: 'T2', x: 1330, y: 310, unlock: 'lanePads' }, { id: 'B2', x: 1320, y: 1190, unlock: 'lanePads' }, { id: 'M2', x: 930, y: 775, unlock: 'lanePads' },
     { id: 'T1', x: 750, y: 230, unlock: 'lanePads' }, { id: 'B1', x: 690, y: 1310, unlock: 'lanePads' }, { id: 'M1', x: 320, y: 760, unlock: 'lanePads' },
   ],
+  // One barricade spot per lane, about halfway, on a straight stretch of the centre line.
+  barricades: [
+    { id: 'barT', lane: 'T', x: 1250, y: 170 }, { id: 'barM', lane: 'M', x: 775, y: 810 }, { id: 'barB', lane: 'B', x: 1240, y: 1341 },
+  ],
   // Where the Base tab first looks.
   buildFocus: p(1450, 750),
 };

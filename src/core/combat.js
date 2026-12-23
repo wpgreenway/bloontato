@@ -1,11 +1,12 @@
-import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxzd4a5w';
-import { ENEMIES } from '../data/enemies.js?v=mxzd4a5w';
-import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxzd4a5w';
-import { emit } from './events.js?v=mxzd4a5w';
-import { dist, moveProjectile } from './movement.js?v=mxzd4a5w';
-import { hurtEnemy } from './pickups.js?v=mxzd4a5w';
-import { explodeEmber } from './powers.js?v=mxzd4a5w';
-import { loseXpOnKo } from './progression.js?v=mxzd4a5w';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxzf5b6i';
+import { ENEMIES } from '../data/enemies.js?v=mxzf5b6i';
+import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxzf5b6i';
+import { damageBarricade } from './barricades.js?v=mxzf5b6i';
+import { emit } from './events.js?v=mxzf5b6i';
+import { dist, moveProjectile } from './movement.js?v=mxzf5b6i';
+import { hurtEnemy } from './pickups.js?v=mxzf5b6i';
+import { explodeEmber } from './powers.js?v=mxzf5b6i';
+import { loseXpOnKo } from './progression.js?v=mxzf5b6i';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 
@@ -122,6 +123,10 @@ export function tickEnemyAttacks(state, dt) {
       else if (dist(e, base) <= r.range)
         fired = fireBolt(state, e, base, 'base', r.baseDamage, r.boltSpeed);
       if (fired) e.cooldown = def.interval;
+    } else if (e.chewing && e.cooldown <= 0) {
+      emit(state, 'barricade_hit', { x: e.x, y: e.y });
+      damageBarricade(state, e.chewing, def.bite);
+      e.cooldown = def.interval;
     } else if (e.attacking && e.cooldown <= 0) {
       damageBase(state, def.damage, e.x, e.y);
       e.cooldown = def.interval;

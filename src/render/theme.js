@@ -57,6 +57,9 @@ export const TOWER = {
   orb: '#7fe9ff', orbLit: '#f4feff', orbGold: '#ffd86b', orbHalo: '127,233,255',
   timber: '#a9713f', timberSide: '#74492a', iron: '#66788a', ironSide: '#41505f', ironLit: '#9fb3c4', muzzle: '#27384a',
 };
+export const TAR = { edge: '#140f1c', body: '#2e2638', shine: '#8d7fa6' };
+export const BARRIER = { wood: '#a9713f', woodSide: '#74492a', tip: '#e8cfa0', iron: '#66788a', spot: '#ffe29a', ground: 'rgba(92,64,38,0.28)' };
+
 export const BUILD = {
   socket: '#b9ab8e', socketDeep: '#a5967a', brass: '#c9932f', brassLit: '#ffe29a',
   select: 'rgba(255,246,228,0.9)', selectSoft: 'rgba(255,246,228,0.45)',

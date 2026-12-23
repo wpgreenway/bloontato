@@ -77,11 +77,11 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 **Playtest gate:** Does it feel like a swarm, not a line? Is where to put a tower a real choice? Is flying between lanes fun?
 
 ### V2 Phase 2: Barricades and the slowing tower
-**Status:** Not started
-- [ ] One barricade spot per lane: slows, takes damage, repair or rebuy with Gold.
-- [ ] Third tower that slows enemies.
-- [ ] Wall-Breakers return as barricade breakers.
-- [ ] Update the wall and line-of-sight rules in `CLAUDE.md` §2 and §6.
+**Status:** Built 2026-12-23; awaiting playtest
+- [x] One barricade spot per lane: slows, takes damage, repair or rebuy with Gold.
+- [x] Third tower that slows enemies (Tar Pot).
+- [x] Wall-Breakers return as barricade breakers.
+- [x] Update the wall and line-of-sight rules in `CLAUDE.md` §2 and §6.
 
 **Playtest gate:** Do you mix tower types? Do barricades change where you fight?
 
@@ -213,6 +213,16 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Soak (300 seeds):* casual rounds last about 34 / 51 / 57 / 58 / 62s (careful player before this change: 38-90s). Win %: lazy 22, casual 45, careful 100, camper 21.
   - *Verified:* `node --check`; headless checks (lanes, unlocks and locks, court rule for both towers, purchases, KO, despawn, restart, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, 1180x820.
   - *Device checks / known gaps:* Not run on real iOS Safari.
+
+- **2026-12-23 / V2 Phase 2:**
+  - *Planned:* Barricades, a slowing tower, Wall-Breakers back, CLAUDE.md wall rules replaced. Behaviour, type, unlocks and prices agreed with the user first.
+  - *Actual:* Done. Barricade (25 Gold, 150 HP, full repair 12) before Round 3; Tar Pot (50 Gold, lane pads only, 55% speed, 3s puddle every 4s) before Round 4; Wall-Breakers in Rounds 4-5. New `core/barricades.js`.
+  - *Chosen values:* Slow zone 110px of lane; wear per crossing 3 Runner, 4 Shooter, 25 Crusher; breaker bite 20 per 1.2s (about 9s alone). A crossing adds about 1.3s (Runner), 1.2s (Crusher), 2.5s (Shooter). Round 4: 6 Runners became 2 Wall-Breakers; Round 5: 9 became 3 (XP unchanged).
+  - *Fixed:* A slowed enemy (Frost Ring was enough, before this phase) could wedge for good on the sharp first bend of the bottom lane. Lane-edge correction no longer pulls a body back to a stretch it has left.
+  - *Soak (300 seeds, % winning; lazy / casual / careful / camper):* 12 / 35 / 100 / 18 (before this phase 22 / 45 / 100 / 21). Without buying barricades or tar: 22 / 35 / 100 / 18, so the drop for casual comes from Wall-Breakers, and the scripted players gain nothing from the two new defences. Their fixed buying habits are a weak test of them.
+  - *Verified:* `node --check`; headless checks (every lane, enemy type and lane position with barricades, tar, chill and Pulse knockback: none off the lane or stuck; 7560 lone slowed walks all arrive; unlocks, purchases, repair price, tar on Base pads refused, breaker breaks a barricade, restart); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, 568x320 buying both by tap, no errors.
+  - *Files touched:* `src/{core,data,render,audio,ui}`, tools/soak.mjs, index.html, CLAUDE.md, DESIGN.md, MILESTONES.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari. New sounds not listened to. Tar slows only movement, not attack speed. Barricade strength needs a human read.
 
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*

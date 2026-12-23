@@ -1,9 +1,10 @@
-// Tower pads, towers, mortar shells and the Base pulse.
-import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=mxzd4a5w';
-import { MAP } from '../data/maps.js?v=mxzd4a5w';
-import { padOpen, towerTypes } from '../core/buildings.js?v=mxzd4a5w';
-import { BUILD, DEPTH, FX, INK, SHADOW, TOWER } from './theme.js?v=mxzd4a5w';
-import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzd4a5w';
+// Tower pads, towers, lobbed shells and the Base pulse (barricades and puddles: barricades.js).
+import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=mxzf5b6i';
+import { MAP } from '../data/maps.js?v=mxzf5b6i';
+import { barricadesOpen, padOpen, towerTypes } from '../core/buildings.js?v=mxzf5b6i';
+import { drawBarricades, drawPuddles } from './barricades.js?v=mxzf5b6i';
+import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=mxzf5b6i';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzf5b6i';
 
 function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);
@@ -40,6 +41,15 @@ function zapTower(ctx, p, tower, t) {
   circle(ctx, p.x - 2.5, y - 2.5, 3.2, TOWER.orbLit);
 }
 
+function tarTower(ctx, p, tower, t) {
+  plinth(ctx, p);
+  const full = tower.cd < TOWERS.tar.interval - 0.4;
+  ellipse(ctx, p.x, p.y - 6, 17, 14, BARRIER.iron, INK, 1.4);
+  ellipse(ctx, p.x, p.y - 14, 17, 11, BARRIER.iron, INK, 1.4);
+  ellipse(ctx, p.x, p.y - 14, 13, 8, full ? TAR.body : TAR.edge);
+  if (full) circle(ctx, p.x + Math.sin(t * 2) * 5, p.y - 15, 3 + Math.sin(t * 5), TAR.shine);
+}
+
 // `aim` is a unit vector; `kick` is 1 right after firing and falls to 0.
 function mortarTower(ctx, p, aim, kick) {
   plinth(ctx, p);
@@ -65,6 +75,7 @@ export function createDefenseArt() {
   function tower(ctx, state, pad, type, t) {
     const tw = state.towers[pad.id];
     if (type === 'zap') return zapTower(ctx, pad, tw, t);
+    if (type === 'tar') return tarTower(ctx, pad, tw, t);
     for (const s of state.shells) if (s.x0 === pad.x && s.y0 === pad.y) {
       const d = Math.hypot(s.x - pad.x, s.y - pad.y) || 1;
       aims[pad.id] = { x: (s.x - pad.x) / d, y: (s.y - pad.y) / d };
@@ -74,14 +85,20 @@ export function createDefenseArt() {
   }
 
   function selection(ctx, state, sel) {
+    if (sel.kind === 'bar') {
+      const b = MAP.barricades.find(s => s.id === sel.id);
+      return ring(ctx, b.x, b.y, MAP.laneHalf + 8, BUILD.select, 4);
+    }
     const pad = MAP.pads.find(p => p.id === sel.id);
     ring(ctx, pad.x, pad.y, PAD_R + 9, BUILD.select, 4);
     const built = state.towers[pad.id];
-    for (const type of built ? [built.type] : towerTypes(state))
+    for (const type of built ? [built.type] : towerTypes(state, pad))
       ring(ctx, pad.x, pad.y, TOWERS[type].range, type === 'zap' ? BUILD.zapRange : BUILD.range, 3, type === 'zap' ? [14, 10] : [28, 12]);
   }
 
   return function drawDefenses(ctx, state, build, t) {
+    drawPuddles(ctx, state);
+    drawBarricades(ctx, state, !!build && barricadesOpen(state));
     for (const p of MAP.pads) {
       const tw = state.towers[p.id];
       if (tw) tower(ctx, state, p, tw.type, t);
@@ -101,12 +118,15 @@ export function drawShells(ctx, state) {
   for (const s of state.shells) {
     const k = Math.min(1, s.t / s.dur), arc = Math.sin(k * Math.PI);
     const x = s.x0 + (s.x - s.x0) * k, y = s.y0 + (s.y - s.y0) * k;
-    circle(ctx, s.x, s.y, TOWERS.mortar.radius, FX.landFill);
-    ring(ctx, s.x, s.y, TOWERS.mortar.radius, FX.land, 3, [TAU * TOWERS.mortar.radius / 40, TAU * TOWERS.mortar.radius / 40]);
+    const tar = s.kind === 'tar', radius = TOWERS[s.kind].radius;
+    if (!tar) {  // only a blast gets a warning circle
+      circle(ctx, s.x, s.y, radius, FX.landFill);
+      ring(ctx, s.x, s.y, radius, FX.land, 3, [TAU * radius / 40, TAU * radius / 40]);
+    }
     ellipse(ctx, x + SHADOW.dx * arc, y + SHADOW.dy * arc, 10 - arc * 5, 7 - arc * 3.5, SHADOW.fill);
     const sy = y - arc * 70, size = 7 + arc * 4;
-    circle(ctx, x, sy + 2, size, TOWER.ironSide, INK);
-    circle(ctx, x, sy, size, TOWER.iron, INK);
-    circle(ctx, x - size * 0.3, sy - size * 0.3, size * 0.32, TOWER.ironLit);
+    circle(ctx, x, sy + 2, size, tar ? TAR.edge : TOWER.ironSide, INK);
+    circle(ctx, x, sy, size, tar ? TAR.body : TOWER.iron, INK);
+    circle(ctx, x - size * 0.3, sy - size * 0.3, size * 0.32, tar ? TAR.shine : TOWER.ironLit);
   }
 }

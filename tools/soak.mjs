@@ -57,16 +57,19 @@ function shop(state, policy, rng) {
   const pads = () => MAP.pads.filter(p => !state.towers[p.id] && B.padOpen(state, p));
   // `lazy` picks any pad; the others fill the strongest first (--pads lanes builds out along the lanes before the two pads by the Base).
   const tower = type => {
-    const free = pads();
+    const free = pads().filter(p => B.towerTypes(state, p).includes(type));
     if (!free.length) return false;
     const pad = policy.spend === 'random' ? pick(free) : (opt('pads', 'join') === 'lanes' && free.find(p => !p.join)) || free[0];
     return B.buildTower(state, pad.id, type);
   };
+  // --no-bar / --no-tar leave that new defence out, to compare
+  const bar = id => !args.includes('--no-bar') && B.buyBarricade(state, id);
+  const bars = MAP.barricades.map(b => b.id), types = args.includes('--no-tar') ? ['zap', 'mortar'] : ['zap', 'mortar', 'tar'];
   const hurt = () => state.base.hp / state.base.maxHp;
   if (policy.spend === 'random') {
     const offers = [
       () => B.repairBase(state), () => B.upgradeBaseHp(state), () => B.upgradePulse(state),
-      () => tower(pick(['zap', 'mortar'])),
+      () => tower(pick(types)), () => bar(pick(bars)),
     ];
     for (let n = 0; n < 30; n++) pick(offers)();
     return;
@@ -74,12 +77,20 @@ function shop(state, policy, rng) {
   const count = () => Object.keys(state.towers).length;
   if (hurt() < (policy.spend === 'smart' ? 0.6 : 0.4)) while (hurt() < 0.75 && B.repairBase(state));
   if (policy.spend === 'smart') {
-    const order = ['zap', 'mortar', 'mortar', 'zap'];
-    while (count() < 3 && tower(B.towerTypes(state).includes(order[count()]) ? order[count()] : 'zap'));
-    if (count() >= 2) { B.upgradePulse(state); while (count() < 5 && tower(order[count() % 4])); }
+    const order = ['zap', 'mortar', 'mortar', 'tar', 'zap'];
+    const next = () => (types.includes(order[count()]) && B.towerTypes(state).includes(order[count()]) ? order[count()] : 'zap');
+    while (count() < 3 && tower(next()));
+    if (count() >= 2) {
+      bars.forEach(bar);  // buys or repairs
+      B.upgradePulse(state);
+      while (count() < 5 && tower(next()));
+    }
   } else {
     if (count() < 2) tower(pick(['zap', 'mortar']));
-    if (count() >= 1) { if (rng() < 0.5) B.upgradePulse(state); else tower(pick(['zap', 'mortar'])); }
+    if (count() >= 1) {
+      const r = rng();
+      if (r < 0.34) B.upgradePulse(state); else if (r < 0.67) tower(pick(types)); else bar(pick(bars));
+    }
   }
 }
 

@@ -1,12 +1,13 @@
-// Built defences in action: Zap Coil, Boom Mortar (lobbed shells) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=mxzd4a5w';
-import { ENEMIES } from '../data/enemies.js?v=mxzd4a5w';
-import { PULSE, TOWERS } from '../data/defenses.js?v=mxzd4a5w';
-import { MAP } from '../data/maps.js?v=mxzd4a5w';
-import { inCourt, project, walkable } from './lanes.js?v=mxzd4a5w';
-import { emit } from './events.js?v=mxzd4a5w';
-import { dist, clamp } from './movement.js?v=mxzd4a5w';
-import { hurtEnemy } from './pickups.js?v=mxzd4a5w';
+// Built defences in action: Zap Coil, Boom Mortar and Tar Pot (both lobbed) and the Base's Defensive Pulse.
+import { ARENA, CAPS } from '../data/config.js?v=mxzf5b6i';
+import { ENEMIES } from '../data/enemies.js?v=mxzf5b6i';
+import { PULSE, TOWERS } from '../data/defenses.js?v=mxzf5b6i';
+import { MAP } from '../data/maps.js?v=mxzf5b6i';
+import { inCourt, project, walkable } from './lanes.js?v=mxzf5b6i';
+import { slowFactor } from './barricades.js?v=mxzf5b6i';
+import { emit } from './events.js?v=mxzf5b6i';
+import { dist, clamp } from './movement.js?v=mxzf5b6i';
+import { hurtEnemy } from './pickups.js?v=mxzf5b6i';
 
 // Closest enemy inside `range` and outside the court.
 function nearest(state, from, range) {
@@ -27,17 +28,31 @@ const FIRE = {
     hurtEnemy(state, e, spec.damage);
     return true;
   },
-  mortar(state, pad, spec) {
-    const e = nearest(state, pad, spec.range);
-    if (!e || state.shells.length >= CAPS.shells) return false;
-    // lead a walking target along its current heading
-    const stopped = e.attacking || (ENEMIES[e.type].ranged && dist(e, state.base) <= e.stand);
-    const lead = stopped ? 0 : ENEMIES[e.type].speed * e.pace * (e.chillT > 0 ? e.chillMul : 1) * spec.flight;
-    state.shells.push({ x0: pad.x, y0: pad.y, x: e.x + e.hx * lead, y: e.y + e.hy * lead, t: 0, dur: spec.flight });
-    emit(state, 'mortar_fire', { x: pad.x, y: pad.y });
-    return true;
-  },
+  mortar: (state, pad, spec) => lob(state, pad, spec, 'mortar'),
+  tar: (state, pad, spec) => lob(state, pad, spec, 'tar'),
 };
+
+// Throw at the nearest enemy, leading a walking target along its current heading.
+function lob(state, pad, spec, kind) {
+  const e = nearest(state, pad, spec.range);
+  if (!e || state.shells.length >= CAPS.shells) return false;
+  const stopped = e.attacking || e.chewing || (ENEMIES[e.type].ranged && dist(e, state.base) <= e.stand);
+  const lead = stopped ? 0 : ENEMIES[e.type].speed * e.pace * slowFactor(state, e) * spec.flight;
+  state.shells.push({ kind, x0: pad.x, y0: pad.y, x: e.x + e.hx * lead, y: e.y + e.hy * lead, t: 0, dur: spec.flight });
+  emit(state, `${kind}_fire`, { x: pad.x, y: pad.y });
+  return true;
+}
+
+function land(state, s) {
+  const spec = TOWERS[s.kind];
+  emit(state, `${s.kind}_hit`, { x: s.x, y: s.y, radius: spec.radius });
+  if (s.kind === 'tar') {
+    if (state.puddles.length >= CAPS.puddles) state.puddles.shift();
+    state.puddles.push({ x: s.x, y: s.y, r: spec.radius, slow: spec.slow, t: spec.duration });
+    return;
+  }
+  for (const e of state.enemies.filter(e => !inCourt(e) && dist(s, e) - e.r <= spec.radius)) hurtEnemy(state, e, spec.damage);
+}
 
 export function tickTowers(state, dt) {
   for (const pad of MAP.pads) {
@@ -47,14 +62,14 @@ export function tickTowers(state, dt) {
     tower.cd = Math.max(0, tower.cd - dt);
     if (tower.cd <= 0 && FIRE[tower.type](state, pad, spec)) tower.cd = spec.interval;
   }
-  const m = TOWERS.mortar;
+  for (let i = state.puddles.length - 1; i >= 0; i--)
+    if ((state.puddles[i].t -= dt) <= 0) state.puddles.splice(i, 1);
   for (let i = state.shells.length - 1; i >= 0; i--) {
     const s = state.shells[i];
     s.t += dt;
     if (s.t < s.dur) continue;
     state.shells.splice(i, 1);
-    emit(state, 'mortar_hit', { x: s.x, y: s.y, radius: m.radius });
-    for (const e of state.enemies.filter(e => !inCourt(e) && dist(s, e) - e.r <= m.radius)) hurtEnemy(state, e, m.damage);
+    land(state, s);
   }
 }
 
