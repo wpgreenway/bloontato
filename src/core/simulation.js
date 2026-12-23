@@ -1,12 +1,12 @@
-import { HERO } from '../data/config.js?v=mxzf5b6i';
-import { ROUNDS } from '../data/rounds.js?v=mxzf5b6i';
-import { emit } from './events.js?v=mxzf5b6i';
-import { loadRound, tickSpawner } from './spawner.js?v=mxzf5b6i';
-import { moveEnemies, moveHero } from './movement.js?v=mxzf5b6i';
-import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxzf5b6i';
-import { tickPowers, tickStatuses } from './powers.js?v=mxzf5b6i';
-import { tickPulse, tickTowers } from './defenses.js?v=mxzf5b6i';
-import { tickPickups } from './pickups.js?v=mxzf5b6i';
+import { HERO } from '../data/config.js?v=mxzks7t6';
+import { ROUNDS } from '../data/rounds.js?v=mxzks7t6';
+import { emit } from './events.js?v=mxzks7t6';
+import { loadRound, tickSpawner } from './spawner.js?v=mxzks7t6';
+import { moveEnemies, moveHero } from './movement.js?v=mxzks7t6';
+import { tickBolts, tickEnemyAttacks, tickHero, tickShots } from './combat.js?v=mxzks7t6';
+import { tickPowers, tickStatuses } from './powers.js?v=mxzks7t6';
+import { tickPulse, tickTowers } from './defenses.js?v=mxzks7t6';
+import { tickPickups } from './pickups.js?v=mxzks7t6';
 
 export const roundCount = () => ROUNDS.length;
 
@@ -21,6 +21,7 @@ function beginCombat(state) {
   state.shells.length = 0;
   state.puddles.length = 0;
   state.base.pulseCd = 0;
+  Object.assign(state.dealt, { hero: 0, tower: 0, base: 0 });
   for (const id in state.towers) state.towers[id].cd = 0;
   loadRound(state);
   state.phase = 'combat';

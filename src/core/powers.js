@@ -1,18 +1,13 @@
-// The four hero powers and the burn / chill they leave behind. All hero attacks are air-to-ground.
-import { ARC, BLASTER, EMBER, FROST } from '../data/powers.js?v=mxzf5b6i';
-import { fireShot, nearestEnemy } from './combat.js?v=mxzf5b6i';
-import { emit } from './events.js?v=mxzf5b6i';
-import { dist } from './movement.js?v=mxzf5b6i';
-import { hurtEnemy, killEnemy } from './pickups.js?v=mxzf5b6i';
+// The hero's cooldown powers, and the chill and mark they leave behind. All hero attacks are air-to-ground.
+import { BLASTER, FROST } from '../data/powers.js?v=mxzks7t6';
+import { fireShot, nearestEnemy } from './combat.js?v=mxzks7t6';
+import { emit } from './events.js?v=mxzks7t6';
+import { dist } from './movement.js?v=mxzks7t6';
 
 const FIRE = {
   blaster(state, p) {
     const target = nearestEnemy(state, state.hero, p.range);
-    return !!target && fireShot(state, 'bolt', target);
-  },
-  ember(state, p) {
-    const target = nearestEnemy(state, state.hero, p.range);
-    return !!target && fireShot(state, 'ember', target);
+    return !!target && fireShot(state, target);
   },
   frost(state, p) {
     const h = state.hero;
@@ -22,25 +17,11 @@ const FIRE = {
     for (const e of hit) {
       e.chillT = p.time;
       e.chillMul = p.slow;
-      hurtEnemy(state, e, p.damage);
     }
-    return true;
-  },
-  arc(state, p) {
-    let target = nearestEnemy(state, state.hero, p.range);
-    if (!target) return false;
-    const done = new Set(), points = [{ x: state.hero.x, y: state.hero.y }];
-    while (target && done.size <= p.jumps) {
-      done.add(target);
-      points.push({ x: target.x, y: target.y });
-      target = nearestEnemy(state, target, p.jumpRange, done);
-    }
-    emit(state, 'arc', { points });
-    for (const e of done) hurtEnemy(state, e, p.damage);
     return true;
   },
 };
-const RANKS = { blaster: BLASTER, ember: EMBER, frost: FROST, arc: ARC };
+const RANKS = { blaster: BLASTER, frost: FROST };
 
 export function tickPowers(state, dt) {
   const h = state.hero;
@@ -52,21 +33,9 @@ export function tickPowers(state, dt) {
   }
 }
 
-export function explodeEmber(state, x, y, p) {
-  emit(state, 'ember_burst', { x, y, radius: p.radius });
-  for (const e of state.enemies.filter(e => Math.hypot(e.x - x, e.y - y) - e.r <= p.radius)) {
-    e.burnT = p.burnTime;
-    e.burnDps = p.burnDps;
-    hurtEnemy(state, e, p.damage);
-  }
-}
-
 export function tickStatuses(state, dt) {
-  for (const e of [...state.enemies]) {
+  for (const e of state.enemies) {
     e.chillT = Math.max(0, e.chillT - dt);
-    if (e.burnT <= 0) continue;
-    e.hp -= e.burnDps * Math.min(dt, e.burnT);  // silent: no per-frame hit events
-    e.burnT -= dt;
-    if (e.hp <= 0) killEnemy(state, e);
+    e.markT = Math.max(0, e.markT - dt);
   }
 }

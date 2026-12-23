@@ -1,7 +1,7 @@
 // Four miniature silhouettes plus their status looks. All stay close to the enemy's hit radius.
-import { ENEMIES } from '../data/enemies.js?v=mxzf5b6i';
-import { BAR, BOLT_ART, DEPTH, INK, LIGHT, RAM, ROLE, STATUS } from './theme.js?v=mxzf5b6i';
-import { bar, castShadow, circle, ellipse, glow, line, local, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzf5b6i';
+import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
+import { TRACK, BAR, BOLT_ART, DEPTH, INK, LIGHT, RAM, ROLE, STATUS } from './theme.js?v=mxzks7t6';
+import { ring, bar, castShadow, circle, ellipse, glow, line, local, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzks7t6';
 
 // Outlines in units of the radius, facing +x.
 const BODY = {
@@ -80,17 +80,14 @@ function sprite(type, r, step, res) {
   return s;
 }
 
-function flame(ctx, x, y, size, t) {
-  const sway = Math.sin(t * 14) * size * 0.2;
-  const shape = s => {
-    const p = new Path2D();
-    p.moveTo(x + sway, y - size * 1.5 * s);
-    p.quadraticCurveTo(x + size * s, y - size * 0.3 * s, x, y + size * 0.6 * s);
-    p.quadraticCurveTo(x - size * s, y - size * 0.3 * s, x + sway, y - size * 1.5 * s);
-    return p;
-  };
-  solid(ctx, shape(1), STATUS.flame, STATUS.flame, 0);
-  ctx.fillStyle = STATUS.flameCore; ctx.fill(shape(0.52));
+// Target Mark: a reticle over the head.
+function mark(ctx, x, y) {
+  for (const [w, c] of [[5, TRACK], [2.5, STATUS.mark]]) {
+    ring(ctx, x, y, 8, c, w);
+    line(ctx, x - 12, y, x - 5, y, w, c); line(ctx, x + 5, y, x + 12, y, w, c);
+    line(ctx, x, y - 12, x, y - 5, w, c); line(ctx, x, y + 5, x, y + 12, w, c);
+  }
+  circle(ctx, x, y, 2.2, STATUS.markLit);
 }
 
 export function drawEnemy(ctx, e, base, t) {
@@ -138,9 +135,5 @@ export function drawEnemy(ctx, e, base, t) {
     }
     bar(ctx, x - r * 0.8, y - r - 9, r * 1.6, 4, frac, BAR.foe);
   }
-  if (e.burnT > 0) {
-    const fy = y - r - (e.hp < e.maxHp ? 20 : 6);
-    ellipse(ctx, x, fy - 1, 9.5, 10.5, 'rgba(31,52,64,0.55)');
-    flame(ctx, x, fy, 7.5, t + e.id);
-  }
+  if (e.markT > 0) mark(ctx, x, y - r - (e.hp < e.maxHp ? 23 : 12));
 }

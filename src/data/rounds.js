@@ -16,12 +16,12 @@ export const ROUNDS = [
     g('shooter', 4, 5, 6),
     g('crusher', 2, 6, 10),
   ] },
-  { hpMul: 1.35, groups: [
+  { hpMul: 1.65, groups: [
     g('runner', 8, 1, 0.8, ['T', 'B'], 4), g('runner', 6, 11, 0.8, ['M', 'T'], 3), g('runner', 6, 21, 0.7, ALL, 3),
     g('shooter', 5, 4, 5),
     g('crusher', 3, 5, 8),
   ] },
-  { hpMul: 1.35, groups: [
+  { hpMul: 1.5, groups: [
     g('runner', 9, 1, 0.8, ['T', 'M'], 3), g('runner', 9, 11, 0.8, ['M', 'B'], 3), g('runner', 2, 22, 0.8, ALL, 2),
     g('shooter', 7, 4, 4),
     g('crusher', 4, 4, 7),

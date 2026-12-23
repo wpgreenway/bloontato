@@ -5,12 +5,12 @@ const item = (id, name, row, costs, text, startRank = 0) => ({ id, name, row, co
 export const MAX_RANK = 3;
 
 export const SHOP = [
-  item('blaster', 'Blaster', 'power', [0, 60, 120], ['Auto bolts', 'Harder, faster bolts', 'One-shots Runners'], 1),
-  item('ember', 'Ember Burst', 'power', [25, 65, 125], ['Splash + burn', 'Bigger blast', 'Huge blast, hot burn']),
-  item('frost', 'Frost Ring', 'power', [25, 60, 115], ['Pulse slows nearby', 'Wider, colder', 'Near-freeze pulse']),
-  item('arc', 'Chain Arc', 'power', [25, 65, 125], ['Zap jumps to 3', 'Jumps to 4', 'Jumps to 6']),
-  item('maxHp', 'Max HP', 'trait', [20, 55, 110], ['Hero HP 13', 'Hero HP 17', 'Hero HP 22']),
-  item('magnet', 'Gold Magnet', 'trait', [20, 55, 110], ['Wider gold grab', 'Much wider grab', 'Huge grab']),
-  item('speed', 'Move Speed', 'trait', [20, 55, 110], ['Fly +12%', 'Fly +23%', 'Fly +38%']),
-  item('dash', 'Air Dash', 'trait', [30, 65, 120], ['Unlock DASH button', 'Shorter cooldown', 'Invulnerable dash']),
+  item('blaster', 'Blaster', 'power', [0, 40, 80], ['Auto bolts', 'Harder bolts', 'Harder, longer bolts'], 1),
+  item('overcharge', 'Overcharge', 'power', [25, 50, 85], ['Towers near you +30%', 'Wider, +45% speed', 'Wider, +60% speed']),
+  item('mark', 'Target Mark', 'power', [25, 50, 85], ['Hits: tower dmg +25%', 'Marked +40%', 'Marked +60%']),
+  item('frost', 'Frost Ring', 'power', [25, 45, 80], ['Pulse slows nearby', 'Wider, colder', 'Near-freeze pulse']),
+  item('maxHp', 'Max HP', 'trait', [15, 35, 65], ['Hero HP 13', 'Hero HP 17', 'Hero HP 22']),
+  item('magnet', 'Gold Magnet', 'trait', [15, 35, 65], ['Wider gold grab', 'Much wider grab', 'Huge grab']),
+  item('speed', 'Move Speed', 'trait', [15, 35, 65], ['Fly +12%', 'Fly +23%', 'Fly +38%']),
+  item('dash', 'Air Dash', 'trait', [25, 45, 80], ['Unlock DASH button', 'Shorter cooldown', 'Invulnerable dash']),
 ];

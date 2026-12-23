@@ -1,10 +1,10 @@
-import { ARENA, HERO } from '../data/config.js?v=mxzf5b6i';
-import { emit } from './events.js?v=mxzf5b6i';
-import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzf5b6i';
-import { ENEMIES } from '../data/enemies.js?v=mxzf5b6i';
-import { MAP } from '../data/maps.js?v=mxzf5b6i';
-import { blocking, slowFactor, wearBarricade } from './barricades.js?v=mxzf5b6i';
-import { confine, corner, turned, walkable } from './lanes.js?v=mxzf5b6i';
+import { ARENA, HERO } from '../data/config.js?v=mxzks7t6';
+import { emit } from './events.js?v=mxzks7t6';
+import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzks7t6';
+import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
+import { MAP } from '../data/maps.js?v=mxzks7t6';
+import { blocking, slowFactor, wearBarricade } from './barricades.js?v=mxzks7t6';
+import { confine, corner, turned, walkable } from './lanes.js?v=mxzks7t6';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

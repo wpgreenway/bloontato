@@ -1,10 +1,10 @@
 // Tower pads, towers, lobbed shells and the Base pulse (barricades and puddles: barricades.js).
-import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=mxzf5b6i';
-import { MAP } from '../data/maps.js?v=mxzf5b6i';
-import { barricadesOpen, padOpen, towerTypes } from '../core/buildings.js?v=mxzf5b6i';
-import { drawBarricades, drawPuddles } from './barricades.js?v=mxzf5b6i';
-import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=mxzf5b6i';
-import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzf5b6i';
+import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=mxzks7t6';
+import { MAP } from '../data/maps.js?v=mxzks7t6';
+import { barricadesOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=mxzks7t6';
+import { drawBarricades, drawPuddles } from './barricades.js?v=mxzks7t6';
+import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=mxzks7t6';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzks7t6';
 
 function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);
@@ -34,7 +34,7 @@ function zapTower(ctx, p, tower, t) {
     ellipse(ctx, p.x, p.y + dy, r, r * 0.62, TOWER.copper);
     ellipse(ctx, p.x - 1, p.y + dy - 1, r * 0.68, r * 0.36, TOWER.brass);
   }
-  const fired = tower.cd > TOWERS.zap.interval - 0.15, y = p.y - 24;
+  const fired = tower.cd > towerSpec(tower).interval - 0.15, y = p.y - 24;
   glow(ctx, p.x, y, fired ? 17 : 11 + Math.sin(t * 4) * 1.2, TOWER.orbHalo, fired ? 2 : 1.2);
   circle(ctx, p.x, y, 8.5, TOWER.orb, INK, 1.3);
   ring(ctx, p.x, y, 6, TOWER.orbGold, 1.8);
@@ -43,7 +43,7 @@ function zapTower(ctx, p, tower, t) {
 
 function tarTower(ctx, p, tower, t) {
   plinth(ctx, p);
-  const full = tower.cd < TOWERS.tar.interval - 0.4;
+  const full = tower.cd < towerSpec(tower).interval - 0.4;
   ellipse(ctx, p.x, p.y - 6, 17, 14, BARRIER.iron, INK, 1.4);
   ellipse(ctx, p.x, p.y - 14, 17, 11, BARRIER.iron, INK, 1.4);
   ellipse(ctx, p.x, p.y - 14, 13, 8, full ? TAR.body : TAR.edge);
@@ -68,6 +68,18 @@ function mortarTower(ctx, p, aim, kick) {
   if (kick > 0.4) glow(ctx, m[0] + aim.x * 8, m[1] + aim.y * 8, 10, '255,190,90', kick * 2);
 }
 
+// Upgraded: a gold collar and two studs. Overcharged by the hero: a turning dashed halo.
+function upgradeTrim(ctx, p) {
+  ring(ctx, p.x, p.y - 3, PAD_R + 1, BUILD.brass, 4);
+  for (const dx of [-7, 7]) circle(ctx, p.x + dx, p.y + PAD_R - 1, 4.5, BUILD.brassLit, INK, 1.3);
+}
+function boostHalo(ctx, p, t) {
+  ctx.save();
+  ctx.lineDashOffset = -t * 30;
+  ring(ctx, p.x, p.y - 3, PAD_R + 8, BUILD.boost, 4, [11, 9]);
+  ctx.restore();
+}
+
 // Ground layer, under the enemies. Returns a draw function that remembers where each mortar last aimed.
 export function createDefenseArt() {
   const aims = {};
@@ -80,7 +92,7 @@ export function createDefenseArt() {
       const d = Math.hypot(s.x - pad.x, s.y - pad.y) || 1;
       aims[pad.id] = { x: (s.x - pad.x) / d, y: (s.y - pad.y) / d };
     }
-    const kick = tw.cd > 0 ? Math.max(0, 1 - (TOWERS.mortar.interval - tw.cd) / 0.25) : 0;
+    const kick = tw.cd > 0 ? Math.max(0, 1 - (towerSpec(tw).interval - tw.cd) / 0.25) : 0;
     mortarTower(ctx, pad, aims[pad.id] || { x: 0, y: -1 }, kick);
   }
 
@@ -93,7 +105,7 @@ export function createDefenseArt() {
     ring(ctx, pad.x, pad.y, PAD_R + 9, BUILD.select, 4);
     const built = state.towers[pad.id];
     for (const type of built ? [built.type] : towerTypes(state, pad))
-      ring(ctx, pad.x, pad.y, TOWERS[type].range, type === 'zap' ? BUILD.zapRange : BUILD.range, 3, type === 'zap' ? [14, 10] : [28, 12]);
+      ring(ctx, pad.x, pad.y, (built ? towerSpec(built) : TOWERS[type]).range, type === 'zap' ? BUILD.zapRange : BUILD.range, 3, type === 'zap' ? [14, 10] : [28, 12]);
   }
 
   return function drawDefenses(ctx, state, build, t) {
@@ -101,7 +113,11 @@ export function createDefenseArt() {
     drawBarricades(ctx, state, !!build && barricadesOpen(state));
     for (const p of MAP.pads) {
       const tw = state.towers[p.id];
-      if (tw) tower(ctx, state, p, tw.type, t);
+      if (tw) {
+        if (tw.boost) boostHalo(ctx, p, t);
+        tower(ctx, state, p, tw.type, t);
+        if (tw.level) upgradeTrim(ctx, p);
+      }
       else if (build && padOpen(state, p)) emptyPad(ctx, p);
     }
     const pulse = PULSE.ranks[state.pulseRank];
@@ -118,7 +134,7 @@ export function drawShells(ctx, state) {
   for (const s of state.shells) {
     const k = Math.min(1, s.t / s.dur), arc = Math.sin(k * Math.PI);
     const x = s.x0 + (s.x - s.x0) * k, y = s.y0 + (s.y - s.y0) * k;
-    const tar = s.kind === 'tar', radius = TOWERS[s.kind].radius;
+    const tar = s.kind === 'tar', radius = s.radius;
     if (!tar) {  // only a blast gets a warning circle
       circle(ctx, s.x, s.y, radius, FX.landFill);
       ring(ctx, s.x, s.y, radius, FX.land, 3, [TAU * radius / 40, TAU * radius / 40]);

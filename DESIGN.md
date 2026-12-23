@@ -114,7 +114,7 @@ Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or re
 - **Slope target:** a player who isn't trying or spending smartly would probably lose around **Round 7** once Rounds 6–7 are enabled. Rounds 6–7 exist only as disabled data for checking this.
 
 ## 10. Next Version Direction (agreed 2026-12-22)
-Phased in `MILESTONES.md`. Built so far: the Bastion map and lane movement (walls removed), barricades and the slowing tower.
+Phased in `MILESTONES.md`. Built so far: the Bastion map and lane movement (walls removed), barricades, the slowing tower, tower upgrades and the support hero.
 
 The core loop is strong. The gaps are a map that isn't engaging and no progression past Round 5.
 
@@ -129,9 +129,9 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 **First new map: the Bastion (revised after the first playtest; layout lives in `src/data/maps.js`)**
 - The map is 2000×1500, larger than the screen. The camera follows the hero in landscape and portrait; between rounds, drag to look around.
 - Base near the right edge. Three lanes enter from separate places (top edge, left edge, bottom edge), zigzag at angles, and join only close to the Base. Ground enemies stay in the lanes.
-- Eight tower spots. Six cover one lane each, well out along it, and thin it early. Two just outside the court cover two lanes each, but only once enemies are nearly at the Base.
+- Eight tower spots. Six cover one lane each, well out along it, and thin it early. Two just outside the court cover two lanes each, but only once enemies are nearly at the Base. Those two take only a basic Zap Coil and are never upgraded.
 - One barricade spot per lane, about halfway. A barricade slows enemies to 40% speed as they cross it (Crushers only to 60%) and each crossing wears it, Crushers far more than the rest. Wall-Breakers stop and break it. It can be repaired between rounds; a destroyed one is bought again.
-- The Tar Pot goes on lane spots only, so it cannot strengthen the two by the Base.
+- The Boom Mortar and Tar Pot go on lane spots only.
 - Slows never stack: the strongest applies.
 - Barricades unlock with the lane spots; the Tar Pot and Wall-Breakers one round later.
 - Gold spending starts after Round 1 with only a Zap Coil on the two spots by the Base. Lane spots, the Mortar, barricades and Base upgrades follow after Round 2.
@@ -139,11 +139,17 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 - Rounds are short: spawning ends by about 30s.
 - Main decision: thin certain lanes early, or catch more of them late where they converge. The hero can't hold everything from the Base and has to fly out.
 
+**Towers lead (replaces the hero shop in §5 and the tower list in §6; numbers in `src/data/`)**
+- Each tower has one upgrade, bought with Gold on a lane spot after Round 2: Zap Coil hits harder, faster and farther; Boom Mortar has a much bigger blast; an upgraded Tar Pot's puddle is larger, lasts longer and makes enemies in it take 35% more damage.
+- A tower's killing blow banks the Gold at once. Hero and Defensive Pulse kills still drop coins to fetch.
+- The hero shop keeps eight items. **Blaster** (small upgrades), **Overcharge** (towers near the hero fire faster), **Target Mark** (enemies the Blaster hits take more tower damage), **Frost Ring** (slows, no damage), then Max HP, Gold Magnet, Move Speed and Air Dash. Ember Burst and Chain Arc are gone.
+- Ranks cost 15–40 XP, then 35–50, then 65–85.
+- Rounds 1–2 are hero-led. By Rounds 4–5 towers should do most of the damage, and where the hero flies (which tower to boost, whom to mark, what leaked into the court) should still decide the result.
+
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
 
 **Open questions**
 - What is the Base, and what is the theme and lore?
-- How far does the hero's XP shop shrink or shift toward supporting towers?
 - What do later maps add (likely lanes, enemies and towers)?
 
 ## 11. Later Backlog (do not build)

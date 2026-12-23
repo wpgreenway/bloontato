@@ -1,8 +1,8 @@
 // Unlock gating, plus every Gold purchase and its validation. UI only calls these.
-import { UNLOCKS } from '../data/unlocks.js?v=mxzf5b6i';
-import { BASE_HP, BARRICADE, BASE_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzf5b6i';
-import { MAP } from '../data/maps.js?v=mxzf5b6i';
-import { emit } from './events.js?v=mxzf5b6i';
+import { UNLOCKS } from '../data/unlocks.js?v=mxzks7t6';
+import { BASE_HP, BARRICADE, BASE_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzks7t6';
+import { MAP } from '../data/maps.js?v=mxzks7t6';
+import { emit } from './events.js?v=mxzks7t6';
 
 // The one place unlock flags are read. Derived from data + round every time, never stored.
 export const isUnlocked = (key, round) => round >= (UNLOCKS[key] ?? Infinity);
@@ -24,7 +24,7 @@ export const baseUpgradesOpen = state => featureOpen(state, BASE_UNLOCK);
 export const padOpen = (state, pad) => featureOpen(state, pad.unlock);
 // With a pad, only what that pad can take.
 export const towerTypes = (state, pad) => Object.keys(TOWERS).filter(type =>
-  featureOpen(state, TOWERS[type].unlock) && !(pad?.join && TOWERS[type].laneOnly));
+  featureOpen(state, TOWERS[type].unlock) && !(pad?.join && !TOWERS[type].joinOk));
 export const barricadesOpen = state => featureOpen(state, BARRICADE.unlock);
 
 // Buys an empty spot, or repairs a damaged barricade (priced by what is missing).
@@ -36,6 +36,24 @@ export function barricadeOffer(state, id) {
 export function buyBarricade(state, id) {
   if (!pay(state, barricadeOffer(state, id), 'barricade')) return false;
   state.barricades[id] = { hp: BARRICADE.hp };
+  return true;
+}
+
+const UPGRADED = Object.fromEntries(Object.entries(TOWERS).map(([type, t]) => [type, { ...t, ...t.upgrade, cost: t.cost }]));
+// The stats a built tower fights with.
+export const towerSpec = tower => (tower.level ? UPGRADED : TOWERS)[tower.type];
+
+// Can this pad's tower ever be upgraded, and has that unlocked yet?
+export const upgradable = pad => !pad.join;
+export const upgradesOpen = state => featureOpen(state, 'towerUpgrades');
+export function upgradeOffer(state, padId) {
+  const pad = MAP.pads.find(p => p.id === padId), tower = state.towers[padId];
+  const left = !!pad && !!tower && upgradable(pad) && !tower.level;
+  return offer(state, left ? TOWERS[tower.type].upgrade.cost : null, left && upgradesOpen(state));
+}
+export function upgradeTower(state, padId) {
+  if (!pay(state, upgradeOffer(state, padId), 'upgrade')) return false;
+  state.towers[padId].level = 1;
   return true;
 }
 
@@ -71,6 +89,6 @@ export function upgradePulse(state) {
 }
 export function buildTower(state, padId, type) {
   if (!pay(state, towerOffer(state, padId, type), type)) return false;
-  state.towers[padId] = { type, cd: 0 };
+  state.towers[padId] = { type, level: 0, cd: 0, boost: false };
   return true;
 }

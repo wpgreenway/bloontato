@@ -9,6 +9,7 @@ export const UNLOCKS = {
   mortarTower: 3,
   baseUpgrades: 3,    // repair, max HP, Defensive Pulse
   barricades: 3,
+  towerUpgrades: 3,
   tarTower: 4,
   wallBreakers: 4,
 };

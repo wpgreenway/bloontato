@@ -1,4 +1,4 @@
-import { MAP } from './maps.js?v=mxzf5b6i';
+import { MAP } from './maps.js?v=mxzks7t6';
 
 // Core balance values (logical px, seconds). Tune here, not in logic or render code.
 export const ARENA = MAP.size;          // the whole map

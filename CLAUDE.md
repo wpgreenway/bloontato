@@ -27,7 +27,7 @@ src/
     lanes.js           # Lane geometry and the walkable() test
     barricades.js      # Barricade wear and breaking; every ground slow
     combat.js          # Range-limited auto-aim/fire, enemy bolts and attacks, KO penalty
-    powers.js          # Hero powers, burn and chill
+    powers.js          # Hero powers, chill and mark timers
     defenses.js        # Towers, lobbed shells, tar puddles, Base pulse
     pickups.js         # Gold drops, despawn timer/blink flag, pickup radius, XP auto-award
     buildings.js       # Unlock gating and every Gold purchase (towers, barricades, Base)

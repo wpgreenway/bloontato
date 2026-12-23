@@ -86,12 +86,12 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 **Playtest gate:** Do you mix tower types? Do barricades change where you fight?
 
 ### V2 Phase 3: Towers lead
-**Status:** Not started
-- [ ] One upgrade level per tower (deeper trees stay in the backlog).
-- [ ] Shift Gold income and prices so towers carry the later rounds.
-- [ ] Reshape the hero shop toward supporting towers (agree the items first).
-- [ ] Balance XP income and costs with the reworked shop (deliberately left alone until then).
-- [ ] Revisit the two pads by the Base: they may be overpowered (accepted for now).
+**Status:** Built 2026-12-23; awaiting playtest
+- [x] One upgrade level per tower (deeper trees stay in the backlog).
+- [x] Shift Gold income and prices so towers carry the later rounds.
+- [x] Reshape the hero shop toward supporting towers (agree the items first).
+- [x] Balance XP income and costs with the reworked shop (deliberately left alone until then).
+- [x] Revisit the two pads by the Base: basic Zap Coil only, no upgrades.
 
 **Playtest gate:** After the early rounds, do towers do the main work while the hero still matters?
 
@@ -223,6 +223,16 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Verified:* `node --check`; headless checks (every lane, enemy type and lane position with barricades, tar, chill and Pulse knockback: none off the lane or stuck; 7560 lone slowed walks all arrive; unlocks, purchases, repair price, tar on Base pads refused, breaker breaks a barricade, restart); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, 568x320 buying both by tap, no errors.
   - *Files touched:* `src/{core,data,render,audio,ui}`, tools/soak.mjs, index.html, CLAUDE.md, DESIGN.md, MILESTONES.md.
   - *Device checks / known gaps:* Not run on real iOS Safari. New sounds not listened to. Tar slows only movement, not attack speed. Barricade strength needs a human read.
+
+- **2026-12-23 / V2 Phase 3:**
+  - *Planned:* One upgrade per tower, support hero shop, Gold and XP shift, restricted Base pads. All four agreed with the user before building.
+  - *Actual:* Done. Towers bank their own kills' Gold; Gold per kill up (Runner 3, Shooter 5, Crusher 8, Wall-Breaker 7); XP income unchanged and ranks cheaper. Ember Burst and Chain Arc replaced by Overcharge and Target Mark.
+  - *Chosen values:* Zap 12 damage / 0.95s / range 200, upgrade (45 Gold) 18 / 0.75s / 230. Mortar 30 damage, upgrade (60) 52 with radius 95. Tar upgrade (45): radius 75, 4.5s puddle, +35% damage. Blaster damage 10 / 11 / 13. Overcharge +30 / 45 / 60% within 220 / 250 / 290. Mark +25 / 40 / 60% for 3s.
+  - *Deviations & why:* Towers ended up stronger than proposed (Zap base 12, not 8; Mortar 30, not 22): at the proposed values they did only about half the damage in Rounds 4-5. Enemy HP in Rounds 3-5 is x1.45 / 1.5 / 1.65 (was 1.35 / 1.35 / 1.45) to hold difficulty.
+  - *Soak (60 seeds, % winning; lazy / casual / careful / camper):* 13 / 35 / 100 / 23 (before: 12 / 38 / 100 / 25). Tower share of damage in Rounds 3 / 4 / 5: careful 52 / 54 / 57, camper 52 / 67 / 76, against at most 25 in Round 5 before. Without upgrades casual wins 28; barricades and tar still show no gain for the scripted players. With Rounds 6-7 enabled, careful wins 95.
+  - *Verified:* `node --check`; headless checks (Base pad limits, upgrade gating, tower kills bank and others drop, mark and tar damage, Overcharge rate and KO, restart; 1512 lone walks with barricades, upgraded tar and Frost chill, plus crowded Rounds 1-5 with Pulse: none stuck or off its lane, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 568x320, 390x844 buying by tap, no errors.
+  - *Files touched:* `src/{core,data,render,audio,ui}`, tools/soak.mjs, index.html, CLAUDE.md, DESIGN.md, MILESTONES.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari. The careful player still never loses the 5 rounds. Soak players use Overcharge crudely, so its value needs a human read.
 
 ## Playtest & Tuning Log
 *(After each playtest: date, device, what felt off, what changed.)*

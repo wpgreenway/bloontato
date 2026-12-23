@@ -1,12 +1,11 @@
-import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxzf5b6i';
-import { ENEMIES } from '../data/enemies.js?v=mxzf5b6i';
-import { BLASTER, EMBER, EMBER_SHOT, SHOT } from '../data/powers.js?v=mxzf5b6i';
-import { damageBarricade } from './barricades.js?v=mxzf5b6i';
-import { emit } from './events.js?v=mxzf5b6i';
-import { dist, moveProjectile } from './movement.js?v=mxzf5b6i';
-import { hurtEnemy } from './pickups.js?v=mxzf5b6i';
-import { explodeEmber } from './powers.js?v=mxzf5b6i';
-import { loseXpOnKo } from './progression.js?v=mxzf5b6i';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxzks7t6';
+import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
+import { BLASTER, MARK, SHOT } from '../data/powers.js?v=mxzks7t6';
+import { damageBarricade } from './barricades.js?v=mxzks7t6';
+import { emit } from './events.js?v=mxzks7t6';
+import { dist, moveProjectile } from './movement.js?v=mxzks7t6';
+import { hurtEnemy } from './pickups.js?v=mxzks7t6';
+import { loseXpOnKo } from './progression.js?v=mxzks7t6';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 
@@ -74,11 +73,11 @@ export function tickHero(state, dt) {
   h.invulnT = Math.max(0, h.invulnT - dt);
 }
 
-// A homing hero projectile. kind: 'bolt' (single target) or 'ember' (splashes where it lands).
-export function fireShot(state, kind, target) {
+// A homing Blaster bolt.
+export function fireShot(state, target) {
   if (state.shots.length >= CAPS.shots) return false;
-  const h = state.hero, spec = kind === 'ember' ? EMBER_SHOT : SHOT;
-  state.shots.push({ ...aim(h, target, spec.speed), kind, speed: spec.speed, r: spec.r, life: spec.life, target: target.id });
+  const h = state.hero;
+  state.shots.push({ ...aim(h, target, SHOT.speed), speed: SHOT.speed, r: SHOT.r, life: SHOT.life, target: target.id });
   emit(state, 'shot', { x: h.x, y: h.y });
   return true;
 }
@@ -95,8 +94,10 @@ export function tickShots(state, dt) {
     const hit = state.enemies.find(e => dist(s, e) <= e.r + s.r);
     if (!hit && alive) continue;
     state.shots.splice(i, 1);
-    if (s.kind === 'ember') explodeEmber(state, s.x, s.y, EMBER[state.ranks.ember]);
-    else if (hit) hurtEnemy(state, hit, BLASTER[state.ranks.blaster].damage);
+    if (!hit) continue;
+    const mark = MARK[state.ranks.mark];
+    if (mark) { hit.markT = mark.time; hit.markAmp = mark.amp; }
+    hurtEnemy(state, hit, BLASTER[state.ranks.blaster].damage);
   }
 }
 

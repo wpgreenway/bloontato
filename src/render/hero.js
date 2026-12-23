@@ -1,6 +1,6 @@
 // The flying hero: detached shadow, swaying two-segment cape, HP track and KO ring.
-import { BAR, CREAM, FONT, HERO_ART, INK, SHADOW, TRACK } from './theme.js?v=mxzf5b6i';
-import { bar, circle, ellipse, line, local, ring, rimLight, roundPoly, roundRect, solid, TAU } from './shapes.js?v=mxzf5b6i';
+import { BAR, BUILD, CREAM, FONT, HERO_ART, INK, SHADOW, TRACK } from './theme.js?v=mxzks7t6';
+import { bar, circle, ellipse, line, local, ring, rimLight, roundPoly, roundRect, solid, TAU } from './shapes.js?v=mxzks7t6';
 
 const HOVER = 7;  // the model floats this far above its gameplay point
 
@@ -56,10 +56,11 @@ export function createHeroArt() {
     }
   }
 
-  return function drawHero(ctx, h, t, range, grab) {
+  return function drawHero(ctx, h, t, range, grab, aura) {
     track(h, t);
     if (h.koT > 0) return knockedOut(ctx, h);
     koFull = 0;
+    if (aura) ring(ctx, h.x, h.y, aura, BUILD.aura, 3, [4, 12]);
     ring(ctx, h.x, h.y, range, HERO_ART.rangeUnder, 4.5, [16, 14]);
     ring(ctx, h.x, h.y, range, HERO_ART.range, 2.2, [16, 14]);
     if (grab) ring(ctx, h.x, h.y, grab, HERO_ART.grab, 2.2, [6, 8]);

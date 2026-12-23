@@ -1,17 +1,17 @@
-import { BOLT, GOLD } from '../data/config.js?v=mxzf5b6i';
-import { BLASTER } from '../data/powers.js?v=mxzf5b6i';
-import { PICKUP_R } from '../data/traits.js?v=mxzf5b6i';
-import { isBlinking } from '../core/pickups.js?v=mxzf5b6i';
-import { createViewport } from './viewport.js?v=mxzf5b6i';
-import { createDefenseArt, drawShells } from './defenses.js?v=mxzf5b6i';
-import { drawIndicators } from './indicators.js?v=mxzf5b6i';
-import { createTerrain } from './terrain.js?v=mxzf5b6i';
-import { drawBase } from './base.js?v=mxzf5b6i';
-import { drawEnemy } from './enemies.js?v=mxzf5b6i';
-import { createHeroArt } from './hero.js?v=mxzf5b6i';
-import { drawBolt, drawDrop, drawShot } from './items.js?v=mxzf5b6i';
-import { circle, ring } from './shapes.js?v=mxzf5b6i';
-import { WATER } from './theme.js?v=mxzf5b6i';
+import { BOLT, GOLD } from '../data/config.js?v=mxzks7t6';
+import { BLASTER, OVERCHARGE } from '../data/powers.js?v=mxzks7t6';
+import { PICKUP_R } from '../data/traits.js?v=mxzks7t6';
+import { isBlinking } from '../core/pickups.js?v=mxzks7t6';
+import { createViewport } from './viewport.js?v=mxzks7t6';
+import { createDefenseArt, drawShells } from './defenses.js?v=mxzks7t6';
+import { drawIndicators } from './indicators.js?v=mxzks7t6';
+import { createTerrain } from './terrain.js?v=mxzks7t6';
+import { drawBase } from './base.js?v=mxzks7t6';
+import { drawEnemy } from './enemies.js?v=mxzks7t6';
+import { createHeroArt } from './hero.js?v=mxzks7t6';
+import { drawBolt, drawDrop, drawShot } from './items.js?v=mxzks7t6';
+import { circle, ring } from './shapes.js?v=mxzks7t6';
+import { WATER } from './theme.js?v=mxzks7t6';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');
@@ -49,7 +49,7 @@ export function createScene(canvas, input, vfx) {
       for (const d of state.drops) drawDrop(ctx, d, GOLD.r, isBlinking(d), t);  // above enemies: gold must stay visible
       for (const s of state.shots) drawShot(ctx, s);
       const magnet = state.ranks.magnet;
-      if (!build) drawHero(ctx, state.hero, t, BLASTER[state.ranks.blaster].range, magnet ? PICKUP_R[magnet] + GOLD.r : 0);
+      if (!build) drawHero(ctx, state.hero, t, BLASTER[state.ranks.blaster].range, magnet ? PICKUP_R[magnet] + GOLD.r : 0, OVERCHARGE[state.ranks.overcharge]?.radius);
       for (const b of state.bolts) drawBolt(ctx, b, BOLT.drawR);  // bolts on top: they must stay readable
       drawShells(ctx, state);
       vfx.draw(ctx);

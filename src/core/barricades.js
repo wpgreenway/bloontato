@@ -1,9 +1,9 @@
 // Barricades across the lanes and every ground slow (barricade, tar puddle, Frost Ring chill).
-import { BARRICADE } from '../data/defenses.js?v=mxzf5b6i';
-import { ENEMIES } from '../data/enemies.js?v=mxzf5b6i';
-import { MAP } from '../data/maps.js?v=mxzf5b6i';
-import { emit } from './events.js?v=mxzf5b6i';
-import { laneIndex, project, segDir } from './lanes.js?v=mxzf5b6i';
+import { BARRICADE } from '../data/defenses.js?v=mxzks7t6';
+import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
+import { MAP } from '../data/maps.js?v=mxzks7t6';
+import { emit } from './events.js?v=mxzks7t6';
+import { laneIndex, project, segDir } from './lanes.js?v=mxzks7t6';
 
 // Each spot with its lane index and the direction enemies cross it.
 export const SPOTS = MAP.barricades.map(b => {
@@ -30,6 +30,13 @@ export function slowFactor(state, e) {
   let f = e.chillT > 0 ? e.chillMul : 1;
   for (const p of state.puddles) if (Math.hypot(e.x - p.x, e.y - p.y) - e.r <= p.r) f = Math.min(f, p.slow);
   if (crossing(state, e)) f = Math.min(f, ENEMIES[e.type].barricade.slow);
+  return f;
+}
+
+// Damage multiplier for e standing in tar (only an upgraded Tar Pot's puddles raise it). Never stacks.
+export function tarAmp(state, e) {
+  let f = 1;
+  for (const p of state.puddles) if (p.amp > f && Math.hypot(e.x - p.x, e.y - p.y) - e.r <= p.r) f = p.amp;
   return f;
 }
 

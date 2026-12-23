@@ -1,7 +1,7 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { BASE, CAPS } from '../data/config.js?v=mxzf5b6i';
-import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=mxzf5b6i';
-import { circle, ring as drawRing } from './shapes.js?v=mxzf5b6i';
+import { BASE, CAPS } from '../data/config.js?v=mxzks7t6';
+import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=mxzks7t6';
+import { circle, ring as drawRing } from './shapes.js?v=mxzks7t6';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];
@@ -25,8 +25,6 @@ export function createVfx() {
 
   const ON = {
     frost: e => ring(e.x, e.y, e.radius, FX.frost, 0.4),
-    ember_burst: e => { ring(e.x, e.y, e.radius, FX.ember, 0.3); burst(e.x, e.y, SHOT_ART.emberCore, 8, 180); },
-    arc: e => push(arcs, CAPS.fx, { points: e.points, t: 0.16 }),
     dash: e => burst(e.x, e.y, HERO_ART.cape, 12, 140),
     hit: e => burst(e.x, e.y, SHOT_ART.body, 3, 100),
     enemy_spawn: spawn,
@@ -35,6 +33,7 @@ export function createVfx() {
     base_low: () => { num(BASE.x, BASE.y - 70, 'BASE LOW!', FX.alarm, 34); ring(BASE.x, BASE.y, 110, FX.spawn, 0.6); shake = Math.max(shake, 10); },
     enemy_die: e => { burst(e.x, e.y, ROLE[e.kind].top, e.kind === 'runner' ? 8 : 20, e.kind === 'runner' ? 160 : 220); num(e.x, e.y - 14, `+${e.xp} XP`, FX.xp, 19); },
     gold_pickup: e => { burst(e.x, e.y, GOLD_ART.face, 6); num(e.x, e.y - 10, `+${e.value}`, FX.gold, 27); },
+    gold_bank: e => num(e.x, e.y - 36, `+${e.value}g`, FX.gold, 21),
     gold_despawn: e => { burst(e.x, e.y, FX.smoke, 4, 60); num(e.x, e.y, '✕', FX.lost, 18); },
     hero_hit: e => { burst(e.x, e.y, BOLT_ART.body, 10); num(e.x, e.y - 24, `-${e.amount}`, FX.hurt, 29); shake = 8; },
     hero_ko: e => { burst(e.x, e.y, HERO_ART.cape, 30, 260); num(e.x, e.y - 40, e.xpLost ? `KO! -${e.xpLost} XP` : 'KO!', FX.ko, 34); shake = 14; },

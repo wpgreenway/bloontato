@@ -1,9 +1,10 @@
-import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=mxzf5b6i';
-import { PICKUP_R } from '../data/traits.js?v=mxzf5b6i';
-import { ENEMIES } from '../data/enemies.js?v=mxzf5b6i';
-import { emit } from './events.js?v=mxzf5b6i';
-import { addGold, addXp } from './progression.js?v=mxzf5b6i';
-import { clamp, dist } from './movement.js?v=mxzf5b6i';
+import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=mxzks7t6';
+import { PICKUP_R } from '../data/traits.js?v=mxzks7t6';
+import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
+import { tarAmp } from './barricades.js?v=mxzks7t6';
+import { emit } from './events.js?v=mxzks7t6';
+import { addGold, addXp } from './progression.js?v=mxzks7t6';
+import { clamp, dist } from './movement.js?v=mxzks7t6';
 
 export const isBlinking = drop => drop.t <= GOLD.blink;
 
@@ -20,24 +21,32 @@ export function dropGold(state, x, y, value) {
   state.drops.push({ x: px, y: py, value, t: GOLD.life });
 }
 
-// Single exit for every enemy death, whoever caused it.
-export function killEnemy(state, e) {
+// Single exit for every enemy death. A tower kill banks its Gold at once: it is too far out to fetch.
+export function killEnemy(state, e, source = 'hero') {
   const i = state.enemies.indexOf(e);
   if (i < 0) return;
   state.enemies.splice(i, 1);
   const def = ENEMIES[e.type];
   addXp(state, def.xp);
-  const jitter = () => (state.rng() - 0.5) * 2 * GOLD.scatter;
-  dropGold(state, e.x + jitter(), e.y + jitter(), def.gold);
+  if (source === 'tower') {
+    addGold(state, def.gold);
+    emit(state, 'gold_bank', { x: e.x, y: e.y, value: def.gold });
+  } else {
+    const jitter = () => (state.rng() - 0.5) * 2 * GOLD.scatter;
+    dropGold(state, e.x + jitter(), e.y + jitter(), def.gold);
+  }
   emit(state, 'enemy_die', { x: e.x, y: e.y, kind: e.type, xp: def.xp });
 }
 
-export function hurtEnemy(state, e, amount) {
+// source: 'hero' | 'tower' | 'base'. A Target Mark raises tower damage; upgraded tar raises all of it.
+export function hurtEnemy(state, e, amount, source = 'hero') {
   if (e.hp <= 0) return;
-  e.hp -= amount;
+  const hit = amount * tarAmp(state, e) * (source === 'tower' && e.markT > 0 ? 1 + e.markAmp : 1);
+  state.dealt[source] += Math.min(hit, e.hp);
+  e.hp -= hit;
   e.flashT = 0.1;
-  emit(state, 'hit', { x: e.x, y: e.y, amount });
-  if (e.hp <= 0) killEnemy(state, e);
+  emit(state, 'hit', { x: e.x, y: e.y, amount: hit });
+  if (e.hp <= 0) killEnemy(state, e, source);
 }
 
 export function tickPickups(state, dt) {

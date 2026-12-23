@@ -1,7 +1,7 @@
 // Gold coins and projectiles: the things that must read instantly on both stone and grass.
-import { BOLT, GOLD } from '../data/config.js?v=mxzf5b6i';
-import { BOLT_ART, DEPTH, GOLD_ART, SHADOW, SHOT_ART, TRACK } from './theme.js?v=mxzf5b6i';
-import { circle, ellipse, glow, line, TAU } from './shapes.js?v=mxzf5b6i';
+import { BOLT, GOLD } from '../data/config.js?v=mxzks7t6';
+import { BOLT_ART, DEPTH, GOLD_ART, SHADOW, SHOT_ART, TRACK } from './theme.js?v=mxzks7t6';
+import { circle, ellipse, glow, line, TAU } from './shapes.js?v=mxzks7t6';
 
 export function drawDrop(ctx, d, r, blinking, t) {
   ellipse(ctx, d.x + 4, d.y + 7, r, r * 0.6, SHADOW.fill);
@@ -31,13 +31,6 @@ export function drawBolt(ctx, b, r = BOLT.drawR) {
 }
 
 export function drawShot(ctx, s) {
-  if (s.kind === 'ember') {
-    const v = Math.hypot(s.vx, s.vy) || 1;
-    line(ctx, s.x, s.y, s.x - s.vx / v * s.r * 2, s.y - s.vy / v * s.r * 2, s.r, 'rgba(255,138,42,0.5)');
-    circle(ctx, s.x, s.y, s.r, SHOT_ART.ember, TRACK, 1.6);
-    circle(ctx, s.x - 1.5, s.y - 1.5, s.r * 0.48, SHOT_ART.emberCore);
-    return;
-  }
   const tx = s.x - s.vx * 0.022, ty = s.y - s.vy * 0.022;
   line(ctx, s.x, s.y, tx, ty, 9, SHOT_ART.edge);
   line(ctx, s.x, s.y, tx, ty, 5.5, SHOT_ART.body);

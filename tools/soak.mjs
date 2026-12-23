@@ -38,7 +38,7 @@ export const POLICIES = {
   camper:  { react: 0.18, dodge: 0.90, wobble: 0.10, goldReach: 220, spend: 'smart', post: true },
 };
 
-const XP_PLAN = ['ember', 'blaster', 'arc', 'maxHp', 'blaster', 'ember', 'frost', 'arc', 'speed', 'magnet', 'ember', 'arc'];
+const XP_PLAN = ['overcharge', 'mark', 'overcharge', 'blaster', 'mark', 'maxHp', 'frost', 'overcharge', 'magnet', 'speed', 'mark', 'blaster'];
 
 function shop(state, policy, rng) {
   const pick = list => list[Math.floor(rng() * list.length)];
@@ -55,41 +55,43 @@ function shop(state, policy, rng) {
   }
   // Gold
   const pads = () => MAP.pads.filter(p => !state.towers[p.id] && B.padOpen(state, p));
-  // `lazy` picks any pad; the others fill the strongest first (--pads lanes builds out along the lanes before the two pads by the Base).
+  // `lazy` picks any pad; the others take a pad by the Base first (Zap only there), then work out along the lanes.
   const tower = type => {
     const free = pads().filter(p => B.towerTypes(state, p).includes(type));
     if (!free.length) return false;
-    const pad = policy.spend === 'random' ? pick(free) : (opt('pads', 'join') === 'lanes' && free.find(p => !p.join)) || free[0];
+    const pad = policy.spend === 'random' ? pick(free) : free.find(p => !p.join || count() === 0) || free[0];
     return B.buildTower(state, pad.id, type);
   };
-  // --no-bar / --no-tar leave that new defence out, to compare
+  // --no-bar / --no-tar / --no-up leave that defence or the upgrades out, to compare
   const bar = id => !args.includes('--no-bar') && B.buyBarricade(state, id);
+  const upgrade = () => !args.includes('--no-up') && Object.keys(state.towers).some(id => B.upgradeTower(state, id));
   const bars = MAP.barricades.map(b => b.id), types = args.includes('--no-tar') ? ['zap', 'mortar'] : ['zap', 'mortar', 'tar'];
   const hurt = () => state.base.hp / state.base.maxHp;
+  const count = () => Object.keys(state.towers).length;
   if (policy.spend === 'random') {
     const offers = [
       () => B.repairBase(state), () => B.upgradeBaseHp(state), () => B.upgradePulse(state),
-      () => tower(pick(types)), () => bar(pick(bars)),
+      () => tower(pick(types)), () => bar(pick(bars)), upgrade,
     ];
     for (let n = 0; n < 30; n++) pick(offers)();
     return;
   }
-  const count = () => Object.keys(state.towers).length;
   if (hurt() < (policy.spend === 'smart' ? 0.6 : 0.4)) while (hurt() < 0.75 && B.repairBase(state));
   if (policy.spend === 'smart') {
-    const order = ['zap', 'mortar', 'mortar', 'tar', 'zap'];
-    const next = () => (types.includes(order[count()]) && B.towerTypes(state).includes(order[count()]) ? order[count()] : 'zap');
-    while (count() < 3 && tower(next()));
-    if (count() >= 2) {
-      bars.forEach(bar);  // buys or repairs
-      B.upgradePulse(state);
-      while (count() < 5 && tower(next()));
+    // towers first, upgrading as it goes; barricades and the Pulse with what is left
+    const order = ['zap', 'zap', 'mortar', 'tar', 'mortar', 'zap', 'mortar', 'zap'];
+    const want = () => { const t = order[count()] ?? 'zap'; return types.includes(t) && B.towerTypes(state).includes(t) ? t : 'zap'; };
+    for (let n = 0; n < 20; n++) {
+      if (count() >= 3 && upgrade()) continue;
+      if (count() < 8 && tower(want())) continue;
+      break;
     }
+    if (count() >= 4) { bars.forEach(bar); B.upgradePulse(state); }
   } else {
     if (count() < 2) tower(pick(['zap', 'mortar']));
-    if (count() >= 1) {
+    for (let n = 0; n < 2 && count() >= 1; n++) {
       const r = rng();
-      if (r < 0.34) B.upgradePulse(state); else if (r < 0.67) tower(pick(types)); else bar(pick(bars));
+      if (r < 0.2) B.upgradePulse(state); else if (r < 0.55) tower(pick(types)); else if (r < 0.75) upgrade(); else bar(pick(bars));
     }
   }
 }
@@ -127,12 +129,24 @@ function decide(state, policy, memory, rng) {
       const score = eta - (def.damage ?? def.ranged.baseDamage) / 8 + dist(h, e) / speed * 0.5;  // shooters have no melee damage
       if (score < best) { best = score; threat = e; }
     }
+    // With Overcharge and nothing pressing, hover by the tower that has the most to shoot.
+    let post = null, busy = 0;
+    if (state.ranks.overcharge && !policy.post && best > 2) {
+      for (const pad of MAP.pads) {
+        const tw = state.towers[pad.id];
+        if (!tw) continue;
+        const range = B.towerSpec(tw).range;
+        const n = state.enemies.filter(e => dist(pad, e) <= range).length;
+        if (n > busy) { busy = n; post = pad; }
+      }
+    }
     let coin = null, near = policy.goldReach;
     for (const d of state.drops) {
       const gap = dist(h, d);
       if (gap < near && gap / speed < d.t) { near = gap; coin = d; }
     }
     if (coin && (best > 1 || near < 90)) dir = toward(coin);
+    else if (post) dir = toward(post, 130);
     else if (threat && !policy.post) dir = toward(threat, BLASTER[state.ranks.blaster].range * 0.75);
     else dir = toward(MAP.heroSpawn, 20);
   }
@@ -157,7 +171,7 @@ export function playRun(policy, seed) {
       if ((t += DT) > 600) throw new Error(`seed ${seed}: round ${state.round} never ended`);
       if (!Number.isFinite(state.base.hp + state.hero.x + state.hero.y + state.xp + state.gold)) throw new Error('NaN');
     }
-    log.push({ round: state.round, secs: state.time - began, xp: state.xp, base: state.base.hp, gold: state.gold, towers: Object.keys(state.towers).length });
+    log.push({ round: state.round, share: state.dealt.tower / (state.dealt.tower + state.dealt.hero + state.dealt.base || 1), secs: state.time - began, xp: state.xp, base: state.base.hp, gold: state.gold, towers: Object.keys(state.towers).length });
     if (state.phase !== 'between') break;
     shop(state, policy, rng);
     log.at(-1).towersAfter = Object.keys(state.towers).length;
@@ -183,5 +197,6 @@ for (const [name, policy] of Object.entries(POLICIES)) {
     return v.length ? Math.round(v[v.length >> 1]) : '-';
   };
   console.log(`         round secs ${rounds.map((_, r) => median(r, 'secs')).join(' ')} | unspent Gold at round end ${rounds.map((_, r) => median(r, 'gold')).join(' ')}`);
+  console.log(`         tower share of damage % ${rounds.map((_, r) => { const v = runs.map(x => x.log[r]?.share).filter(n => n !== undefined).sort((a, b) => a - b); return v.length ? Math.round(100 * v[v.length >> 1]) : '-'; }).join(' ')}`);
   console.log(`${name.padEnd(8)} survive ${survive.join(' ')} | win ${survive.at(-1)}% | median Base HP ${hpAfter.join(' ')} | towers ${towers}`);
 }

@@ -1,17 +1,24 @@
 // The Base tab of the between-round shop: a see-through map view (tap tower pads, drag to scroll)
 // and a small dock of Gold purchases for whatever is selected. All validation is in core/buildings.js.
-import { BARRICADE, BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzf5b6i';
-import { MAP } from '../data/maps.js?v=mxzf5b6i';
-import { barricadeOffer, barricadesOpen, baseUpgradesOpen, buildTower, buyBarricade, maxHpOffer, padOpen, pulseOffer, repairBase, repairOffer, towerOffer, towerTypes, upgradeBaseHp, upgradePulse } from '../core/buildings.js?v=mxzf5b6i';
+import { BARRICADE, BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzks7t6';
+import { MAP } from '../data/maps.js?v=mxzks7t6';
+import { barricadeOffer, barricadesOpen, baseUpgradesOpen, buildTower, buyBarricade, maxHpOffer, padOpen, pulseOffer, repairBase, repairOffer, towerOffer, towerTypes, upgradable, upgradeBaseHp, upgradeOffer, upgradePulse, upgradesOpen, upgradeTower } from '../core/buildings.js?v=mxzks7t6';
 
 const DRAG_PX = 10, TAP_PX = 34;
 
 // Card descriptions for the current selection.
 function cardsFor(s, sel) {
   if (sel?.kind === 'pad') {
-    const built = s.towers[sel.id];
-    if (built) return { title: 'Tower pad', cards: [{ name: TOWERS[built.type].name, text: TOWERS[built.type].text, label: 'BUILT', done: true }] };
-    return { title: 'Empty tower pad', cards: towerTypes(s, MAP.pads.find(p => p.id === sel.id)).map(type =>
+    const built = s.towers[sel.id], pad = MAP.pads.find(p => p.id === sel.id);
+    if (built) {
+      const def = TOWERS[built.type], name = built.level ? `${def.name} II` : def.name;
+      const info = (text, label) => ({ title: 'Tower pad', cards: [{ name, text, label, done: true }] });
+      if (built.level) return info(def.upgrade.text, 'UPGRADED');
+      if (!upgradable(pad)) return info('No upgrades by the Base', 'BUILT');
+      if (!upgradesOpen(s)) return info(def.text, 'BUILT');
+      return { title: name, cards: [{ name: 'Upgrade', text: def.upgrade.text, offer: upgradeOffer(s, sel.id), buy: () => upgradeTower(s, sel.id) }] };
+    }
+    return { title: 'Empty tower pad', cards: towerTypes(s, pad).map(type =>
       ({ name: TOWERS[type].name, text: TOWERS[type].text, offer: towerOffer(s, sel.id, type), buy: () => buildTower(s, sel.id, type) })) };
   }
   if (sel?.kind === 'bar') {
