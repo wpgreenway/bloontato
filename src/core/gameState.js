@@ -1,8 +1,8 @@
-import { BASE, HERO } from '../data/config.js?v=my05ez10';
-import { ROUNDS } from '../data/rounds.js?v=my05ez10';
-import { OUTPOST } from '../data/defenses.js?v=my05ez10';
-import { MAP } from '../data/maps.js?v=my05ez10';
-import { makeRng } from './rng.js?v=my05ez10';
+import { BASE, HERO } from '../data/config.js?v=my07w11l';
+import { ROUNDS } from '../data/rounds.js?v=my07w11l';
+import { OUTPOST } from '../data/defenses.js?v=my07w11l';
+import { MAP } from '../data/maps.js?v=my07w11l';
+import { makeRng } from './rng.js?v=my07w11l';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 // `rounds` is the run's round list; only the balance soak passes anything but the default.

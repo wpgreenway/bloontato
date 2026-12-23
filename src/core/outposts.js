@@ -1,11 +1,11 @@
 // Outposts: which enemies they hold, the damage they take and the Gold they pay.
-import { OUTPOST } from '../data/defenses.js?v=my05ez10';
-import { ENEMIES } from '../data/enemies.js?v=my05ez10';
-import { MAP } from '../data/maps.js?v=my05ez10';
-import { UNLOCKS } from '../data/unlocks.js?v=my05ez10';
-import { emit } from './events.js?v=my05ez10';
-import { laneIndex, project, segDir } from './lanes.js?v=my05ez10';
-import { addGold } from './progression.js?v=my05ez10';
+import { OUTPOST } from '../data/defenses.js?v=my07w11l';
+import { ENEMIES } from '../data/enemies.js?v=my07w11l';
+import { MAP } from '../data/maps.js?v=my07w11l';
+import { UNLOCKS } from '../data/unlocks.js?v=my07w11l';
+import { emit } from './events.js?v=my07w11l';
+import { laneIndex, project, segDir } from './lanes.js?v=my07w11l';
+import { addGold } from './progression.js?v=my07w11l';
 
 // Each spot with its lane index and the direction enemies arrive in.
 export const SPOTS = MAP.outposts.map(o => {

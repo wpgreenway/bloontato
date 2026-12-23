@@ -1,7 +1,7 @@
 // Gold coins and projectiles: the things that must read instantly on both stone and grass.
-import { BOLT } from '../data/config.js?v=my05ez10';
-import { BOLT_ART, DEPTH, GOLD_ART, SHADOW, SHOT_ART, TRACK } from './theme.js?v=my05ez10';
-import { circle, ellipse, glow, line, TAU } from './shapes.js?v=my05ez10';
+import { BOLT } from '../data/config.js?v=my07w11l';
+import { BOLT_ART, DEPTH, GOLD_ART, SHADOW, SHOT_ART, TRACK } from './theme.js?v=my07w11l';
+import { circle, ellipse, glow, line, TAU } from './shapes.js?v=my07w11l';
 
 // `blink` is null, or the share of the last-chance countdown left.
 export function drawDrop(ctx, d, r, blink, t) {

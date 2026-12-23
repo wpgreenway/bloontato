@@ -1,9 +1,9 @@
 // Screen-space edge arrows for off-screen enemies and the Base.
-import { OUTPOST } from '../data/defenses.js?v=my05ez10';
-import { SPOTS, standing } from '../core/outposts.js?v=my05ez10';
-import { enemyShape } from './enemies.js?v=my05ez10';
-import { circle, ngon, roundPoly, solid } from './shapes.js?v=my05ez10';
-import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=my05ez10';
+import { OUTPOST } from '../data/defenses.js?v=my07w11l';
+import { SPOTS, standing } from '../core/outposts.js?v=my07w11l';
+import { enemyShape } from './enemies.js?v=my07w11l';
+import { circle, ngon, roundPoly, solid } from './shapes.js?v=my07w11l';
+import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=my07w11l';
 
 const HUD_H = 84;
 const THREAT = ['crusher', 'breaker', 'shooter', 'runner'];  // most dangerous first

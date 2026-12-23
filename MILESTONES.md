@@ -119,6 +119,12 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 
 **Playtest gate:** Do towers do the main work while the hero decides close rounds? Do events feel fair and unpredictable?
 
+### Bomb Test (trial)
+**Status:** Built 2026-12-23; awaiting playtest
+- [x] Separate page: drag-to-throw bomb, one small map, Mortar and Tar Pot, three waves.
+
+**Playtest gate:** Did you want to replay it to do it better? Phases 6-8 wait on the answer.
+
 ### V2 Phase 7: 10-round run
 **Status:** Not started
 - [ ] Rounds 6–10, with pacing and escalation across all 10.
@@ -286,6 +292,13 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Known gaps:* Not tuned. The careful player never loses Base HP, so it is still too easy for good play, while towers alone are far weaker than "just short". Not run on real iOS Safari; new marks and sounds not checked on a device.
   - *Verified:* `node --check`; headless checks (every lane and enemy type, alone and in crowds, with outposts standing and fallen and tar: none off the lane or stuck; pay, restore, rebuild, countdown, preview matches arrivals, restart); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, no errors.
   - *Files touched:* `src/{core,data,render,audio,ui}`, tools/soak.mjs, index.html, CLAUDE.md, DESIGN.md, MILESTONES.md.
+
+- **2026-12-23 / Bomb Test:**
+  - *Planned:* A small playable trial of a skill-based hero action.
+  - *Actual:* Done. `bomb.html`, `bombMain.js`, `data/bombTest.js`, `core/bombSim.js`, `render/bombScene.js`, `input/bombInput.js`; a title-screen button. The main game's rules are unchanged. Landscape only.
+  - *Chosen values:* Throw range 320, 0.55s flight, blast 80 (direct 30), 24 damage (x2 direct), knockback 60, 3 charges at 1.5s each, half speed for up to 1.5s while aiming.
+  - *Simulation:* Without bombs, three tower setups all lose Wave 1. Scripted throwers (sloppy and accurate) win all three; base HP left depends on placement.
+  - *Verified:* `node --check`; headless runs (no NaN, all waves end); Chromium touch emulation at 844x390, two fingers, no errors. Not run on real iOS Safari.
 
 ## Playtest & Tuning Log
 *(Latest entry is at the end.)*

@@ -1,12 +1,12 @@
-import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=my05ez10';
-import { MARK } from '../data/powers.js?v=my05ez10';
-import { MEDIC } from '../data/traits.js?v=my05ez10';
-import { mod, owned, pickupRadius, towerDamageMul } from './items.js?v=my05ez10';
-import { ENEMIES } from '../data/enemies.js?v=my05ez10';
-import { tarAmp } from './slows.js?v=my05ez10';
-import { emit } from './events.js?v=my05ez10';
-import { addGold, addXp } from './progression.js?v=my05ez10';
-import { clamp, dist } from './movement.js?v=my05ez10';
+import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=my07w11l';
+import { MARK } from '../data/powers.js?v=my07w11l';
+import { MEDIC } from '../data/traits.js?v=my07w11l';
+import { mod, owned, pickupRadius, towerDamageMul } from './items.js?v=my07w11l';
+import { ENEMIES } from '../data/enemies.js?v=my07w11l';
+import { tarAmp } from './slows.js?v=my07w11l';
+import { emit } from './events.js?v=my07w11l';
+import { addGold, addXp } from './progression.js?v=my07w11l';
+import { clamp, dist } from './movement.js?v=my07w11l';
 
 // Share of the blink time left for every coin, or null while they are safe.
 export const sweepBlink = state => state.sweepT > 0 && state.sweepT <= GOLD.blink ? state.sweepT / GOLD.blink : null;

@@ -1,8 +1,10 @@
 // Title, win, defeat (and the between-round screen while the shop is locked; ui/shop.js replaces it after). Rebuilt only when the phase or round changes.
-import { shopOpen } from '../core/store.js?v=my05ez10';
-import { buildOpen } from '../core/buildings.js?v=my05ez10';
-import { ICONS } from './icons.js?v=my05ez10';
+import { shopOpen } from '../core/store.js?v=my07w11l';
+import { buildOpen } from '../core/buildings.js?v=my07w11l';
+import { ICONS } from './icons.js?v=my07w11l';
 
+// the trial mode's page, carrying this build's cache version
+const BOMB_PAGE = `./bomb.html${new URL(import.meta.url).search}`;
 const ARM_MS = 450;  // ignore taps right after a screen appears under a busy thumb
 
 export function createScreens(rounds, { start, restart }) {
@@ -60,7 +62,8 @@ export function createScreens(rounds, { start, restart }) {
       if (!c) { root.innerHTML = ''; action = null; return; }
       // not offered between rounds: a reload would lose the run
       const reload = s.phase === 'between' ? '' : `<button class="refresh">${ICONS.refresh}<span>REFRESH</span></button>`;
-      root.innerHTML = `${c[0]}<button class="btn"><span>${c[1]}</span>${ICONS.play}</button>${reload}`;
+      const trial = s.phase === 'title' ? `<a class="trial" href="${BOMB_PAGE}">BOMB TEST</a>` : '';
+      root.innerHTML = `${c[0]}<button class="btn"><span>${c[1]}</span>${ICONS.play}</button>${trial}${reload}`;
       action = c[2];
       if (!samePhase) shownAt = performance.now();
     },

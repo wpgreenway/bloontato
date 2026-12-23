@@ -1,11 +1,11 @@
 // Between-round shop: header with tabs, the XP store (Hero) and the Gold build view (Base).
 // Cards are built once; only changed values are written. Purchases go through core.
-import { GROUPS, ITEMS, STORE } from '../data/shop.js?v=my05ez10';
-import { buyOffer, itemDef, reroll, rerollCost, shopOpen } from '../core/store.js?v=my05ez10';
-import { owned } from '../core/items.js?v=my05ez10';
-import { buildOpen } from '../core/buildings.js?v=my05ez10';
-import { createBuildPanel } from './buildPanel.js?v=my05ez10';
-import { ICONS } from './icons.js?v=my05ez10';
+import { GROUPS, ITEMS, STORE } from '../data/shop.js?v=my07w11l';
+import { buyOffer, itemDef, reroll, rerollCost, shopOpen } from '../core/store.js?v=my07w11l';
+import { owned } from '../core/items.js?v=my07w11l';
+import { buildOpen } from '../core/buildings.js?v=my07w11l';
+import { createBuildPanel } from './buildPanel.js?v=my07w11l';
+import { ICONS } from './icons.js?v=my07w11l';
 
 const ARM_MS = 600;  // purchases can't be undone: ignore taps right after the shop appears
 

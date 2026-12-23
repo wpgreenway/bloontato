@@ -1,16 +1,16 @@
 // Built defences in action: Zap Coil, Boom Mortar and Tar Pot (both lobbed) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=my05ez10';
-import { ENEMIES } from '../data/enemies.js?v=my05ez10';
-import { PULSE } from '../data/defenses.js?v=my05ez10';
-import { COURIER, OVERCHARGE } from '../data/powers.js?v=my05ez10';
-import { towerSpec } from './buildings.js?v=my05ez10';
-import { MAP } from '../data/maps.js?v=my05ez10';
-import { inCourt, project, walkable } from './lanes.js?v=my05ez10';
-import { slowFactor } from './slows.js?v=my05ez10';
-import { emit } from './events.js?v=my05ez10';
-import { owned } from './items.js?v=my05ez10';
-import { dist, clamp } from './movement.js?v=my05ez10';
-import { hurtEnemy } from './pickups.js?v=my05ez10';
+import { ARENA, CAPS } from '../data/config.js?v=my07w11l';
+import { ENEMIES } from '../data/enemies.js?v=my07w11l';
+import { PULSE } from '../data/defenses.js?v=my07w11l';
+import { COURIER, OVERCHARGE } from '../data/powers.js?v=my07w11l';
+import { towerSpec } from './buildings.js?v=my07w11l';
+import { MAP } from '../data/maps.js?v=my07w11l';
+import { inCourt, project, walkable } from './lanes.js?v=my07w11l';
+import { slowFactor } from './slows.js?v=my07w11l';
+import { emit } from './events.js?v=my07w11l';
+import { owned } from './items.js?v=my07w11l';
+import { dist, clamp } from './movement.js?v=my07w11l';
+import { hurtEnemy } from './pickups.js?v=my07w11l';
 
 // Closest enemy inside `range` and outside the court, leaving out any in `skip`.
 function nearest(state, from, range, skip) {

@@ -1,7 +1,7 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { BASE, CAPS } from '../data/config.js?v=my05ez10';
-import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=my05ez10';
-import { circle, ring as drawRing } from './shapes.js?v=my05ez10';
+import { BASE, CAPS } from '../data/config.js?v=my07w11l';
+import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=my07w11l';
+import { circle, ring as drawRing } from './shapes.js?v=my07w11l';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];
@@ -24,6 +24,7 @@ export function createVfx() {
   });
 
   const ON = {
+    crit: e => num(e.x, e.y - 30, 'DIRECT!', FX.spark, 30),
     frost: e => ring(e.x, e.y, e.radius, FX.frost, 0.4),
     ember_burst: e => { ring(e.x, e.y, e.radius, FX.ember, 0.3); burst(e.x, e.y, SHOT_ART.emberCore, 8, 180); },
     arc: e => push(arcs, CAPS.fx, { points: e.points, t: 0.16, color: FX.arc, halo: FX.arcHalo }),
@@ -35,7 +36,7 @@ export function createVfx() {
     bolt_fire: e => burst(e.x, e.y, BOLT_ART.body, 4, 90),
     mortar_fire: e => burst(e.x, e.y, FX.smoke, 5, 80),
     base_low: () => { num(BASE.x, BASE.y - 70, 'BASE LOW!', FX.alarm, 34); ring(BASE.x, BASE.y, 110, FX.spawn, 0.6); shake = Math.max(shake, 10); },
-    enemy_die: e => { burst(e.x, e.y, ROLE[e.kind].top, e.kind === 'runner' ? 8 : 20, e.kind === 'runner' ? 160 : 220); num(e.x, e.y - 14, `+${e.xp} XP`, FX.xp, 19); },
+    enemy_die: e => { burst(e.x, e.y, ROLE[e.kind].top, e.kind === 'runner' ? 8 : 20, e.kind === 'runner' ? 160 : 220); if (e.xp) num(e.x, e.y - 14, `+${e.xp} XP`, FX.xp, 19); },
     gold_pickup: e => { burst(e.x, e.y, GOLD_ART.face, 6); num(e.x, e.y - 10, `+${e.value}`, FX.gold, 27); },
     gold_bank: e => num(e.x, e.y - 36, `+${e.value}g`, FX.gold, 21),
     hero_hit: e => { burst(e.x, e.y, BOLT_ART.body, 10); num(e.x, e.y - 24, `-${e.amount}`, FX.hurt, 29); shake = 8; },

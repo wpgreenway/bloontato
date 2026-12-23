@@ -1,13 +1,13 @@
-import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=my05ez10';
-import { OUTPOST } from '../data/defenses.js?v=my05ez10';
-import { ENEMIES } from '../data/enemies.js?v=my05ez10';
-import { damageOutpost, spot, standing } from './outposts.js?v=my05ez10';
-import { emit } from './events.js?v=my05ez10';
-import { koTime } from './items.js?v=my05ez10';
-import { explodeEmber } from './powers.js?v=my05ez10';
-import { dist, moveProjectile } from './movement.js?v=my05ez10';
-import { hurtEnemy } from './pickups.js?v=my05ez10';
-import { loseXpOnKo } from './progression.js?v=my05ez10';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=my07w11l';
+import { OUTPOST } from '../data/defenses.js?v=my07w11l';
+import { ENEMIES } from '../data/enemies.js?v=my07w11l';
+import { damageOutpost, spot, standing } from './outposts.js?v=my07w11l';
+import { emit } from './events.js?v=my07w11l';
+import { koTime } from './items.js?v=my07w11l';
+import { explodeEmber } from './powers.js?v=my07w11l';
+import { dist, moveProjectile } from './movement.js?v=my07w11l';
+import { hurtEnemy } from './pickups.js?v=my07w11l';
+import { loseXpOnKo } from './progression.js?v=my07w11l';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 

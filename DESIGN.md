@@ -174,6 +174,10 @@ Starting values, for playtest (`data/defenses.js`, `unlocks.js`): outposts stand
 
 Still open: whether these values are right and whether outposts later come in types (mine, beacon, barracks).
 
+**Bomb Test (trial, built 2026-12-23; not a decided direction)**
+
+A separate one-screen page behind the title screen, to answer one question: is a good throw satisfying enough to want a replay? The hero has no auto-fire; drag to aim a bomb (3 charges). A blast knocks enemies back up the lane, its centre does double damage, and it sets tar alight. Mortar and Tar Pot only, three waves. Numbers in `data/bombTest.js`. If it lands, the next step is a smaller level-based game: a few towers with clear strengths and weaknesses, one new idea per level, stars and permanent upgrades.
+
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
 
 **Open questions**

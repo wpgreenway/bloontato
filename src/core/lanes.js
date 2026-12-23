@@ -1,5 +1,5 @@
 // Lane geometry: where ground enemies may walk. One walkable() test serves movement, separation and knockback.
-import { MAP } from '../data/maps.js?v=my05ez10';
+import { MAP } from '../data/maps.js?v=my07w11l';
 
 const EPS = 0.5;
 

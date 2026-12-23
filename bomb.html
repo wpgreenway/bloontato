@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2c7fa0">
+<title>Bomb Test</title>
+<link rel="stylesheet" href="./styles.css?v=my07w11l">
+</head>
+<body>
+<div id="game">
+  <canvas id="canvas"></canvas>
+  <div id="bomb-top">
+    <a class="trial" href="./index.html">BACK</a>
+    <div class="pill" id="bomb-wave"></div>
+    <div class="pill" id="bomb-base"></div>
+    <div class="pill" id="bomb-gold"></div>
+    <button id="bomb-side"></button>
+  </div>
+  <button id="mute" aria-label="Sound on/off"></button>
+  <div id="bomb-bar">
+    <button data-tower="mortar"></button>
+    <button data-tower="tar"></button>
+    <button class="go">START WAVE</button>
+  </div>
+  <div id="bomb-turn">Turn your device sideways for the Bomb Test.<br><br><a class="trial" href="./index.html">BACK</a></div>
+  <div id="bomb-end">
+    <div class="panel"><h1 id="bomb-title"></h1><p id="bomb-stats"></p></div>
+    <button class="go" id="bomb-again">TRY AGAIN</button>
+    <a class="trial" href="./index.html">BACK</a>
+  </div>
+</div>
+<script type="module" src="./src/bombMain.js?v=my07w11l"></script>
+</body>
+</html>

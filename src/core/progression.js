@@ -1,6 +1,6 @@
 // Unspent XP and Gold. Items are bought in core/store.js.
-import { KO, DEV } from '../data/config.js?v=my05ez10';
-import { mod } from './items.js?v=my05ez10';
+import { KO, DEV } from '../data/config.js?v=my07w11l';
+import { mod } from './items.js?v=my07w11l';
 
 export const addXp = (state, n) => { state.xp += n; };
 export const addGold = (state, n) => { state.gold += n; };

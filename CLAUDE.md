@@ -16,6 +16,7 @@ Aim for `<350` lines per file.
 
 ```text
 index.html, styles.css
+bomb.html                # Bomb Test trial page: src/bombMain.js plus its own data/core/render/input files
 tools/soak.mjs           # dev-only headless balance soak (scripted players)
 src/
   main.js              # RAF loop (clamped dt), phase wiring, drains frame events

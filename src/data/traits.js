@@ -1,5 +1,5 @@
 // Hero traits that are not plain mods, indexed by how many of the item are owned.
-import { HERO } from './config.js?v=my05ez10';
+import { HERO } from './config.js?v=my07w11l';
 
 export const PICKUP_R = [HERO.pickupR, 40, 58];   // Prospector
 export const MEDIC = [null, { every: 5, heal: 5 }, { every: 5, heal: 10 }, { every: 5, heal: 15 }];

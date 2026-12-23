@@ -1,14 +1,14 @@
 // Tower pads, towers, lobbed shells and the Base pulse (outposts and puddles: outposts.js).
-import { OUTPOST, PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=my05ez10';
-import { outpostsLive } from '../core/outposts.js?v=my05ez10';
-import { MAP } from '../data/maps.js?v=my05ez10';
-import { outpostsOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=my05ez10';
-import { owned } from '../core/items.js?v=my05ez10';
-import { drawOutposts, drawPuddles } from './outposts.js?v=my05ez10';
-import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=my05ez10';
-import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my05ez10';
+import { OUTPOST, PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=my07w11l';
+import { outpostsLive } from '../core/outposts.js?v=my07w11l';
+import { MAP } from '../data/maps.js?v=my07w11l';
+import { outpostsOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=my07w11l';
+import { owned } from '../core/items.js?v=my07w11l';
+import { drawOutposts, drawPuddles } from './outposts.js?v=my07w11l';
+import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=my07w11l';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my07w11l';
 
-function emptyPad(ctx, p) {
+export function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);
   circle(ctx, p.x + 1.5, p.y + 2.5, PAD_R - 5, BUILD.socketDeep);
   rimLight(ctx, p.x + 2, p.y + 3, PAD_R - 7, 3, 'rgba(40,30,20,0.25)');
@@ -43,7 +43,7 @@ function zapTower(ctx, p, tower, t) {
   circle(ctx, p.x - 2.5, y - 2.5, 3.2, TOWER.orbLit);
 }
 
-function tarTower(ctx, p, tower, t) {
+export function tarTower(ctx, p, tower, t) {
   plinth(ctx, p);
   const full = tower.cd < towerSpec(tower).interval - 0.4;
   ellipse(ctx, p.x, p.y - 6, 17, 14, BARRIER.iron, INK, 1.4);
@@ -53,7 +53,7 @@ function tarTower(ctx, p, tower, t) {
 }
 
 // `aim` is a unit vector; `kick` is 1 right after firing and falls to 0.
-function mortarTower(ctx, p, aim, kick) {
+export function mortarTower(ctx, p, aim, kick) {
   plinth(ctx, p);
   const x = p.x, y = p.y - 9, face = Math.atan2(aim.y, aim.x);
   for (const v of [-0.72, 0.72]) {  // timber cradle cheeks

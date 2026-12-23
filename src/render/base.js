@@ -1,7 +1,7 @@
 // The central keep: extruded octagon, corner turrets, core crystal and HP track.
-import { BASE } from '../data/config.js?v=my05ez10';
-import { DEPTH, INK, KEEP, LIGHT, MASONRY, SHADOW } from './theme.js?v=my05ez10';
-import { bar, circle, ellipse, glow, hpColor, line, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my05ez10';
+import { BASE } from '../data/config.js?v=my07w11l';
+import { DEPTH, INK, KEEP, LIGHT, MASONRY, SHADOW } from './theme.js?v=my07w11l';
+import { bar, circle, ellipse, glow, hpColor, line, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my07w11l';
 
 const CRACKS = [[[-30, -12], [-19, -5], [-22, 5], [-13, 14]], [[24, -22], [18, -10], [27, -3]], [[8, 36], [13, 26], [6, 18]]];
 

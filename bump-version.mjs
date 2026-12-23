@@ -22,5 +22,5 @@ function rewrite(file, re, fn) {
 }
 
 for (const f of walk(join(root, 'src'))) rewrite(f, jsRe, (_, pre, q, path) => `${pre}${q}${path}?v=${v}${q}`);
-rewrite(join(root, 'index.html'), htmlRe, (_, attr, path) => `${attr}="${path}?v=${v}"`);
+for (const page of ['index.html', 'bomb.html']) rewrite(join(root, page), htmlRe, (_, attr, path) => `${attr}="${path}?v=${v}"`);
 console.log('version', v);

@@ -1,10 +1,10 @@
 // Outposts, the lane preview over them, and tar puddles. Ground art is drawn under the enemies.
-import { OUTPOST } from '../data/defenses.js?v=my05ez10';
-import { SPOTS, standing } from '../core/outposts.js?v=my05ez10';
-import { lanePreview } from '../core/spawner.js?v=my05ez10';
-import { enemyShape } from './enemies.js?v=my05ez10';
-import { BAR, BARRIER, BUILD, CREAM, INK, KEEP, MASONRY, TAR, TRACK } from './theme.js?v=my05ez10';
-import { bar, castShadow, circle, ellipse, line, ring, roundPoly, solid, ngon } from './shapes.js?v=my05ez10';
+import { OUTPOST } from '../data/defenses.js?v=my07w11l';
+import { SPOTS, standing } from '../core/outposts.js?v=my07w11l';
+import { lanePreview } from '../core/spawner.js?v=my07w11l';
+import { enemyShape } from './enemies.js?v=my07w11l';
+import { BAR, BARRIER, BUILD, CREAM, INK, KEEP, MASONRY, TAR, TRACK } from './theme.js?v=my07w11l';
+import { bar, castShadow, circle, ellipse, line, ring, roundPoly, solid, ngon } from './shapes.js?v=my07w11l';
 
 // A small timber watch-house with a flag.
 function house(ctx, s, hurt) {

@@ -1,10 +1,10 @@
-import { CAPS } from '../data/config.js?v=my05ez10';
-import { ENEMIES } from '../data/enemies.js?v=my05ez10';
-import { MAP } from '../data/maps.js?v=my05ez10';
-import { makeRng } from './rng.js?v=my05ez10';
-import { laneIndex, mouth } from './lanes.js?v=my05ez10';
-import { emit } from './events.js?v=my05ez10';
-import { isUnlocked } from './buildings.js?v=my05ez10';
+import { CAPS } from '../data/config.js?v=my07w11l';
+import { ENEMIES } from '../data/enemies.js?v=my07w11l';
+import { MAP } from '../data/maps.js?v=my07w11l';
+import { makeRng } from './rng.js?v=my07w11l';
+import { laneIndex, mouth } from './lanes.js?v=my07w11l';
+import { emit } from './events.js?v=my07w11l';
+import { isUnlocked } from './buildings.js?v=my07w11l';
 
 const PACK_GAP = 0.18;  // seconds between members of a pack
 

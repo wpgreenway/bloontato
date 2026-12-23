@@ -1,19 +1,19 @@
-import { BOLT, GOLD } from '../data/config.js?v=my05ez10';
-import { BLASTER, COURIER, OVERCHARGE } from '../data/powers.js?v=my05ez10';
-import { owned, pickupRadius } from '../core/items.js?v=my05ez10';
-import { sweepBlink } from '../core/pickups.js?v=my05ez10';
-import { createViewport } from './viewport.js?v=my05ez10';
-import { drawPreview } from './outposts.js?v=my05ez10';
-import { outpostsOpen } from '../core/buildings.js?v=my05ez10';
-import { createDefenseArt, drawShells } from './defenses.js?v=my05ez10';
-import { drawIndicators } from './indicators.js?v=my05ez10';
-import { createTerrain } from './terrain.js?v=my05ez10';
-import { drawBase } from './base.js?v=my05ez10';
-import { drawEnemy } from './enemies.js?v=my05ez10';
-import { createHeroArt } from './hero.js?v=my05ez10';
-import { drawBolt, drawDrop, drawShot } from './items.js?v=my05ez10';
-import { circle, ring } from './shapes.js?v=my05ez10';
-import { WATER } from './theme.js?v=my05ez10';
+import { BOLT, GOLD } from '../data/config.js?v=my07w11l';
+import { BLASTER, COURIER, OVERCHARGE } from '../data/powers.js?v=my07w11l';
+import { owned, pickupRadius } from '../core/items.js?v=my07w11l';
+import { sweepBlink } from '../core/pickups.js?v=my07w11l';
+import { createViewport } from './viewport.js?v=my07w11l';
+import { drawPreview } from './outposts.js?v=my07w11l';
+import { outpostsOpen } from '../core/buildings.js?v=my07w11l';
+import { createDefenseArt, drawShells } from './defenses.js?v=my07w11l';
+import { drawIndicators } from './indicators.js?v=my07w11l';
+import { createTerrain } from './terrain.js?v=my07w11l';
+import { drawBase } from './base.js?v=my07w11l';
+import { drawEnemy } from './enemies.js?v=my07w11l';
+import { createHeroArt } from './hero.js?v=my07w11l';
+import { drawBolt, drawDrop, drawShot } from './items.js?v=my07w11l';
+import { circle, ring } from './shapes.js?v=my07w11l';
+import { WATER } from './theme.js?v=my07w11l';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');

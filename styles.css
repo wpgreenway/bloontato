@@ -286,3 +286,24 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
   .s-build { max-height: 3.6em; }
 }
 @media (max-width: 340px) { .stat { padding-inline: 6px; } .panel { padding-inline: 8px; } }
+
+/* ---- Bomb Test (bomb.html) and its title-screen link ---- */
+a.trial { background: var(--paper); border: var(--edge); box-shadow: var(--raised); display: flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; padding: 6px 18px; border-radius: 16px;
+  font-weight: 800; color: var(--ink); text-decoration: none; }
+#bomb-top { position: absolute; z-index: 4; top: calc(env(safe-area-inset-top) + 6px); left: calc(env(safe-area-inset-left) + 10px);
+  right: calc(env(safe-area-inset-right) + 70px); display: flex; gap: 6px; align-items: center; pointer-events: none; }
+#bomb-top a, #bomb-top button { pointer-events: auto; }
+#bomb-bar { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 8px);
+  display: flex; gap: 8px; white-space: nowrap; }
+#bomb-bar[hidden] { display: none; }
+#bomb-bar button, #bomb-top button, #bomb-end button { min-width: 48px; min-height: 48px; padding: 6px 14px; border: var(--edge); border-radius: 16px;
+  background: var(--paper); box-shadow: var(--raised); font-weight: 800; font-size: 15px; }
+#bomb-bar button.on { background: var(--gold-lit); border-color: var(--gold-edge); }
+#bomb-bar button:disabled { opacity: .5; }
+#bomb-bar .go, #bomb-end .go { background: var(--emerald); color: var(--cream); border-color: var(--emerald-lip); }
+#bomb-end { position: absolute; inset: 0; z-index: 6; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(30, 68, 84, .5); text-align: center; }
+#bomb-end.show { display: flex; }
+#bomb-end h1, #bomb-end p { margin: 0; }
+#bomb-turn { position: absolute; inset: 0; z-index: 4; display: none; align-items: center; justify-content: center; text-align: center;
+  padding: 30px; font-size: 22px; font-weight: 800; color: var(--cream); background: var(--water); }
+@media (orientation: portrait) { #bomb-turn { display: flex; } }
