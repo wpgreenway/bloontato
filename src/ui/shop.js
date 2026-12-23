@@ -5,30 +5,31 @@ import { buyOffer, itemDef, reroll, rerollCost, shopOpen } from '../core/store.j
 import { owned } from '../core/items.js?v=my032gd9';
 import { buildOpen } from '../core/buildings.js?v=my032gd9';
 import { createBuildPanel } from './buildPanel.js?v=my032gd9';
+import { ICONS } from './icons.js?v=my032gd9';
 
 const ARM_MS = 600;  // purchases can't be undone: ignore taps right after the shop appears
 
 export function createShop(rounds, { getState, next, toWorld }) {
   const root = document.getElementById('shop'), game = document.getElementById('game');
   root.innerHTML = `<div class="shop-head">
-      <div class="shop-info"><b class="s-title"></b><span class="s-base"></span></div>
-      <div class="s-xp"></div>
+      <div class="shop-info"><b class="s-title"></b><span class="s-base">${ICONS.base}<span></span></span></div>
+      <div class="s-xp">${ICONS.xp}<span></span></div>
       <div class="tabs" hidden><button class="tab" data-tab="hero">HERO<b></b></button><button class="tab" data-tab="base">BASE<b></b></button></div>
-      <button class="btn s-next">NEXT ROUND</button>
+      <button class="btn s-next"><span>NEXT ROUND</span>${ICONS.play}</button>
     </div>
     <div class="store">
       <div class="shop-grid">${Array.from({ length: STORE.slots }, (_, i) => `<button class="card" data-slot="${i}">
-        <span class="c-kind"></span><span class="c-name"></span><span class="c-text"></span>
+        <span class="c-band"><span class="c-icon"></span><span class="c-kind"></span></span><span class="c-name"></span><span class="c-text"></span>
         <span class="c-have"></span><span class="c-cost"></span></button>`).join('')}</div>
       <div class="store-bar"><span class="s-build"></span><button class="s-reroll">REROLL<b></b></button></div>
     </div>
     <div class="build" hidden></div>`;
   const q = s => root.querySelector(s);
-  const head = { title: q('.s-title'), base: q('.s-base'), xp: q('.s-xp'), next: q('.s-next'), tabs: q('.tabs') };
+  const head = { title: q('.s-title'), base: q('.s-base span'), xp: q('.s-xp'), xpText: q('.s-xp span'), next: q('.s-next'), tabs: q('.tabs') };
   const tabs = [...root.querySelectorAll('.tab')], store = q('.store'), rolls = q('.s-reroll'), mine = q('.s-build'), build = q('.build');
   const cards = [...root.querySelectorAll('.shop-grid .card')].map(el => ({
     el, kind: el.querySelector('.c-kind'), name: el.querySelector('.c-name'), text: el.querySelector('.c-text'),
-    have: el.querySelector('.c-have'), cost: el.querySelector('.c-cost'), key: '',
+    have: el.querySelector('.c-have'), cost: el.querySelector('.c-cost'), icon: el.querySelector('.c-icon'), key: '',
   }));
   let buildKey = null, rollKey = '';
   let open = false, shownAt = 0, headKey = '', tab = 'hero', seenBase = false, run = null;
@@ -58,14 +59,22 @@ export function createShop(rounds, { getState, next, toWorld }) {
     c.key = key;
     c.el.dataset.state = state;
     c.el.dataset.group = item.group;
+    if (c.el.dataset.item !== item.id) {
+      c.el.dataset.item = item.id;
+      c.icon.innerHTML = ICONS[item.id] ?? '';
+    }
     c.el.setAttribute('aria-disabled', state !== 'buy');
     c.kind.textContent = GROUPS[item.group];
     c.name.textContent = item.name;
     // a sold card keeps describing what was just bought
     const line = offer.sold ? have - 1 : have;
     c.text.textContent = Array.isArray(item.text) ? item.text[line] : item.text;
-    c.have.textContent = item.max > 1 ? (have ? `Owned ${have}/${item.max}` : `Stacks to ${item.max}`) : offer.sold ? 'Owned' : '';
-    c.cost.textContent = offer.sold ? 'BOUGHT' : `${item.cost} XP`;
+    // one socket per stack, filled for each one owned
+    c.have.innerHTML = item.max > 1 ? Array.from({ length: item.max }, (_, i) => `<i${i < have ? ' class="on"' : ''}></i>`).join('') : '';
+    c.have.setAttribute('aria-label', item.max > 1 ? `Owned ${have} of ${item.max}` : '');
+    const full = offer.sold && have >= item.max;
+    c.el.classList.toggle('full', full);
+    c.cost.textContent = full ? 'MAX' : offer.sold ? 'BOUGHT' : `${item.cost} XP`;
   }
 
   function updateHero(s) {
@@ -105,7 +114,7 @@ export function createShop(rounds, { getState, next, toWorld }) {
         headKey = hk;
         head.title.textContent = `Round ${s.round}/${rounds}${gold ? '' : ' done'}`;
         head.base.textContent = `Base ${s.base.hp}/${s.base.maxHp}`;
-        head.xp.textContent = `XP ${s.xp}`;
+        head.xpText.textContent = `XP ${s.xp}`;
         head.xp.hidden = gold;
         head.tabs.hidden = !gold;
         tabs[0].lastElementChild.textContent = `${s.xp} XP`;

@@ -4,6 +4,7 @@ import { BARRICADE, BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v
 import { MAP } from '../data/maps.js?v=my032gd9';
 import { barricadeOffer, barricadesOpen, baseUpgradesOpen, buildTower, buyBarricade, maxHpOffer, padOpen, pulseOffer, repairBase, repairOffer, towerOffer, towerTypes, upgradable, upgradeBaseHp, upgradeOffer, upgradePulse, upgradesOpen, upgradeTower } from '../core/buildings.js?v=my032gd9';
 
+import { ICONS } from './icons.js?v=my032gd9';
 const DRAG_PX = 10, TAP_PX = 34;
 
 // Card descriptions for the current selection.
@@ -12,27 +13,27 @@ function cardsFor(s, sel) {
     const built = s.towers[sel.id], pad = MAP.pads.find(p => p.id === sel.id);
     if (built) {
       const def = TOWERS[built.type], name = built.level ? `${def.name} II` : def.name;
-      const info = (text, label) => ({ title: 'Tower pad', cards: [{ name, text, label, done: true }] });
+      const info = (text, label) => ({ title: 'Tower pad', cards: [{ icon: built.type, name, text, label, done: true }] });
       if (built.level) return info(def.upgrade.text, 'UPGRADED');
       if (!upgradable(pad)) return info('No upgrades by the Base', 'BUILT');
       if (!upgradesOpen(s)) return info(def.text, 'BUILT');
-      return { title: name, cards: [{ name: 'Upgrade', text: def.upgrade.text, offer: upgradeOffer(s, sel.id), buy: () => upgradeTower(s, sel.id) }] };
+      return { title: name, cards: [{ icon: 'upgrade', name: 'Upgrade', text: def.upgrade.text, offer: upgradeOffer(s, sel.id), buy: () => upgradeTower(s, sel.id) }] };
     }
     return { title: 'Empty tower pad', cards: towerTypes(s, pad).map(type =>
-      ({ name: TOWERS[type].name, text: TOWERS[type].text, offer: towerOffer(s, sel.id, type), buy: () => buildTower(s, sel.id, type) })) };
+      ({ icon: type, name: TOWERS[type].name, text: TOWERS[type].text, offer: towerOffer(s, sel.id, type), buy: () => buildTower(s, sel.id, type) })) };
   }
   if (sel?.kind === 'bar') {
     const b = s.barricades[sel.id], offer = barricadeOffer(s, sel.id);
     return { title: b ? `Barricade ${Math.ceil(b.hp)}/${BARRICADE.hp}` : 'Barricade spot', cards: [b
-      ? { name: 'Repair', text: 'Restore the barricade', offer, label: offer.done ? 'FULL' : null, buy: () => buyBarricade(s, sel.id) }
-      : { name: 'Barricade', text: 'Slows the lane, can break', offer, buy: () => buyBarricade(s, sel.id) }] };
+      ? { icon: 'repair', name: 'Repair', text: 'Restore the barricade', offer, label: offer.done ? 'FULL' : null, buy: () => buyBarricade(s, sel.id) }
+      : { icon: 'barricade', name: 'Barricade', text: 'Slows the lane, can break', offer, buy: () => buyBarricade(s, sel.id) }] };
   }
   if (!baseUpgradesOpen(s)) return { title: 'Tap a pad by the Base', cards: [] };
   const pulse = PULSE.ranks[s.pulseRank + 1];
   return { title: 'Base · tap a pad, drag to look', cards: [
-    { name: 'Repair', text: `+${REPAIR.amount} Base HP`, offer: repairOffer(s), label: s.base.hp >= s.base.maxHp ? 'FULL' : null, buy: () => repairBase(s) },
-    { name: 'Max HP', text: `Base HP +${BASE_HP.bonus}`, offer: maxHpOffer(s), buy: () => upgradeBaseHp(s) },
-    { name: s.pulseRank ? 'Pulse II' : 'Pulse', text: pulse ? 'Base pushes foes back' : 'Fully upgraded', offer: pulseOffer(s), buy: () => upgradePulse(s) },
+    { icon: 'repair', name: 'Repair', text: `+${REPAIR.amount} Base HP`, offer: repairOffer(s), label: s.base.hp >= s.base.maxHp ? 'FULL' : null, buy: () => repairBase(s) },
+    { icon: 'maxhp', name: 'Max HP', text: `Base HP +${BASE_HP.bonus}`, offer: maxHpOffer(s), buy: () => upgradeBaseHp(s) },
+    { icon: 'pulse', name: s.pulseRank ? 'Pulse II' : 'Pulse', text: pulse ? 'Base pushes foes back' : 'Fully upgraded', offer: pulseOffer(s), buy: () => upgradePulse(s) },
   ] };
 }
 
@@ -41,11 +42,11 @@ export function createBuildPanel(root, { getState, toWorld, armed }) {
     <div class="b-dock">
       <div class="b-head"><span class="b-title"></span><button class="b-back" data-back hidden>BACK</button></div>
       <div class="b-cards">${[0, 1, 2].map(i => `<button class="card gold" data-i="${i}">
-        <span class="c-name"></span><span class="c-text"></span><span class="c-cost"></span></button>`).join('')}</div>
+        <span class="c-icon"></span><span class="c-name"></span><span class="c-text"></span><span class="c-cost"></span></button>`).join('')}</div>
     </div>`;
   const view = root.querySelector('.b-view'), title = root.querySelector('.b-title'), back = root.querySelector('.b-back');
   const slots = [...root.querySelectorAll('.card')].map(el => ({
-    el, name: el.querySelector('.c-name'), text: el.querySelector('.c-text'), cost: el.querySelector('.c-cost'), key: '',
+    el, icon: el.querySelector('.c-icon'), name: el.querySelector('.c-name'), text: el.querySelector('.c-text'), cost: el.querySelector('.c-cost'), key: '',
   }));
   const home = () => ({ ...MAP.buildFocus });
   let sel = null, cam = home(), cards = [], drag = null, headKey = '';
@@ -106,13 +107,14 @@ export function createBuildPanel(root, { getState, toWorld, armed }) {
         const c = cards[i];
         const state = !c ? 'none' : c.done || c.offer.done ? 'max' : c.offer.can ? 'buy' : 'poor';
         const label = !c ? '' : c.label ?? (c.offer.done ? 'MAX' : `${c.offer.cost} Gold`);
-        const key = c ? `${c.name}|${c.text}|${label}|${state}` : 'none';
+        const key = c ? `${c.icon}|${c.name}|${c.text}|${label}|${state}` : 'none';
         if (key === slot.key) return;
         slot.key = key;
         slot.el.hidden = !c;
         if (!c) return;
         slot.el.dataset.state = state;
         slot.el.setAttribute('aria-disabled', state !== 'buy');
+        slot.icon.innerHTML = ICONS[c.icon] ?? '';
         slot.name.textContent = c.name;
         slot.text.textContent = c.text;
         slot.cost.textContent = label;

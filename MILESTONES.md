@@ -250,6 +250,12 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Verified:* `node --check`; headless checks (offers, first-store weapon, reroll price and reset, every item's price and stack limit, item effects, restart; 180 lone slowed walks and 12 crowded 5-round runs: none stuck or off its lane, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 667x375, 375x667, 568x320, 320x568, 844x390, 390x844, 1180x820 buying and rerolling by tap: no errors, clipping or overlap.
   - *Files touched:* `src/{core,data,render,audio,ui}`, styles.css, index.html, tools/soak.mjs, CLAUDE.md, DESIGN.md, MILESTONES.md.
   - *Device checks / known gaps:* Not run on real iOS Safari. New sounds not listened to. Scripted players use Courier, Overcharge and Foreman crudely.
+- **2026-12-23 / Storybook UI restyle (branch `style/storybook-diorama`):**
+  - *Planned:* Restyle every DOM screen to match the diorama canvas. UI files and index.html only.
+  - *Actual:* Done. Branch first fast-forwarded to `main`, so the current random store is what got styled. Cream tactile controls, inline SVG icons (`ui/icons.js`), tinted card bands and stack sockets, live island behind title, store and end screens.
+  - *Deviations & why:* Thumbstick unchanged (drawn in `render/scene.js`, out of scope). No rotate hint exists (portrait is playable). `bump-version.mjs` not run because it rewrites imports in `core/`, `data/` and `render/`; run it before merging.
+  - *Verified:* `node --check`; Chromium touch emulation at 844x390, 667x375, 568x320, 390x844, 320x568, 1180x820, title through win screen: no errors, clipping or overlap.
+  - *Device checks / known gaps:* Not run on real iOS Safari. Frame rate with the backdrop blur not measured on a device. Defeat screen not captured (same layout as the win screen).
 
 ## Playtest & Tuning Log
 *(Latest entry is at the end.)*
