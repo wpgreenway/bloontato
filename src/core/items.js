@@ -1,7 +1,7 @@
 // What the hero's owned items add up to. Derived from state.items every time, never stored.
-import { ITEMS } from '../data/shop.js?v=my032gd9';
-import { HERO, KO } from '../data/config.js?v=my032gd9';
-import { PICKUP_R } from '../data/traits.js?v=my032gd9';
+import { ITEMS } from '../data/shop.js?v=my03fgfb';
+import { HERO, KO } from '../data/config.js?v=my03fgfb';
+import { PICKUP_R } from '../data/traits.js?v=my03fgfb';
 
 export const owned = (state, id) => state.items[id] ?? 0;
 

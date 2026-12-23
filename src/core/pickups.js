@@ -1,12 +1,12 @@
-import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=my032gd9';
-import { MARK } from '../data/powers.js?v=my032gd9';
-import { MEDIC } from '../data/traits.js?v=my032gd9';
-import { mod, owned, pickupRadius, towerDamageMul } from './items.js?v=my032gd9';
-import { ENEMIES } from '../data/enemies.js?v=my032gd9';
-import { tarAmp } from './barricades.js?v=my032gd9';
-import { emit } from './events.js?v=my032gd9';
-import { addGold, addXp } from './progression.js?v=my032gd9';
-import { clamp, dist } from './movement.js?v=my032gd9';
+import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=my03fgfb';
+import { MARK } from '../data/powers.js?v=my03fgfb';
+import { MEDIC } from '../data/traits.js?v=my03fgfb';
+import { mod, owned, pickupRadius, towerDamageMul } from './items.js?v=my03fgfb';
+import { ENEMIES } from '../data/enemies.js?v=my03fgfb';
+import { tarAmp } from './barricades.js?v=my03fgfb';
+import { emit } from './events.js?v=my03fgfb';
+import { addGold, addXp } from './progression.js?v=my03fgfb';
+import { clamp, dist } from './movement.js?v=my03fgfb';
 
 export const isBlinking = drop => drop.t <= GOLD.blink;
 

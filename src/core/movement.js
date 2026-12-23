@@ -1,11 +1,11 @@
-import { ARENA, CAPS, HERO } from '../data/config.js?v=my032gd9';
-import { emit } from './events.js?v=my032gd9';
-import { DASH, DASH_RANKS, TRAIL } from '../data/traits.js?v=my032gd9';
-import { heroSpeed, owned } from './items.js?v=my032gd9';
-import { ENEMIES } from '../data/enemies.js?v=my032gd9';
-import { MAP } from '../data/maps.js?v=my032gd9';
-import { blocking, slowFactor, wearBarricade } from './barricades.js?v=my032gd9';
-import { confine, corner, turned, walkable } from './lanes.js?v=my032gd9';
+import { ARENA, CAPS, HERO } from '../data/config.js?v=my03fgfb';
+import { emit } from './events.js?v=my03fgfb';
+import { DASH, DASH_RANKS, TRAIL } from '../data/traits.js?v=my03fgfb';
+import { heroSpeed, owned } from './items.js?v=my03fgfb';
+import { ENEMIES } from '../data/enemies.js?v=my03fgfb';
+import { MAP } from '../data/maps.js?v=my03fgfb';
+import { blocking, slowFactor, wearBarricade } from './barricades.js?v=my03fgfb';
+import { confine, corner, turned, walkable } from './lanes.js?v=my03fgfb';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

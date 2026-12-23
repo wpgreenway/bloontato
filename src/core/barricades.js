@@ -1,9 +1,9 @@
 // Barricades across the lanes and every ground slow (barricade, tar puddle, Frost Ring chill).
-import { BARRICADE } from '../data/defenses.js?v=my032gd9';
-import { ENEMIES } from '../data/enemies.js?v=my032gd9';
-import { MAP } from '../data/maps.js?v=my032gd9';
-import { emit } from './events.js?v=my032gd9';
-import { laneIndex, project, segDir } from './lanes.js?v=my032gd9';
+import { BARRICADE } from '../data/defenses.js?v=my03fgfb';
+import { ENEMIES } from '../data/enemies.js?v=my03fgfb';
+import { MAP } from '../data/maps.js?v=my03fgfb';
+import { emit } from './events.js?v=my03fgfb';
+import { laneIndex, project, segDir } from './lanes.js?v=my03fgfb';
 
 // Each spot with its lane index and the direction enemies cross it.
 export const SPOTS = MAP.barricades.map(b => {

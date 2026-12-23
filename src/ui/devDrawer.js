@@ -1,5 +1,5 @@
 // Collapsible corner debug drawer. Actions are passed in as hooks so this file stays DOM-only.
-import { ICONS } from './icons.js?v=my032gd9';
+import { ICONS } from './icons.js?v=my03fgfb';
 export function createDevDrawer(hooks) {
   const root = document.getElementById('dev');
   const items = [['xp', '+XP'], ['gold', '+Gold'], ['skip', 'Skip Round'], ['kill', 'Kill Hero'], ['perf', 'FPS']];

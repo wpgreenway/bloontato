@@ -1,11 +1,11 @@
 // Tower pads, towers, lobbed shells and the Base pulse (barricades and puddles: barricades.js).
-import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=my032gd9';
-import { MAP } from '../data/maps.js?v=my032gd9';
-import { barricadesOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=my032gd9';
-import { owned } from '../core/items.js?v=my032gd9';
-import { drawBarricades, drawPuddles } from './barricades.js?v=my032gd9';
-import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=my032gd9';
-import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my032gd9';
+import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=my03fgfb';
+import { MAP } from '../data/maps.js?v=my03fgfb';
+import { barricadesOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=my03fgfb';
+import { owned } from '../core/items.js?v=my03fgfb';
+import { drawBarricades, drawPuddles } from './barricades.js?v=my03fgfb';
+import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=my03fgfb';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my03fgfb';
 
 function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);

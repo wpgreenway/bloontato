@@ -1,6 +1,6 @@
-import { BASE, HERO } from '../data/config.js?v=my032gd9';
-import { ROUNDS } from '../data/rounds.js?v=my032gd9';
-import { makeRng } from './rng.js?v=my032gd9';
+import { BASE, HERO } from '../data/config.js?v=my03fgfb';
+import { ROUNDS } from '../data/rounds.js?v=my03fgfb';
+import { makeRng } from './rng.js?v=my03fgfb';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 // `rounds` is the run's round list; only the balance soak passes anything but the default.

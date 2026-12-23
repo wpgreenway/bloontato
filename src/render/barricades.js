@@ -1,9 +1,9 @@
 // Barricades and tar puddles. All drawn on the ground, under the enemies.
-import { BARRICADE } from '../data/defenses.js?v=my032gd9';
-import { MAP } from '../data/maps.js?v=my032gd9';
-import { SPOTS } from '../core/barricades.js?v=my032gd9';
-import { BAR, BARRIER, INK, TAR } from './theme.js?v=my032gd9';
-import { bar, circle, ellipse, line, ring } from './shapes.js?v=my032gd9';
+import { BARRICADE } from '../data/defenses.js?v=my03fgfb';
+import { MAP } from '../data/maps.js?v=my03fgfb';
+import { SPOTS } from '../core/barricades.js?v=my03fgfb';
+import { BAR, BARRIER, INK, TAR } from './theme.js?v=my03fgfb';
+import { bar, circle, ellipse, line, ring } from './shapes.js?v=my03fgfb';
 
 // A row of crossed wooden stakes on an iron rail, across the lane.
 function barricade(ctx, s, frac) {
