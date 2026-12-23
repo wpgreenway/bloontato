@@ -85,6 +85,8 @@ Split a module before it passes the line target.
 - No backlog features (see `DESIGN.md` §11). Build `DESIGN.md` §10 only once it is planned as a phase in `MILESTONES.md`.
 
 ## 6. Verification & Closeout
+**Ship first:** push a working build before balancing, so I can playtest it. A new feature gets rough starting numbers, the checks below, then a push; no soak-driven tuning until I've played it. When tuning after that, do at most two passes at 60 seeds, then report what's still off.
+
 At the end of every phase:
 1. `node --check` on all added/modified `.js` / `.mjs` files.
 2. If `src/core/` or `src/data/` changed, run a headless Node script ticking the simulation: spawns, auto-fire damage, pickups/despawn, KO penalty, purchases, gating, round clear, restart, zero `NaN`. Also: in every lane, with barricades built and with slows applied (lone walkers and crowds), no enemy gets stuck or leaves its lane. Delete scratch scripts unless asked to keep them.
