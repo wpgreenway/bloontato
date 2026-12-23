@@ -67,7 +67,7 @@ v1 (Phases 1–5) is retired; its plan and logs are in git at commit `8254693`.
 Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per session**, then playtest on iPhone/iPad. The Bastion replaces the current arena.
 
 ### V2 Phase 1: Bastion map and lane movement
-**Status:** Built 2026-12-22; awaiting playtest
+**Status:** Built 2026-12-22; playtested and accepted
 - [x] Map data: Base on the right, three lanes, tower spots. Keep the layout in `src/data/` so more maps can follow.
 - [x] Enemies enter at the lane mouths and move as a spread swarm inside their lane, never off it.
 - [x] Remove walls and wall slots. Wall-Breakers leave the rounds until Phase 2.
@@ -90,6 +90,8 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - [ ] One upgrade level per tower (deeper trees stay in the backlog).
 - [ ] Shift Gold income and prices so towers carry the later rounds.
 - [ ] Reshape the hero shop toward supporting towers (agree the items first).
+- [ ] Balance XP income and costs with the reworked shop (deliberately left alone until then).
+- [ ] Revisit the two pads by the Base: they may be overpowered (accepted for now).
 
 **Playtest gate:** After the early rounds, do towers do the main work while the hero still matters?
 
@@ -242,3 +244,7 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - **2026-12-22 / Bastion rework build (device):**
   - *Felt:* Scrolling and indicators are great; frame rate good. Went straight for a Base pad. Rounds feel long; after Round 4 too much Gold and XP, ready for the next challenge 60-70% of the way through.
   - *Tuned:* See the second tuning pass entry. Winnability was not the focus.
+
+- **2026-12-23 / Second tuning pass (device):**
+  - *Felt:* The early Zap Coil being an automatic buy is fine as a tutorial step. The two closest pads may still be overpowered; fine for now, to be thought through separately. Round length is much better.
+  - *Tuned:* Nothing. XP balance waits for the Phase 3 hero shop rework.
