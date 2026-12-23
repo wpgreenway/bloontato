@@ -1,4 +1,4 @@
-import { CAPS } from '../data/config.js?v=mxzks7t6';
+import { CAPS } from '../data/config.js?v=my032gd9';
 
 // Presentation-only event records. main.js hands them to render + audio, then clears the list once.
 export function emit(state, type, data) {

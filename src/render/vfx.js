@@ -1,7 +1,7 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { BASE, CAPS } from '../data/config.js?v=mxzks7t6';
-import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=mxzks7t6';
-import { circle, ring as drawRing } from './shapes.js?v=mxzks7t6';
+import { BASE, CAPS } from '../data/config.js?v=my032gd9';
+import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=my032gd9';
+import { circle, ring as drawRing } from './shapes.js?v=my032gd9';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];
@@ -25,6 +25,10 @@ export function createVfx() {
 
   const ON = {
     frost: e => ring(e.x, e.y, e.radius, FX.frost, 0.4),
+    ember_burst: e => { ring(e.x, e.y, e.radius, FX.ember, 0.3); burst(e.x, e.y, SHOT_ART.emberCore, 8, 180); },
+    arc: e => push(arcs, CAPS.fx, { points: e.points, t: 0.16, color: FX.arc, halo: FX.arcHalo }),
+    courier: e => { ring(e.x, e.y, e.radius, FX.courier, 0.35); num(e.x, e.y - 44, 'BURST!', FX.courier, 22); },
+    base_heal: e => num(BASE.x, BASE.y - 60, `+${e.amount}`, FX.heal, 24),
     dash: e => burst(e.x, e.y, HERO_ART.cape, 12, 140),
     hit: e => burst(e.x, e.y, SHOT_ART.body, 3, 100),
     enemy_spawn: spawn,
@@ -99,9 +103,9 @@ export function createVfx() {
           ctx.lineTo((p.x + q.x) / 2 + (Math.random() - 0.5) * 24, (p.y + q.y) / 2 + (Math.random() - 0.5) * 24);
           ctx.lineTo(p.x, p.y);
         });
-        ctx.strokeStyle = FX.beamHalo; ctx.lineWidth = 15; ctx.stroke();
+        ctx.strokeStyle = a.halo ?? FX.beamHalo; ctx.lineWidth = 15; ctx.stroke();
         ctx.strokeStyle = TRACK; ctx.lineWidth = 8; ctx.stroke();
-        ctx.strokeStyle = FX.beam; ctx.lineWidth = 6; ctx.stroke();
+        ctx.strokeStyle = a.color ?? FX.beam; ctx.lineWidth = 6; ctx.stroke();
         ctx.strokeStyle = FX.beamCore; ctx.lineWidth = 2.5; ctx.stroke();
       }
       for (const p of parts) { ctx.globalAlpha = Math.max(0, p.t / p.max); circle(ctx, p.x, p.y, p.r, p.color); }

@@ -1,4 +1,4 @@
-import { MAP } from './maps.js?v=mxzks7t6';
+import { MAP } from './maps.js?v=my032gd9';
 
 // Core balance values (logical px, seconds). Tune here, not in logic or render code.
 export const ARENA = MAP.size;          // the whole map
@@ -22,6 +22,6 @@ export const GOLD = { r: 10, life: 5.5, blink: 2, scatter: 16 };
 export const BOLT = { r: 9, drawR: 12, life: 5 };  // drawn larger than it hits, for phone readability
 
 // Hard caps. The spawner waits at the enemy cap; gold merges at its cap.
-export const CAPS = { enemies: 60, bolts: 60, shots: 60, gold: 60, events: 128, particles: 150, numbers: 40, fx: 24, shells: 16, puddles: 12 };
+export const CAPS = { enemies: 60, bolts: 60, shots: 60, gold: 60, events: 128, particles: 150, numbers: 40, fx: 24, shells: 16, puddles: 32 };
 
 export const DEV = { xp: 50, gold: 50 };

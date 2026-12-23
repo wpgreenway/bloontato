@@ -1,7 +1,6 @@
-import { BASE, HERO } from '../data/config.js?v=mxzks7t6';
-import { ROUNDS } from '../data/rounds.js?v=mxzks7t6';
-import { SHOP } from '../data/shop.js?v=mxzks7t6';
-import { makeRng } from './rng.js?v=mxzks7t6';
+import { BASE, HERO } from '../data/config.js?v=my032gd9';
+import { ROUNDS } from '../data/rounds.js?v=my032gd9';
+import { makeRng } from './rng.js?v=my032gd9';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 // `rounds` is the run's round list; only the balance soak passes anything but the default.
@@ -17,10 +16,14 @@ export function createState(seed = 1, rounds = ROUNDS) {
     hero: {
       x: HERO.spawn.x, y: HERO.spawn.y, r: HERO.r, hp: HERO.hp, maxHp: HERO.hp,
       face: -Math.PI / 2, koT: 0, invulnT: 0,
-      cd: { blaster: 0, frost: 0 },
-      dashT: 0, dashCd: 0, dashX: 0, dashY: 0,
+      cd: { blaster: 0, ember: 0, arc: 0, frost: 0 },
+      dashT: 0, dashCd: 0, dashX: 0, dashY: 0, trailT: 0,
     },
-    ranks: Object.fromEntries(SHOP.map(i => [i.id, i.startRank])),
+    items: {},  // item id -> how many are owned
+    store: { offers: [], rerolls: 0, visits: 0 },
+    storeRng: makeRng(seed ^ 0x5f3759df),  // its own stream, so shopping never changes the spawns
+    coins: 0,      // coins picked up, for Field Medic
+    coinFrac: 0,   // part Gold owed by Prospector
     xp: 0,
     gold: 0,
     // Gold purchases: all of these carry between rounds

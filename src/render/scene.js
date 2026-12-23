@@ -1,17 +1,17 @@
-import { BOLT, GOLD } from '../data/config.js?v=mxzks7t6';
-import { BLASTER, OVERCHARGE } from '../data/powers.js?v=mxzks7t6';
-import { PICKUP_R } from '../data/traits.js?v=mxzks7t6';
-import { isBlinking } from '../core/pickups.js?v=mxzks7t6';
-import { createViewport } from './viewport.js?v=mxzks7t6';
-import { createDefenseArt, drawShells } from './defenses.js?v=mxzks7t6';
-import { drawIndicators } from './indicators.js?v=mxzks7t6';
-import { createTerrain } from './terrain.js?v=mxzks7t6';
-import { drawBase } from './base.js?v=mxzks7t6';
-import { drawEnemy } from './enemies.js?v=mxzks7t6';
-import { createHeroArt } from './hero.js?v=mxzks7t6';
-import { drawBolt, drawDrop, drawShot } from './items.js?v=mxzks7t6';
-import { circle, ring } from './shapes.js?v=mxzks7t6';
-import { WATER } from './theme.js?v=mxzks7t6';
+import { BOLT, GOLD } from '../data/config.js?v=my032gd9';
+import { BLASTER, COURIER, OVERCHARGE } from '../data/powers.js?v=my032gd9';
+import { owned, pickupRadius } from '../core/items.js?v=my032gd9';
+import { isBlinking } from '../core/pickups.js?v=my032gd9';
+import { createViewport } from './viewport.js?v=my032gd9';
+import { createDefenseArt, drawShells } from './defenses.js?v=my032gd9';
+import { drawIndicators } from './indicators.js?v=my032gd9';
+import { createTerrain } from './terrain.js?v=my032gd9';
+import { drawBase } from './base.js?v=my032gd9';
+import { drawEnemy } from './enemies.js?v=my032gd9';
+import { createHeroArt } from './hero.js?v=my032gd9';
+import { drawBolt, drawDrop, drawShot } from './items.js?v=my032gd9';
+import { circle, ring } from './shapes.js?v=my032gd9';
+import { WATER } from './theme.js?v=my032gd9';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');
@@ -48,8 +48,8 @@ export function createScene(canvas, input, vfx) {
       for (const e of state.enemies) drawEnemy(ctx, e, state.base, t);
       for (const d of state.drops) drawDrop(ctx, d, GOLD.r, isBlinking(d), t);  // above enemies: gold must stay visible
       for (const s of state.shots) drawShot(ctx, s);
-      const magnet = state.ranks.magnet;
-      if (!build) drawHero(ctx, state.hero, t, BLASTER[state.ranks.blaster].range, magnet ? PICKUP_R[magnet] + GOLD.r : 0, OVERCHARGE[state.ranks.overcharge]?.radius);
+      const grab = owned(state, 'prospector') ? pickupRadius(state) + GOLD.r : 0;
+      if (!build) drawHero(ctx, state.hero, t, BLASTER.range, grab, OVERCHARGE[owned(state, 'overcharge')]?.radius);
       for (const b of state.bolts) drawBolt(ctx, b, BOLT.drawR);  // bolts on top: they must stay readable
       drawShells(ctx, state);
       vfx.draw(ctx);

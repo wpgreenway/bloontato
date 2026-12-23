@@ -1,10 +1,11 @@
 // Tower pads, towers, lobbed shells and the Base pulse (barricades and puddles: barricades.js).
-import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=mxzks7t6';
-import { MAP } from '../data/maps.js?v=mxzks7t6';
-import { barricadesOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=mxzks7t6';
-import { drawBarricades, drawPuddles } from './barricades.js?v=mxzks7t6';
-import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=mxzks7t6';
-import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzks7t6';
+import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=my032gd9';
+import { MAP } from '../data/maps.js?v=my032gd9';
+import { barricadesOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=my032gd9';
+import { owned } from '../core/items.js?v=my032gd9';
+import { drawBarricades, drawPuddles } from './barricades.js?v=my032gd9';
+import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=my032gd9';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my032gd9';
 
 function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);
@@ -80,6 +81,19 @@ function boostHalo(ctx, p, t) {
   ctx.restore();
 }
 
+// Courier: small chevrons pointing in mark a tower that will burst when the hero flies up to it.
+function burstReady(ctx, p, t) {
+  const d = PAD_R + 17 + Math.sin(t * 5) * 3;
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI / 4 + i * Math.PI / 2;
+    const [tip, l, r] = local(p.x, p.y - 3, 1, a, [[d - 8, 0], [d, -7], [d, 7]]);
+    for (const [w, c] of [[7, INK], [3.5, BUILD.brassLit]]) {
+      line(ctx, l[0], l[1], tip[0], tip[1], w, c);
+      line(ctx, r[0], r[1], tip[0], tip[1], w, c);
+    }
+  }
+}
+
 // Ground layer, under the enemies. Returns a draw function that remembers where each mortar last aimed.
 export function createDefenseArt() {
   const aims = {};
@@ -117,6 +131,7 @@ export function createDefenseArt() {
         if (tw.boost) boostHalo(ctx, p, t);
         tower(ctx, state, p, tw.type, t);
         if (tw.level) upgradeTrim(ctx, p);
+        if (!build && owned(state, 'courier') && tw.burstCd <= 0) burstReady(ctx, p, t);
       }
       else if (build && padOpen(state, p)) emptyPad(ctx, p);
     }

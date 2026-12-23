@@ -1,9 +1,10 @@
-// Between-round shop: header with tabs, the XP grid (Hero) and the Gold build view (Base).
+// Between-round shop: header with tabs, the XP store (Hero) and the Gold build view (Base).
 // Cards are built once; only changed values are written. Purchases go through core.
-import { MAX_RANK, SHOP } from '../data/shop.js?v=mxzks7t6';
-import { buyRank, nextCost, shopOpen } from '../core/progression.js?v=mxzks7t6';
-import { buildOpen } from '../core/buildings.js?v=mxzks7t6';
-import { createBuildPanel } from './buildPanel.js?v=mxzks7t6';
+import { GROUPS, ITEMS, STORE } from '../data/shop.js?v=my032gd9';
+import { buyOffer, itemDef, reroll, rerollCost, shopOpen } from '../core/store.js?v=my032gd9';
+import { owned } from '../core/items.js?v=my032gd9';
+import { buildOpen } from '../core/buildings.js?v=my032gd9';
+import { createBuildPanel } from './buildPanel.js?v=my032gd9';
 
 const ARM_MS = 600;  // purchases can't be undone: ignore taps right after the shop appears
 
@@ -15,17 +16,21 @@ export function createShop(rounds, { getState, next, toWorld }) {
       <div class="tabs" hidden><button class="tab" data-tab="hero">HERO<b></b></button><button class="tab" data-tab="base">BASE<b></b></button></div>
       <button class="btn s-next">NEXT ROUND</button>
     </div>
-    <div class="shop-grid">${SHOP.map(i => `<button class="card ${i.row}" data-id="${i.id}">
-      <span class="c-name">${i.name}</span><span class="c-pips">${'<i></i>'.repeat(MAX_RANK)}</span>
-      <span class="c-text"></span><span class="c-cost"></span></button>`).join('')}</div>
+    <div class="store">
+      <div class="shop-grid">${Array.from({ length: STORE.slots }, (_, i) => `<button class="card" data-slot="${i}">
+        <span class="c-kind"></span><span class="c-name"></span><span class="c-text"></span>
+        <span class="c-have"></span><span class="c-cost"></span></button>`).join('')}</div>
+      <div class="store-bar"><span class="s-build"></span><button class="s-reroll">REROLL<b></b></button></div>
+    </div>
     <div class="build" hidden></div>`;
   const q = s => root.querySelector(s);
   const head = { title: q('.s-title'), base: q('.s-base'), xp: q('.s-xp'), next: q('.s-next'), tabs: q('.tabs') };
-  const tabs = [...root.querySelectorAll('.tab')], grid = q('.shop-grid'), build = q('.build');
-  const cards = SHOP.map(item => {
-    const el = q(`.shop-grid [data-id="${item.id}"]`);
-    return { item, el, text: el.querySelector('.c-text'), cost: el.querySelector('.c-cost'), pips: [...el.querySelectorAll('i')], key: '' };
-  });
+  const tabs = [...root.querySelectorAll('.tab')], store = q('.store'), rolls = q('.s-reroll'), mine = q('.s-build'), build = q('.build');
+  const cards = [...root.querySelectorAll('.shop-grid .card')].map(el => ({
+    el, kind: el.querySelector('.c-kind'), name: el.querySelector('.c-name'), text: el.querySelector('.c-text'),
+    have: el.querySelector('.c-have'), cost: el.querySelector('.c-cost'), key: '',
+  }));
+  let buildKey = null, rollKey = '';
   let open = false, shownAt = 0, headKey = '', tab = 'hero', seenBase = false, run = null;
   const armed = () => performance.now() - shownAt >= ARM_MS;
   const panel = createBuildPanel(build, { getState, toWorld, armed });
@@ -36,23 +41,44 @@ export function createShop(rounds, { getState, next, toWorld }) {
     if (b === head.next) next();
     else { tab = b.dataset.tab; panel.reset(); }
   });
-  grid.addEventListener('click', e => {
+  store.addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (b && armed()) buyRank(getState(), b.dataset.id);
+    if (!b || !armed()) return;
+    if (b === rolls) reroll(getState());
+    else buyOffer(getState(), +b.dataset.slot);
   });
 
+  function updateCard(s, c, offer) {
+    c.el.hidden = !offer;
+    if (!offer) return;
+    const item = itemDef(offer.id), have = owned(s, item.id);
+    const state = offer.sold ? 'sold' : s.xp >= item.cost ? 'buy' : 'poor';
+    const key = `${item.id}|${have}|${state}`;
+    if (key === c.key) return;
+    c.key = key;
+    c.el.dataset.state = state;
+    c.el.dataset.group = item.group;
+    c.el.setAttribute('aria-disabled', state !== 'buy');
+    c.kind.textContent = GROUPS[item.group];
+    c.name.textContent = item.name;
+    // a sold card keeps describing what was just bought
+    const line = offer.sold ? have - 1 : have;
+    c.text.textContent = Array.isArray(item.text) ? item.text[line] : item.text;
+    c.have.textContent = item.max > 1 ? (have ? `Owned ${have}/${item.max}` : `Stacks to ${item.max}`) : offer.sold ? 'Owned' : '';
+    c.cost.textContent = offer.sold ? 'BOUGHT' : `${item.cost} XP`;
+  }
+
   function updateHero(s) {
-    for (const c of cards) {
-      const rank = s.ranks[c.item.id], cost = nextCost(s, c.item.id);
-      const state = cost === null ? 'max' : s.xp >= cost ? 'buy' : 'poor';
-      const key = `${rank}|${state}`;
-      if (key === c.key) continue;
-      c.key = key;
-      c.el.dataset.state = state;
-      c.el.setAttribute('aria-disabled', state !== 'buy');
-      c.pips.forEach((p, i) => p.classList.toggle('on', i < rank));
-      c.text.textContent = cost === null ? c.item.text[MAX_RANK - 1] : c.item.text[rank];
-      c.cost.textContent = cost === null ? 'MAX' : `${cost} XP`;
+    cards.forEach((c, i) => updateCard(s, c, s.store.offers[i]));
+    const list = ITEMS.filter(i => owned(s, i.id)).map(i => (owned(s, i.id) > 1 ? `${i.name} ×${owned(s, i.id)}` : i.name));
+    const text = list.length ? `Your build: ${list.join(', ')}` : 'Your build: Blaster';
+    if (text !== buildKey) mine.textContent = buildKey = text;
+    const cost = rerollCost(s), k = `${cost}|${s.xp >= cost}`;
+    if (k !== rollKey) {
+      rollKey = k;
+      rolls.lastElementChild.textContent = `${cost} XP`;
+      rolls.dataset.state = s.xp >= cost ? 'buy' : 'poor';
+      rolls.setAttribute('aria-disabled', s.xp < cost);
     }
   }
 
@@ -86,7 +112,7 @@ export function createShop(rounds, { getState, next, toWorld }) {
         tabs[1].lastElementChild.textContent = `${s.gold} Gold`;
         tabs.forEach(t => t.classList.toggle('on', (t.dataset.tab === 'base') === onBase));
         root.classList.toggle('building', onBase);
-        grid.hidden = onBase;
+        store.hidden = onBase;
         build.hidden = !onBase;
       }
       if (onBase) panel.update(s);

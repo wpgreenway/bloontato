@@ -1,7 +1,7 @@
 // Four miniature silhouettes plus their status looks. All stay close to the enemy's hit radius.
-import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
-import { TRACK, BAR, BOLT_ART, DEPTH, INK, LIGHT, RAM, ROLE, STATUS } from './theme.js?v=mxzks7t6';
-import { ring, bar, castShadow, circle, ellipse, glow, line, local, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=mxzks7t6';
+import { ENEMIES } from '../data/enemies.js?v=my032gd9';
+import { TRACK, BAR, BOLT_ART, DEPTH, INK, LIGHT, RAM, ROLE, STATUS } from './theme.js?v=my032gd9';
+import { ring, bar, castShadow, circle, ellipse, glow, line, local, ngon, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my032gd9';
 
 // Outlines in units of the radius, facing +x.
 const BODY = {
@@ -80,6 +80,19 @@ function sprite(type, r, step, res) {
   return s;
 }
 
+function flame(ctx, x, y, size, t) {
+  const sway = Math.sin(t * 14) * size * 0.2;
+  const shape = s => {
+    const p = new Path2D();
+    p.moveTo(x + sway, y - size * 1.5 * s);
+    p.quadraticCurveTo(x + size * s, y - size * 0.3 * s, x, y + size * 0.6 * s);
+    p.quadraticCurveTo(x - size * s, y - size * 0.3 * s, x + sway, y - size * 1.5 * s);
+    return p;
+  };
+  solid(ctx, shape(1), STATUS.flame, STATUS.flame, 0);
+  ctx.fillStyle = STATUS.flameCore; ctx.fill(shape(0.52));
+}
+
 // Target Mark: a reticle over the head.
 function mark(ctx, x, y) {
   for (const [w, c] of [[5, TRACK], [2.5, STATUS.mark]]) {
@@ -134,6 +147,11 @@ export function drawEnemy(ctx, e, base, t) {
       line(ctx, a[0] + 1, a[1] + 2, b[0] + 1, b[1] + 2, 1.2, LIGHT.rim);
     }
     bar(ctx, x - r * 0.8, y - r - 9, r * 1.6, 4, frac, BAR.foe);
+  }
+  if (e.burnT > 0) {  // beside the Mark reticle, not under it
+    const fx = x + (e.markT > 0 ? 20 : 0), fy = y - r - (e.hp < e.maxHp ? 20 : 6);
+    ellipse(ctx, fx, fy - 1, 9.5, 10.5, 'rgba(31,52,64,0.55)');
+    flame(ctx, fx, fy, 7.5, t + e.id);
   }
   if (e.markT > 0) mark(ctx, x, y - r - (e.hp < e.maxHp ? 23 : 12));
 }

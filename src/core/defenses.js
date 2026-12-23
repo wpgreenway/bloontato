@@ -1,21 +1,22 @@
 // Built defences in action: Zap Coil, Boom Mortar and Tar Pot (both lobbed) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=mxzks7t6';
-import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
-import { PULSE } from '../data/defenses.js?v=mxzks7t6';
-import { OVERCHARGE } from '../data/powers.js?v=mxzks7t6';
-import { towerSpec } from './buildings.js?v=mxzks7t6';
-import { MAP } from '../data/maps.js?v=mxzks7t6';
-import { inCourt, project, walkable } from './lanes.js?v=mxzks7t6';
-import { slowFactor } from './barricades.js?v=mxzks7t6';
-import { emit } from './events.js?v=mxzks7t6';
-import { dist, clamp } from './movement.js?v=mxzks7t6';
-import { hurtEnemy } from './pickups.js?v=mxzks7t6';
+import { ARENA, CAPS } from '../data/config.js?v=my032gd9';
+import { ENEMIES } from '../data/enemies.js?v=my032gd9';
+import { PULSE } from '../data/defenses.js?v=my032gd9';
+import { COURIER, OVERCHARGE } from '../data/powers.js?v=my032gd9';
+import { towerSpec } from './buildings.js?v=my032gd9';
+import { MAP } from '../data/maps.js?v=my032gd9';
+import { inCourt, project, walkable } from './lanes.js?v=my032gd9';
+import { slowFactor } from './barricades.js?v=my032gd9';
+import { emit } from './events.js?v=my032gd9';
+import { owned } from './items.js?v=my032gd9';
+import { dist, clamp } from './movement.js?v=my032gd9';
+import { hurtEnemy } from './pickups.js?v=my032gd9';
 
-// Closest enemy inside `range` and outside the court.
-function nearest(state, from, range) {
+// Closest enemy inside `range` and outside the court, leaving out any in `skip`.
+function nearest(state, from, range, skip) {
   let best = null, bd = Infinity;
   for (const e of state.enemies) {
-    if (inCourt(e)) continue;
+    if (inCourt(e) || skip?.has(e)) continue;
     const d = dist(from, e) - e.r;
     if (d <= range && d < bd) { bd = d; best = e; }
   }
@@ -31,13 +32,14 @@ const FIRE = {
     return true;
   },
   mortar: (state, pad, spec, level) => lob(state, pad, spec, 'mortar', level),
-  tar: (state, pad, spec, level) => lob(state, pad, spec, 'tar', level),
+  tar: (state, pad, spec, level, skip) => lob(state, pad, spec, 'tar', level, skip),
 };
 
 // Throw at the nearest enemy, leading a walking target along its current heading.
-function lob(state, pad, spec, kind, level) {
-  const e = nearest(state, pad, spec.range);
+function lob(state, pad, spec, kind, level, skip) {
+  const e = (skip && nearest(state, pad, spec.range, skip)) || nearest(state, pad, spec.range);
   if (!e || state.shells.length >= CAPS.shells) return false;
+  skip?.add(e);
   const stopped = e.attacking || e.chewing || (ENEMIES[e.type].ranged && dist(e, state.base) <= e.stand);
   const lead = stopped ? 0 : ENEMIES[e.type].speed * e.pace * slowFactor(state, e) * spec.flight;
   state.shells.push({ kind, level, radius: spec.radius, x0: pad.x, y0: pad.y, x: e.x + e.hx * lead, y: e.y + e.hy * lead, t: 0, dur: spec.flight });
@@ -56,8 +58,26 @@ function land(state, s) {
   for (const e of state.enemies.filter(e => !inCourt(e) && dist(s, e) - e.r <= spec.radius)) hurtEnemy(state, e, spec.damage, 'tower');
 }
 
+// Courier: flying up to a tower sets off a burst, on top of its normal fire.
+function courier(state, pad, tower, spec, dt) {
+  const c = COURIER[owned(state, 'courier')];
+  if (!c) return;
+  const near = state.hero.koT <= 0 && dist(state.hero, pad) <= c.radius;
+  tower.burstCd = Math.max(0, tower.burstCd - dt);
+  if (near && !tower.near && tower.burstCd <= 0 && nearest(state, pad, spec.range)) {
+    Object.assign(tower, { burst: c.shots, burstT: 0, burstCd: c.recharge, hit: new Set() });
+    emit(state, 'courier', { x: pad.x, y: pad.y, radius: c.radius });
+  }
+  tower.near = near;
+  if (tower.burst <= 0 || (tower.burstT -= dt) > 0) return;
+  // a Tar Pot spreads its burst over different enemies; the others hit the closest
+  const fired = FIRE[tower.type](state, pad, spec, tower.level, tower.type === 'tar' ? tower.hit : undefined);
+  tower.burst = fired ? tower.burst - 1 : 0;
+  tower.burstT = c.gap;
+}
+
 export function tickTowers(state, dt) {
-  const aura = state.hero.koT <= 0 ? OVERCHARGE[state.ranks.overcharge] : null;
+  const aura = state.hero.koT <= 0 ? OVERCHARGE[owned(state, 'overcharge')] : null;
   for (const pad of MAP.pads) {
     const tower = state.towers[pad.id];
     if (!tower) continue;
@@ -65,6 +85,7 @@ export function tickTowers(state, dt) {
     tower.boost = !!aura && dist(state.hero, pad) <= aura.radius;
     tower.cd = Math.max(0, tower.cd - dt * (tower.boost ? 1 + aura.boost : 1));
     if (tower.cd <= 0 && FIRE[tower.type](state, pad, spec, tower.level)) tower.cd = spec.interval;
+    courier(state, pad, tower, spec, dt);
   }
   for (let i = state.puddles.length - 1; i >= 0; i--)
     if ((state.puddles[i].t -= dt) <= 0) state.puddles.splice(i, 1);

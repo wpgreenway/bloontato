@@ -1,10 +1,11 @@
-import { ARENA, HERO } from '../data/config.js?v=mxzks7t6';
-import { emit } from './events.js?v=mxzks7t6';
-import { DASH, DASH_RANKS, SPEED } from '../data/traits.js?v=mxzks7t6';
-import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
-import { MAP } from '../data/maps.js?v=mxzks7t6';
-import { blocking, slowFactor, wearBarricade } from './barricades.js?v=mxzks7t6';
-import { confine, corner, turned, walkable } from './lanes.js?v=mxzks7t6';
+import { ARENA, CAPS, HERO } from '../data/config.js?v=my032gd9';
+import { emit } from './events.js?v=my032gd9';
+import { DASH, DASH_RANKS, TRAIL } from '../data/traits.js?v=my032gd9';
+import { heroSpeed, owned } from './items.js?v=my032gd9';
+import { ENEMIES } from '../data/enemies.js?v=my032gd9';
+import { MAP } from '../data/maps.js?v=my032gd9';
+import { blocking, slowFactor, wearBarricade } from './barricades.js?v=my032gd9';
+import { confine, corner, turned, walkable } from './lanes.js?v=my032gd9';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -12,6 +13,15 @@ export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function placeHero(h, x, y) {
   h.x = clamp(x, HERO.margin, ARENA.w - HERO.margin);
   h.y = clamp(y, HERO.margin, ARENA.h - HERO.margin);
+}
+
+// Tar Trail: a slowing puddle under the dashing hero. Slows never stack (barricades.js).
+function dropTar(state) {
+  const spec = TRAIL[owned(state, 'tar')], h = state.hero;
+  if (!spec) return;
+  if (state.puddles.length >= CAPS.puddles) state.puddles.shift();
+  state.puddles.push({ x: h.x, y: h.y, r: spec.radius, slow: spec.slow, amp: 1, t: spec.duration });
+  h.trailT = spec.every;
 }
 
 // `input.dash` is a one-shot press. The dash follows the stick, or the last heading when the stick is idle.
@@ -24,7 +34,7 @@ export function moveHero(state, input, dt) {
   if (m > 1) { x /= m; y /= m; }
   if (m > 0) h.face = Math.atan2(y, x);
 
-  const dash = DASH_RANKS[state.ranks.dash];
+  const dash = DASH_RANKS[owned(state, 'dash')];
   if (input?.dash && dash && h.dashCd <= 0 && h.dashT <= 0) {
     h.dashT = DASH.time;
     h.dashCd = dash.cooldown;
@@ -32,13 +42,15 @@ export function moveHero(state, input, dt) {
     h.dashY = Math.sin(h.face);
     if (dash.safe) h.invulnT = Math.max(h.invulnT, DASH.time + DASH.grace);
     emit(state, 'dash', { x: h.x, y: h.y });
+    dropTar(state);
   }
   if (h.dashT > 0) {
     const step = DASH.speed * Math.min(dt, h.dashT);
     h.dashT -= dt;
     placeHero(h, h.x + h.dashX * step, h.y + h.dashY * step);
+    if ((h.trailT -= dt) <= 0 || h.dashT <= 0) dropTar(state);
   } else if (m > 0) {
-    const speed = SPEED[state.ranks.speed];
+    const speed = heroSpeed(state);
     placeHero(h, h.x + x * speed * dt, h.y + y * speed * dt);
   }
 }

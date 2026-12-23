@@ -1,5 +1,7 @@
 // Headless balance soak (dev tool only, not part of the game).
 //   node tools/soak.mjs [--seeds 60] [--extra] [--only lazy,casual] [--src ./path/to/src]
+//   node tools/soak.mjs --items [--pairs]   win % when a player goes out of its way for one store item (or two)
+//     --free gives the item at the start instead, to weigh it apart from its price
 // Plays whole runs with scripted players and prints where they lose. --extra adds Rounds 6-7 from data.
 // The players only approximate a person: human playtests are the reference (see MILESTONES.md).
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -12,14 +14,14 @@ const load = path => import(pathToFileURL(join(src, path)));
 
 const { createState } = await load('core/gameState.js');
 const { startRound, tick } = await load('core/simulation.js');
-const { buyRank } = await load('core/progression.js');
+const { buyOffer, itemDef, reroll, rerollCost } = await load('core/store.js');
+const { heroSpeed, maxHp, owned } = await load('core/items.js');
 const B = await load('core/buildings.js');
 const { ROUNDS, EXTRA_ROUNDS = [] } = await load('data/rounds.js');
 const { ENEMIES } = await load('data/enemies.js');
-const { BLASTER } = await load('data/powers.js');
-const { SPEED } = await load('data/traits.js');
+const { BLASTER, COURIER, FROST } = await load('data/powers.js');
 const { MAP } = await load('data/maps.js');
-const { SHOP } = await load('data/shop.js');
+const { ITEMS } = await load('data/shop.js');
 
 const rounds = args.includes('--extra') ? [...ROUNDS, ...EXTRA_ROUNDS] : ROUNDS;
 const DT = 1 / 30;
@@ -38,21 +40,38 @@ export const POLICIES = {
   camper:  { react: 0.18, dodge: 0.90, wobble: 0.10, goldReach: 220, spend: 'smart', post: true },
 };
 
-const XP_PLAN = ['overcharge', 'mark', 'overcharge', 'blaster', 'mark', 'maxHp', 'frost', 'overcharge', 'magnet', 'speed', 'mark', 'blaster'];
+// What the `smart` shopper takes first. Items past SETTLE are only taken rather than reroll.
+const LIKES = ['twin', 'overcharge', 'arc', 'mark', 'ember', 'courier', 'heavy', 'frost', 'armour', 'dash', 'prospector', 'medic', 'wind', 'glass', 'foreman', 'tar'];
+const SETTLE = 8;
 
-function shop(state, policy, rng) {
-  const pick = list => list[Math.floor(rng() * list.length)];
-  // XP
-  if (policy.spend === 'smart') {
-    const want = {};
-    for (const id of XP_PLAN) {
-      want[id] = (want[id] ?? (id === 'blaster' ? 1 : 0)) + 1;
-      if (state.ranks[id] < want[id] && !buyRank(state, id)) break;  // save up for the next planned rank
-    }
-  } else {
-    const ids = SHOP.map(i => i.id);
-    for (let n = 0; n < 60; n++) buyRank(state, pick(ids));
+// Buy from the random store. `favour` items are bought first whenever offered, and rerolled for.
+function shopXp(state, policy, rng, favour) {
+  const offers = () => state.store.offers.map((o, slot) => ({ ...o, slot }));
+  const buy = list => list.forEach(o => buyOffer(state, o.slot));
+  const shuffled = () => offers().map(o => [rng(), o]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const wanted = () => favour.filter(id => !owned(state, id) && (!itemDef(id).requires || owned(state, itemDef(id).requires)));
+  for (let turn = 0; turn < 3; turn++) {
+    buy(offers().filter(o => favour.includes(o.id)));
+    // hold XP for a favourite that is on offer but not yet affordable
+    if (offers().some(o => !o.sold && wanted().includes(o.id))) return;
+    if (turn === 2 || !wanted().length || state.xp < rerollCost(state) + 45) break;
+    reroll(state);
   }
+  if (policy.spend === 'smart') {
+    for (let turn = 0; turn < 3; turn++) {
+      buy(offers().filter(o => LIKES.indexOf(o.id) < SETTLE).sort((a, b) => LIKES.indexOf(a.id) - LIKES.indexOf(b.id)));
+      if (state.xp < rerollCost(state) + 45 || !reroll(state)) break;
+    }
+    buy(offers().sort((a, b) => LIKES.indexOf(a.id) - LIKES.indexOf(b.id)));
+  } else {
+    buy(shuffled());
+    if (policy.spend === 'simple' && state.xp >= 60 && rng() < 0.5 && reroll(state)) buy(shuffled());
+  }
+}
+
+function shop(state, policy, rng, favour) {
+  const pick = list => list[Math.floor(rng() * list.length)];
+  shopXp(state, policy, rng, favour);
   // Gold
   const pads = () => MAP.pads.filter(p => !state.towers[p.id] && B.padOpen(state, p));
   // `lazy` picks any pad; the others take a pad by the Base first (Zap only there), then work out along the lanes.
@@ -98,7 +117,7 @@ function shop(state, policy, rng) {
 
 // Steering: returns the stick input the player holds until its next decision.
 function decide(state, policy, memory, rng) {
-  const h = state.hero, base = state.base, speed = SPEED[state.ranks.speed];
+  const h = state.hero, base = state.base, speed = heroSpeed(state);
   const toward = (p, stop = 0) => {
     const d = dist(h, p);
     if (d <= stop) return { x: 0, y: 0 };
@@ -131,7 +150,15 @@ function decide(state, policy, memory, rng) {
     }
     // With Overcharge and nothing pressing, hover by the tower that has the most to shoot.
     let post = null, busy = 0;
-    if (state.ranks.overcharge && !policy.post && best > 2) {
+    // With Courier, swing past a tower that is ready to burst.
+    if (owned(state, 'courier') && !policy.post && best > 2) {
+      let near = 500;
+      for (const pad of MAP.pads) {
+        const tw = state.towers[pad.id], gap = dist(h, pad);
+        if (tw && tw.burstCd <= 0 && !tw.near && gap < near && state.enemies.some(e => dist(pad, e) <= B.towerSpec(tw).range)) { near = gap; post = pad; }
+      }
+    }
+    if (!post && owned(state, 'overcharge') && !policy.post && best > 2) {
       for (const pad of MAP.pads) {
         const tw = state.towers[pad.id];
         if (!tw) continue;
@@ -146,19 +173,21 @@ function decide(state, policy, memory, rng) {
       if (gap < near && gap / speed < d.t) { near = gap; coin = d; }
     }
     if (coin && (best > 1 || near < 90)) dir = toward(coin);
-    else if (post) dir = toward(post, 130);
-    else if (threat && !policy.post) dir = toward(threat, BLASTER[state.ranks.blaster].range * 0.75);
+    else if (post) dir = toward(post, owned(state, 'courier') ? COURIER[1].radius * 0.8 : 130);
+    else if (threat && !policy.post) dir = toward(threat, owned(state, 'frost') ? FROST[owned(state, 'frost')].radius * 0.8 : BLASTER.range * 0.75);
     else dir = toward(MAP.heroSpawn, 20);
   }
   const a = (rng() - 0.5) * 2 * policy.wobble, c = Math.cos(a), s = Math.sin(a);
   return { x: dir.x * c - dir.y * s, y: dir.x * s + dir.y * c, dash };
 }
 
-export function playRun(policy, seed) {
+export function playRun(policy, seed, favour = [], free = []) {
   let x = seed * 2654435761 >>> 0;
   const rng = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
   const state = createState(seed, rounds);
   const log = [], memory = new Map();
+  for (const id of free) state.items[id] = 1;
+  state.hero.hp = state.hero.maxHp = maxHp(state);
   startRound(state);
   let began = 0;
   while (state.phase === 'combat') {
@@ -173,7 +202,7 @@ export function playRun(policy, seed) {
     }
     log.push({ round: state.round, share: state.dealt.tower / (state.dealt.tower + state.dealt.hero + state.dealt.base || 1), secs: state.time - began, xp: state.xp, base: state.base.hp, gold: state.gold, towers: Object.keys(state.towers).length });
     if (state.phase !== 'between') break;
-    shop(state, policy, rng);
+    shop(state, policy, rng, favour);
     log.at(-1).towersAfter = Object.keys(state.towers).length;
     began = state.time;
     startRound(state);
@@ -182,21 +211,36 @@ export function playRun(policy, seed) {
 }
 
 const seeds = Number(opt('seeds', 60)), only = opt('only', '')?.split(',').filter(Boolean);
-console.log(`${rounds.length} rounds, ${seeds} seeds. Columns: share of runs that survive each round; win %; typical towers by the last round.`);
-for (const [name, policy] of Object.entries(POLICIES)) {
-  if (only.length && !only.includes(name)) continue;
-  const runs = Array.from({ length: seeds }, (_, i) => playRun(policy, i + 1));
-  const survive = rounds.map((_, r) => Math.round(100 * runs.filter(x => x.state.round > r + 1 || x.state.phase === 'won').length / seeds));
-  const hpAfter = rounds.map((_, r) => {
-    const v = runs.map(x => x.log[r]).filter(l => l && l.base > 0).map(l => l.base).sort((a, b) => a - b);
-    return v.length ? v[v.length >> 1] : '-';
-  });
-  const towers = runs.map(x => Object.keys(x.state.towers).length).sort((a, b) => a - b)[seeds >> 1];
-  const median = (r, key) => {
-    const v = runs.map(x => x.log[r]?.[key]).filter(n => n !== undefined).sort((a, b) => a - b);
-    return v.length ? Math.round(v[v.length >> 1]) : '-';
-  };
-  console.log(`         round secs ${rounds.map((_, r) => median(r, 'secs')).join(' ')} | unspent Gold at round end ${rounds.map((_, r) => median(r, 'gold')).join(' ')}`);
-  console.log(`         tower share of damage % ${rounds.map((_, r) => { const v = runs.map(x => x.log[r]?.share).filter(n => n !== undefined).sort((a, b) => a - b); return v.length ? Math.round(100 * v[v.length >> 1]) : '-'; }).join(' ')}`);
-  console.log(`${name.padEnd(8)} survive ${survive.join(' ')} | win ${survive.at(-1)}% | median Base HP ${hpAfter.join(' ')} | towers ${towers}`);
+const winRate = (policy, favour) => Math.round(100 * Array.from({ length: seeds }, (_, i) => playRun(policy, i + 1, ...(args.includes('--free') ? [[], favour] : [favour]))).filter(x => x.state.phase === 'won').length / seeds);
+
+if (args.includes('--items')) {
+  const names = Object.keys(POLICIES).filter(n => (only.length ? only : ['lazy', 'casual', 'camper']).includes(n));
+  const groups = ITEMS.flatMap((a, i) => args.includes('--pairs') ? ITEMS.slice(i + 1).map(b => [a.id, b.id]) : [[a.id]]);
+  console.log(`win % over ${seeds} seeds when the player goes for: ${names.join(' / ')}`);
+  console.log(`${'(nothing)'.padEnd(24)} ${names.map(n => winRate(POLICIES[n], [])).join(' / ')}`);
+  const rows = groups.map(g => ({ g, wins: names.map(n => winRate(POLICIES[n], g)) }));
+  const sum = r => r.wins.reduce((a, b) => a + b, 0);
+  for (const r of rows.sort((a, b) => sum(b) - sum(a))) console.log(`${r.g.join(' + ').padEnd(24)} ${r.wins.join(' / ')}`);
+} else {
+  console.log(`${rounds.length} rounds, ${seeds} seeds. Columns: share of runs that survive each round; win %; typical towers by the last round.`);
+  for (const [name, policy] of Object.entries(POLICIES)) {
+    if (only.length && !only.includes(name)) continue;
+    const runs = Array.from({ length: seeds }, (_, i) => playRun(policy, i + 1));
+    const survive = rounds.map((_, r) => Math.round(100 * runs.filter(x => x.state.round > r + 1 || x.state.phase === 'won').length / seeds));
+    const hpAfter = rounds.map((_, r) => {
+      const v = runs.map(x => x.log[r]).filter(l => l && l.base > 0).map(l => l.base).sort((a, b) => a - b);
+      return v.length ? v[v.length >> 1] : '-';
+    });
+    const towers = runs.map(x => Object.keys(x.state.towers).length).sort((a, b) => a - b)[seeds >> 1];
+    const bought = runs.map(x => Object.values(x.state.items).reduce((a, b) => a + b, 0)).sort((a, b) => a - b)[seeds >> 1];
+    const full = runs.filter(x => x.log.length === rounds.length).map(x => Object.values(x.state.items).reduce((a, b) => a + b, 0)).sort((a, b) => a - b);
+    console.log(`         items bought per run: median ${bought}, in runs that reached the last round ${full[full.length >> 1] ?? '-'}`);
+    const median = (r, key) => {
+      const v = runs.map(x => x.log[r]?.[key]).filter(n => n !== undefined).sort((a, b) => a - b);
+      return v.length ? Math.round(v[v.length >> 1]) : '-';
+    };
+    console.log(`         round secs ${rounds.map((_, r) => median(r, 'secs')).join(' ')} | unspent Gold at round end ${rounds.map((_, r) => median(r, 'gold')).join(' ')}`);
+    console.log(`         tower share of damage % ${rounds.map((_, r) => { const v = runs.map(x => x.log[r]?.share).filter(n => n !== undefined).sort((a, b) => a - b); return v.length ? Math.round(100 * v[v.length >> 1]) : '-'; }).join(' ')}`);
+    console.log(`${name.padEnd(8)} survive ${survive.join(' ')} | win ${survive.at(-1)}% | median Base HP ${hpAfter.join(' ')} | towers ${towers}`);
+  }
 }

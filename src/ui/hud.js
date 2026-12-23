@@ -1,5 +1,5 @@
 // Dirty-checked DOM HUD: reads state, writes only what changed.
-import { BASE } from '../data/config.js?v=mxzks7t6';
+import { BASE } from '../data/config.js?v=my032gd9';
 
 export function createHud(rounds) {
   const $ = id => document.getElementById(id);

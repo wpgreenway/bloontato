@@ -25,7 +25,7 @@ A round ends when every enemy has spawned and been killed **and** no Gold is lef
 - Logical arena `1200 × 700`, Base at center `(600, 350)`, hero and enemies clamped inside it.
 - **Touch:** floating virtual thumbstick; every button `>= 48×48 px`. **Desktop:** WASD / Arrows, mouse for buttons.
 - **Auto-aim / auto-fire:** each power targets the **closest enemy inside its own range**. Some powers are radial pulses around the hero.
-- **No starting dash.** Air Dash/Boost is bought in the XP shop; its button appears only once owned (`Space` / `Shift` on desktop). A remembered setting puts the action buttons on the left or right.
+- **No starting dash.** Air Dash is bought in the hero store (§10); its button appears only once owned (`Space` / `Shift` on desktop). A remembered setting puts the action buttons on the left or right.
 - Landscape is the main tuning target. **Portrait is supported with a scrollable map:** the camera follows the hero during a round; between rounds, drag to scroll to pads and wall slots. Off-screen threats and Base damage need edge indicators **(default)**. Threat indicators summarize (at most one per screen side, with a count and the types present), never one per enemy.
 
 ## 3. Hero, Base & Death Penalty
@@ -40,30 +40,15 @@ A round ends when every enemy has spawned and been killed **and** no Gold is lef
 | | XP | Gold |
 | :--- | :--- | :--- |
 | Source | Auto-awarded on any kill (hero or tower) | Physical drops from kills |
-| Spent on | Hero (powers, traits) | Base, towers, walls |
+| Spent on | Hero (store items) | Base, towers, walls |
 | Risk | 30% of unspent lost on KO | Drop despawns if not collected |
 
 Enemies give XP and Gold only when killed, including those attacking the Base.
 
 **Gold drops:** tight pickup radius (nearly touching), despawn after **~5.5s**, blink during the last **~2s**. Gold drops from Round 1 so players practice risky pickups; it banks until spending unlocks.
 
-## 5. Hero XP Shop (unlocks after Round 1)
-Non-random, à la carte. **2 compact rows, 8 items, Ranks 1–3, no respecs.** All owned powers fire at once.
-
-| Row | Item | Rank 0 → 3 |
-| :--- | :--- | :--- |
-| Powers | **Blaster** (owned at Rank 1) | Single bolts; R2–R3 damage / fire rate |
-| Powers | **Ember Burst** | Splash + burn; good vs clumps |
-| Powers | **Frost Ring** | Radial hero pulse that chills/slows; buys time |
-| Powers | **Chain Arc** | Zap that jumps between enemies; good vs spread packs |
-| Traits | **Max HP** | More hero HP |
-| Traits | **Gold Magnet** | Wider pickup radius |
-| Traits | **Move Speed** | Faster flight |
-| Traits | **Air Dash/Boost** | Starts locked. R1 dash; R2 shorter cooldown; R3 brief invulnerability during dash |
-
-**Cost curve (XP):** Rank 1 **20–30** (cheap utility, modest DPS so enemies don't melt) · Rank 2 **55–70** · Rank 3 **110–130** (real power spikes).
-
-**Budget hypothesis (default):** about 40 / 70 / 110 / 160 XP earned in Rounds 1–4 (~380 total) against ~1,600 to max everything, so choices matter.
+## 5. Hero Store (unlocks after Round 1)
+The PoC's fixed, non-random XP shop (8 items, Ranks 1–3) was replaced by a random store in V2 Phase 4; see §10.
 
 ## 6. Gold Spending (unlocks after Round 2)
 
@@ -104,7 +89,7 @@ Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or re
 | Round | New for the player | Shown |
 | :--- | :--- | :--- |
 | 1 | Solo combat: move, auto-fire, dodge a few Shooters' bolts, grab Gold | No shops, no pads, no wall slots |
-| Before 2 | **XP shop** | Still no pads or wall slots |
+| Before 2 | **Hero store** | Still no pads or wall slots |
 | Before 3 | **Gold spending:** Base, towers, walls | Pads, wall slots, Gold shop |
 | 4–5 | Escalation; Wall-Breakers join | Everything |
 
@@ -114,7 +99,7 @@ Unlocks are flags in `src/data/`, never `if (round === 1)` checks in logic or re
 - **Slope target:** a player who isn't trying or spending smartly would probably lose around **Round 7** once Rounds 6–7 are enabled. Rounds 6–7 exist only as disabled data for checking this.
 
 ## 10. Next Version Direction (agreed 2026-12-22)
-Phased in `MILESTONES.md`. Built so far: the Bastion map and lane movement (walls removed), barricades, the slowing tower, tower upgrades and the support hero.
+Phased in `MILESTONES.md`. Built so far: the Bastion map and lane movement (walls removed), barricades, the slowing tower, tower upgrades and the hero store.
 
 The core loop is strong. The gaps are a map that isn't engaging and no progression past Round 5.
 
@@ -142,13 +127,36 @@ The core loop is strong. The gaps are a map that isn't engaging and no progressi
 **Towers lead (replaces the hero shop in §5 and the tower list in §6; numbers in `src/data/`)**
 - Each tower has one upgrade, bought with Gold on a lane spot after Round 2: Zap Coil hits harder, faster and farther; Boom Mortar has a much bigger blast; an upgraded Tar Pot's puddle is larger, lasts longer and makes enemies in it take 35% more damage.
 - A tower's killing blow banks the Gold at once. Hero and Defensive Pulse kills still drop coins to fetch.
-- The hero shop keeps eight items. **Blaster** (small upgrades), **Overcharge** (towers near the hero fire faster), **Target Mark** (enemies the Blaster hits take more tower damage), **Frost Ring** (slows, no damage), then Max HP, Gold Magnet, Move Speed and Air Dash. Ember Burst and Chain Arc are gone.
-- Ranks cost 15–40 XP, then 35–50, then 65–85.
 - Rounds 1–2 are hero-led. By Rounds 4–5 towers should do most of the damage, and where the hero flies (which tower to boost, whom to mark, what leaked into the court) should still decide the result.
 
-**Hero store (agreed 2026-12-23, not built; replaces the fixed hero shop)**
-- Each break offers a changing set of powers, weapons and passives, so every run builds differently.
-- Items should change how you play, ideally in relation to towers, and some carry a trade-off. Items and rules are still to be agreed.
+**Hero store (built 2026-12-23; replaces the fixed hero shop; pool and numbers in `src/data/shop.js`, `powers.js`, `traits.js`)**
+
+Why: in the fixed shop the best buys were obvious. Each run should build differently.
+
+- Each break shows 4 different items. Buy any you can afford, with XP. No locking, no selling.
+- Reroll costs 5 XP, rising by 5 each time within the same break.
+- Items cost 25 / 45 / 70 XP by strength, aiming at about 8 purchases a run. Every level of a stacking item costs the same. XP income is unchanged.
+- Some items stack up to 3 times; maxed items stop being offered. The first store of a run has at least one weapon.
+- The Blaster is owned from the start and has no upgrades of its own.
+
+| Kind | Item | XP | Stacks | Effect |
+| :--- | :--- | :--- | :--- | :--- |
+| Weapon | Heavy Rounds | 45 | 3 | Blaster +50% damage, fires 20% slower |
+| Weapon | Twin Blaster | 70 | 1 | Also shoots a second enemy at 60% damage |
+| Weapon | Ember Burst | 70 | 3 | Fireball: splash and burn |
+| Weapon | Chain Arc | 45 | 3 | Zap that jumps between enemies |
+| Weapon | Frost Ring | 25 | 3 | Slows enemies around the hero |
+| Tower | Overcharge | 45 | 3 | Towers near the hero fire 30 / 45 / 60% faster |
+| Tower | Target Mark | 25 | 3 | Enemies the hero hits take +25 / 40 / 60% tower damage |
+| Tower | Foreman | 25 | 1 | All towers +20% damage, hero damage -30% |
+| Tower | Courier | 45 | 1 | Fly 25% faster; flying up to a tower makes it fire 3 extra shots (each tower again after 6s) |
+| Movement | Air Dash | 25 | 3 | DASH button; shorter cooldown; then invulnerable while dashing |
+| Movement | Tar Trail | 25 | 1 | Dash leaves a slowing puddle; offered only once Dash is owned |
+| Survival | Glass Cape | 45 | 1 | Hero damage +40%, max HP -4 |
+| Survival | Armour | 25 | 2 | +6 HP, fly 10% slower |
+| Survival | Second Wind | 25 | 1 | KO time halved, no XP lost |
+| Economy | Prospector | 45 | 2 | Wider grab; collected coins worth 50 / 100% more (not tower kills) |
+| Economy | Field Medic | 25 | 3 | Every 5 coins collected repairs the Base 5 / 10 / 15 HP |
 
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
 

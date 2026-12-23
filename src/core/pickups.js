@@ -1,10 +1,12 @@
-import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=mxzks7t6';
-import { PICKUP_R } from '../data/traits.js?v=mxzks7t6';
-import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
-import { tarAmp } from './barricades.js?v=mxzks7t6';
-import { emit } from './events.js?v=mxzks7t6';
-import { addGold, addXp } from './progression.js?v=mxzks7t6';
-import { clamp, dist } from './movement.js?v=mxzks7t6';
+import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=my032gd9';
+import { MARK } from '../data/powers.js?v=my032gd9';
+import { MEDIC } from '../data/traits.js?v=my032gd9';
+import { mod, owned, pickupRadius, towerDamageMul } from './items.js?v=my032gd9';
+import { ENEMIES } from '../data/enemies.js?v=my032gd9';
+import { tarAmp } from './barricades.js?v=my032gd9';
+import { emit } from './events.js?v=my032gd9';
+import { addGold, addXp } from './progression.js?v=my032gd9';
+import { clamp, dist } from './movement.js?v=my032gd9';
 
 export const isBlinking = drop => drop.t <= GOLD.blink;
 
@@ -38,10 +40,14 @@ export function killEnemy(state, e, source = 'hero') {
   emit(state, 'enemy_die', { x: e.x, y: e.y, kind: e.type, xp: def.xp });
 }
 
-// source: 'hero' | 'tower' | 'base'. A Target Mark raises tower damage; upgraded tar raises all of it.
+// source: 'hero' | 'tower' | 'base'. The hero's hits leave a Target Mark, which raises tower damage, as Foreman
+// does. Upgraded tar raises all damage.
 export function hurtEnemy(state, e, amount, source = 'hero') {
   if (e.hp <= 0) return;
-  const hit = amount * tarAmp(state, e) * (source === 'tower' && e.markT > 0 ? 1 + e.markAmp : 1);
+  const mark = source === 'hero' && MARK[owned(state, 'mark')];
+  if (mark) { e.markT = mark.time; e.markAmp = mark.amp; }
+  const tower = source === 'tower' ? towerDamageMul(state) * (e.markT > 0 ? 1 + e.markAmp : 1) : 1;
+  const hit = amount * tarAmp(state, e) * tower;
   state.dealt[source] += Math.min(hit, e.hp);
   e.hp -= hit;
   e.flashT = 0.1;
@@ -49,14 +55,26 @@ export function hurtEnemy(state, e, amount, source = 'hero') {
   if (e.hp <= 0) killEnemy(state, e, source);
 }
 
+// A coin the hero flew over: Prospector adds to its worth, Field Medic counts it.
+function collect(state, d) {
+  const owed = d.value * mod(state, 'coinBonus') + state.coinFrac, bonus = Math.floor(owed);
+  state.coinFrac = owed - bonus;
+  addGold(state, d.value + bonus);
+  emit(state, 'gold_pickup', { x: d.x, y: d.y, value: d.value + bonus });
+  const medic = MEDIC[owned(state, 'medic')], b = state.base;
+  if (!medic || ++state.coins % medic.every || b.hp >= b.maxHp) return;
+  const amount = Math.min(medic.heal, b.maxHp - b.hp);
+  b.hp += amount;
+  emit(state, 'base_heal', { amount });
+}
+
 export function tickPickups(state, dt) {
   const h = state.hero;
   for (let i = state.drops.length - 1; i >= 0; i--) {
     const d = state.drops[i];
-    if (h.koT <= 0 && dist(h, d) <= PICKUP_R[state.ranks.magnet] + GOLD.r) {
-      addGold(state, d.value);
+    if (h.koT <= 0 && dist(h, d) <= pickupRadius(state) + GOLD.r) {
       state.drops.splice(i, 1);
-      emit(state, 'gold_pickup', { x: d.x, y: d.y, value: d.value });
+      collect(state, d);
       continue;
     }
     d.t -= dt;

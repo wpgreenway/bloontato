@@ -85,11 +85,12 @@ export const RAM = { top: '#d9e2e8', side: '#8b9aa8' };
 export const STATUS = {
   flash: '#fff3d6', chill: '150,220,255', chillEdge: '#d8f5ff',
   mark: '#ff4d3d', markLit: '#fff3d6',
+  flame: '#ff8a2a', flameCore: '#ffe072',
 };
 
 export const BOLT_ART = { rim: '#4a1228', body: '#e62b66', dot: '#fff8ef', trail: 'rgba(230,43,102,0.45)', halo: '230,43,102' };
 export const GOLD_ART = { face: '#ffc938', edge: '#c98212', rim: '#5e3a08', inner: '#ffe27a', glint: '#fffdf2', warn: '#ff7a2a' };
-export const SHOT_ART = { edge: '#1d6e96', body: '#a8efff', core: '#ffffff' };
+export const SHOT_ART = { edge: '#1d6e96', body: '#a8efff', core: '#ffffff', ember: '#ff8a2a', emberCore: '#ffe072' };
 
 export const BAR = { good: '#55d67a', mid: '#ffc938', low: '#ec5a4f', empty: '#40596a', foe: '#ffd9c2' };
 
@@ -98,6 +99,7 @@ export const FX = {
   dust: '#e4d5b4', splinter: '#c9b48d', frost: '#bfeaff', spark: '#ffd27a',
   spawn: '#ff6f52', spawnLit: '#ffc24a', blast: '#ffb45a', pulse: '#fff2cf', smoke: '#aebdc6',
   beam: '#4fc8ff', beamCore: '#f6feff', beamHalo: 'rgba(95,205,255,0.28)',
+  ember: '#ff8a2a', arc: '#b78bff', arcHalo: 'rgba(183,139,255,0.3)', courier: '#ffe27a', heal: '#8ef0a8',
   land: '#ffa53d', landFill: 'rgba(255,165,61,0.14)',
 };
 

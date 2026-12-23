@@ -96,9 +96,9 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 **Playtest gate:** After the early rounds, do towers do the main work while the hero still matters?
 
 ### V2 Phase 4: Hero store
-**Status:** Not started; direction agreed 2026-12-23, items and rules still to be agreed
-- [ ] Replace the fixed hero shop with a store that offers a changing set of powers, weapons and passives, so each run builds differently.
-- [ ] Balance towers against the new hero (no further tower tuning before this).
+**Status:** Built 2026-12-23; awaiting playtest
+- [x] Replace the fixed hero shop with a store that offers a changing set of powers, weapons and passives, so each run builds differently.
+- [x] Balance towers against the new hero (no further tower tuning before this). No tower numbers needed changing.
 
 **Playtest gate:** Do runs build differently? Is each store a real choice?
 
@@ -240,6 +240,16 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
   - *Verified:* `node --check`; headless checks (Base pad limits, upgrade gating, tower kills bank and others drop, mark and tar damage, Overcharge rate and KO, restart; 1512 lone walks with barricades, upgraded tar and Frost chill, plus crowded Rounds 1-5 with Pulse: none stuck or off its lane, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 568x320, 390x844 buying by tap, no errors.
   - *Files touched:* `src/{core,data,render,audio,ui}`, tools/soak.mjs, index.html, CLAUDE.md, DESIGN.md, MILESTONES.md.
   - *Device checks / known gaps:* Not run on real iOS Safari. The careful player still never loses the 5 rounds. Soak players use Overcharge crudely, so its value needs a human read.
+
+- **2026-12-23 / V2 Phase 4:**
+  - *Planned:* Replace the fixed XP shop with a random store (rules and 16 items agreed with the user), retune towers only if needed, soak players that shop in it.
+  - *Actual:* Done. Pool in `data/shop.js`; store in `core/store.js`; item stats in `core/items.js`. Ember Burst and Chain Arc restored. No tower, enemy or round numbers changed. Balance tuning was stopped at the user's request, to be resumed after a playtest.
+  - *Chosen values:* Prices and stack limits are in the DESIGN.md §10 table. Ember 5 / 8 / 12 damage and Chain Arc 5 / 7 / 10 (both lower than before Phase 3). Courier: 100px, 3 shots 0.15s apart, each tower again after 6s. Tar Trail: 55% speed puddles, radius 42, 3s. Prospector grab 22 → 40 → 58. Field Medic 5 / 10 / 15 HP per 5 coins. Target Mark now applies from every hero hit, not only the Blaster. The Twin Blaster's second bolt flies past other enemies to its target.
+  - *Soak (% winning, lazy / casual / careful / camper):* 60 seeds 7 / 37 / 98 / 43; 300 seeds 14 / 37 / 98 / 37. Phase 3 build: 60 seeds 13 / 35 / 100 / 23; 300 seeds 7 / 36 / 99 / 33. Tower share of damage in Rounds 3 / 4 / 5, careful: 42 / 48 / 46 (Phase 3: 52 / 55 / 57). Median 7-8 purchases in a full run.
+  - *Single items (100 seeds, before the Twin Blaster fix):* given free at the start, Twin Blaster, Chain Arc and Prospector (at its earlier, wider grab) helped most; Foreman hurt badly (casual 39 → 8, camper 29 → 1). Bought at its price, no item raised casual by more than 13 points. Pairs were not checked.
+  - *Verified:* `node --check`; headless checks (offers, first-store weapon, reroll price and reset, every item's price and stack limit, item effects, restart; 180 lone slowed walks and 12 crowded 5-round runs: none stuck or off its lane, no NaN); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 667x375, 375x667, 568x320, 320x568, 844x390, 390x844, 1180x820 buying and rerolling by tap: no errors, clipping or overlap.
+  - *Files touched:* `src/{core,data,render,audio,ui}`, styles.css, index.html, tools/soak.mjs, CLAUDE.md, DESIGN.md, MILESTONES.md.
+  - *Device checks / known gaps:* Not run on real iOS Safari. New sounds not listened to. Scripted players use Courier, Overcharge and Foreman crudely.
 
 ## Playtest & Tuning Log
 *(Latest entry is at the end.)*

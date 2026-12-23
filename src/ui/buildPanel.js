@@ -1,8 +1,8 @@
 // The Base tab of the between-round shop: a see-through map view (tap tower pads, drag to scroll)
 // and a small dock of Gold purchases for whatever is selected. All validation is in core/buildings.js.
-import { BARRICADE, BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=mxzks7t6';
-import { MAP } from '../data/maps.js?v=mxzks7t6';
-import { barricadeOffer, barricadesOpen, baseUpgradesOpen, buildTower, buyBarricade, maxHpOffer, padOpen, pulseOffer, repairBase, repairOffer, towerOffer, towerTypes, upgradable, upgradeBaseHp, upgradeOffer, upgradePulse, upgradesOpen, upgradeTower } from '../core/buildings.js?v=mxzks7t6';
+import { BARRICADE, BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=my032gd9';
+import { MAP } from '../data/maps.js?v=my032gd9';
+import { barricadeOffer, barricadesOpen, baseUpgradesOpen, buildTower, buyBarricade, maxHpOffer, padOpen, pulseOffer, repairBase, repairOffer, towerOffer, towerTypes, upgradable, upgradeBaseHp, upgradeOffer, upgradePulse, upgradesOpen, upgradeTower } from '../core/buildings.js?v=my032gd9';
 
 const DRAG_PX = 10, TAP_PX = 34;
 

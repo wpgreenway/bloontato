@@ -27,11 +27,13 @@ src/
     lanes.js           # Lane geometry and the walkable() test
     barricades.js      # Barricade wear and breaking; every ground slow
     combat.js          # Range-limited auto-aim/fire, enemy bolts and attacks, KO penalty
-    powers.js          # Hero powers, chill and mark timers
+    powers.js          # Hero weapons; chill, burn and mark timers
+    store.js           # Hero store: offers, reroll, buying
+    items.js           # Stats that owned items add up to
     defenses.js        # Towers, lobbed shells, tar puddles, Base pulse
     pickups.js         # Gold drops, despawn timer/blink flag, pickup radius, XP auto-award
     buildings.js       # Unlock gating and every Gold purchase (towers, barricades, Base)
-    progression.js     # Unspent XP, KO loss, Rank 1-3 shop validation, Gold spend validation
+    progression.js     # Unspent XP and Gold, KO loss
     events.js          # emit() into the capped frame-event list
     rng.js             # Seeded RNG (no Math.random inside core logic)
   data/                # All balance, rosters, rounds, unlock flags, map layout
@@ -58,7 +60,7 @@ Split a module before it passes the line target.
 - A slowed enemy must still get through: check any new slow or lane bend with slow walkers.
 
 ### Data-driven gating
-- Unlocks (XP shop, Gold spending, pads, barricades, tower types, enemy types) come from flags in `src/data/`, read through one helper in `buildings.js`.
+- Unlocks (hero store, Gold spending, pads, barricades, tower types, enemy types) come from flags in `src/data/`, read through one helper in `buildings.js`.
 - No `if (round === N)` checks in core, render, or UI.
 - Derive unlocks from data + current round; do not store copies that Restart or Skip Round can leave stale.
 

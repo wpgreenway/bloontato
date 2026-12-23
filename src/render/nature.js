@@ -1,8 +1,8 @@
 // Pines and shrubs for the baked terrain, kept clear of the lanes, the court and the tower spots.
-import { MAP } from '../data/maps.js?v=mxzks7t6';
-import { project } from '../core/lanes.js?v=mxzks7t6';
-import { NATURE, SHADOW } from './theme.js?v=mxzks7t6';
-import { circle, ellipse, rimLight, roundPoly, solid } from './shapes.js?v=mxzks7t6';
+import { MAP } from '../data/maps.js?v=my032gd9';
+import { project } from '../core/lanes.js?v=my032gd9';
+import { NATURE, SHADOW } from './theme.js?v=my032gd9';
+import { circle, ellipse, rimLight, roundPoly, solid } from './shapes.js?v=my032gd9';
 
 function pine(ctx, x, y, s) {
   ellipse(ctx, x + 11 * s, y + 9 * s, 19 * s, 10 * s, SHADOW.fill);

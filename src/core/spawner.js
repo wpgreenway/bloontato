@@ -1,9 +1,9 @@
-import { CAPS } from '../data/config.js?v=mxzks7t6';
-import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
-import { MAP } from '../data/maps.js?v=mxzks7t6';
-import { laneIndex, mouth } from './lanes.js?v=mxzks7t6';
-import { emit } from './events.js?v=mxzks7t6';
-import { isUnlocked } from './buildings.js?v=mxzks7t6';
+import { CAPS } from '../data/config.js?v=my032gd9';
+import { ENEMIES } from '../data/enemies.js?v=my032gd9';
+import { MAP } from '../data/maps.js?v=my032gd9';
+import { laneIndex, mouth } from './lanes.js?v=my032gd9';
+import { emit } from './events.js?v=my032gd9';
+import { isUnlocked } from './buildings.js?v=my032gd9';
 
 const PACK_GAP = 0.18;  // seconds between members of a pack
 
@@ -31,7 +31,7 @@ export function spawnEnemy(state, type, x, y, hpMul = 1, lane = 0, side = 0) {
   const e = {
     id: state.nextId++, type, x, y, r: def.r, hp, maxHp: hp,
     lane, side, seg: 0, pace: 0.9 + state.rng() * 0.2, stand: def.ranged ? def.ranged.standoff - state.rng() * 40 : 0,
-    slot: null, hx: 1, hy: 0, attacking: false, chewing: null, barred: false, slowF: 1, chillT: 0, chillMul: 1, markT: 0, markAmp: 0, cooldown: def.ranged ? def.ranged.firstShot : 0, flashT: 0,
+    slot: null, hx: 1, hy: 0, attacking: false, chewing: null, barred: false, slowF: 1, chillT: 0, chillMul: 1, markT: 0, markAmp: 0, burnT: 0, burnDps: 0, cooldown: def.ranged ? def.ranged.firstShot : 0, flashT: 0,
   };
   state.enemies.push(e);
   return e;

@@ -1,11 +1,12 @@
-import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=mxzks7t6';
-import { ENEMIES } from '../data/enemies.js?v=mxzks7t6';
-import { BLASTER, MARK, SHOT } from '../data/powers.js?v=mxzks7t6';
-import { damageBarricade } from './barricades.js?v=mxzks7t6';
-import { emit } from './events.js?v=mxzks7t6';
-import { dist, moveProjectile } from './movement.js?v=mxzks7t6';
-import { hurtEnemy } from './pickups.js?v=mxzks7t6';
-import { loseXpOnKo } from './progression.js?v=mxzks7t6';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=my032gd9';
+import { ENEMIES } from '../data/enemies.js?v=my032gd9';
+import { damageBarricade } from './barricades.js?v=my032gd9';
+import { emit } from './events.js?v=my032gd9';
+import { koTime } from './items.js?v=my032gd9';
+import { explodeEmber } from './powers.js?v=my032gd9';
+import { dist, moveProjectile } from './movement.js?v=my032gd9';
+import { hurtEnemy } from './pickups.js?v=my032gd9';
+import { loseXpOnKo } from './progression.js?v=my032gd9';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 
@@ -29,7 +30,7 @@ export function koHero(state) {
   const h = state.hero;
   if (h.koT > 0) return;
   h.hp = 0;
-  h.koT = KO.time;
+  h.koT = koTime(state);
   h.invulnT = 0;
   h.dashT = 0;
   emit(state, 'hero_ko', { x: h.x, y: h.y, xpLost: loseXpOnKo(state) });
@@ -73,11 +74,11 @@ export function tickHero(state, dt) {
   h.invulnT = Math.max(0, h.invulnT - dt);
 }
 
-// A homing Blaster bolt.
-export function fireShot(state, target) {
+// A homing bolt or fireball. `spec` is its speed, size and life. With `only` it flies past everything but its target.
+export function fireShot(state, target, kind, spec, damage, only = false) {
   if (state.shots.length >= CAPS.shots) return false;
   const h = state.hero;
-  state.shots.push({ ...aim(h, target, SHOT.speed), speed: SHOT.speed, r: SHOT.r, life: SHOT.life, target: target.id });
+  state.shots.push({ ...aim(h, target, spec.speed), kind, damage, speed: spec.speed, r: spec.r, life: spec.life, target: target.id, only });
   emit(state, 'shot', { x: h.x, y: h.y });
   return true;
 }
@@ -91,13 +92,11 @@ export function tickShots(state, dt) {
       s.vx = v.vx; s.vy = v.vy;
     }
     const alive = moveProjectile(s, dt);
-    const hit = state.enemies.find(e => dist(s, e) <= e.r + s.r);
+    const hit = state.enemies.find(e => (!s.only || !target || e === target) && dist(s, e) <= e.r + s.r);
     if (!hit && alive) continue;
     state.shots.splice(i, 1);
-    if (!hit) continue;
-    const mark = MARK[state.ranks.mark];
-    if (mark) { hit.markT = mark.time; hit.markAmp = mark.amp; }
-    hurtEnemy(state, hit, BLASTER[state.ranks.blaster].damage);
+    if (s.kind === 'ember') explodeEmber(state, s.x, s.y);  // bursts where it ends, hit or not
+    else if (hit) hurtEnemy(state, hit, s.damage);
   }
 }
 

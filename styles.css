@@ -60,7 +60,7 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
 #game.actions-left #dash { right: auto; left: calc(env(safe-area-inset-left) + 22px); }
 #game.actions-left:not(.shopping) #dev { left: auto; right: calc(env(safe-area-inset-right) + 10px); align-items: flex-end; }
 
-/* ---- XP shop: powers row + traits row (two columns in portrait). Never scrolls. ---- */
+/* ---- XP store: four offers in a row (2x2 in portrait), then the build and REROLL. Never scrolls. ---- */
 #shop { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; gap: 8px; background: #101826;
   padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px); }
 #shop.show { display: flex; }
@@ -70,24 +70,37 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
 .shop-info span { color: #a9b8d6; font-weight: 700; }
 .s-xp { font-size: 24px; font-weight: 900; color: #c9a7ff; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #shop .s-next { flex-shrink: 0; min-width: 0; min-height: 50px; padding: 0 20px; font-size: 19px; white-space: nowrap; }
-.shop-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 8px; width: 100%; max-width: 900px; max-height: 420px; margin: 0 auto; }
+.store { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; width: 100%; max-width: 900px; margin: 0 auto; }
+.shop-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr);
+  gap: 8px; max-height: 300px; }
+.store-bar { display: flex; align-items: center; gap: 10px; }
+.s-build { flex: 1; min-width: 0; max-height: 4.8em; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 1.2; color: #a9b8d6; }
+.s-reroll { flex-shrink: 0; min-width: 130px; min-height: 54px; padding: 0 16px; font: inherit; font-size: 17px; font-weight: 900; color: #fff;
+  background: #24406b; border: 3px solid #c9a7ff; border-radius: 16px; cursor: pointer; }
+.s-reroll b { display: block; font-size: 14px; color: #c9a7ff; font-variant-numeric: tabular-nums; }
+.s-reroll[data-state="poor"] { color: #7d8aa5; background: #1b2740; border-color: #3b4f76; }
+.s-reroll[data-state="poor"] b { color: #7d8aa5; }
+.s-reroll:active { transform: translateY(2px); }
 .card { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; min-width: 48px; min-height: 48px; padding: 4px;
   font: inherit; color: #fff; text-align: center; background: #1b2740; border: 3px solid #3b4f76; border-radius: 14px; cursor: pointer; overflow: hidden; }
-.card.power { border-top: 7px solid #35e0ff; }
-.card.trait { border-top: 7px solid #ffd60a; }
+.card[data-group="weapon"] { border-top: 7px solid #35e0ff; }
+.card[data-group="tower"] { border-top: 7px solid #ff9a4d; }
+.card[data-group="move"] { border-top: 7px solid #c9a7ff; }
+.card[data-group="survival"] { border-top: 7px solid #ff6f8f; }
+.card[data-group="economy"] { border-top: 7px solid #ffd60a; }
+.c-kind { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #8c9bbb; line-height: 1; }
+.c-have { font-size: 12px; font-weight: 800; color: #3ddc84; line-height: 1; }
+.c-have:empty { display: none; }
+.card[data-state="sold"] { opacity: .55; }
+.card[data-state="sold"] .c-cost { color: #3ddc84; }
 .card[data-state="buy"] { background: #24406b; border-left-color: #3ddc84; border-right-color: #3ddc84; border-bottom-color: #3ddc84; }
 .card[data-state="buy"]:active { transform: translateY(2px); }
 .c-name { font-size: 16px; font-weight: 900; line-height: 1.1; }
-.c-pips { display: flex; gap: 4px; }
-.c-pips i { width: 14px; height: 7px; border-radius: 4px; background: #05080f; border: 1px solid #56657f; }
-.c-pips i.on { background: #3ddc84; border-color: #3ddc84; }
 .c-text { font-size: 13px; font-weight: 700; color: #c3d0ea; line-height: 1.15; }
 .c-cost { font-size: 17px; font-weight: 900; padding: 1px 12px; border-radius: 10px; background: #05080f; color: #7d8aa5; white-space: nowrap; }
 .card[data-state="buy"] .c-cost { background: #3ddc84; color: #05080f; }
-.card[data-state="max"] .c-cost { color: #3ddc84; }
 /* ---- Tabs and the Base (Gold) view ---- */
-.s-xp[hidden], .tabs[hidden], .shop-grid[hidden], .build[hidden], .b-back[hidden], .card[hidden] { display: none !important; }
+.s-xp[hidden], .tabs[hidden], .store[hidden], .build[hidden], .b-back[hidden], .card[hidden] { display: none !important; }
 .tabs { display: flex; gap: 6px; }
 .tab { min-width: 74px; min-height: 50px; padding: 0 8px; font: inherit; font-size: 12px; font-weight: 900; color: #a9b8d6;
   background: #1b2740; border: 3px solid #3b4f76; border-radius: 14px; white-space: nowrap; cursor: pointer; }
@@ -130,8 +143,10 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
   /* only the first row has to keep clear of the corner buttons */
   .shop-info { width: 100%; text-align: center; min-height: 48px; justify-content: center; padding: 0 122px 0 54px; }
   .tabs:not([hidden]) ~ .s-next.btn { min-width: 0; min-height: 50px; padding: 0 14px; font-size: 17px; }
-  .shop-grid { grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr));
-    max-width: 520px; max-height: 600px; }
+  .store { max-width: 520px; }
+  .store-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+  .s-build { flex: none; max-height: 7.2em; text-align: center; }
+  .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); max-height: 520px; }
   #shop.building > .shop-head { padding-left: calc(env(safe-area-inset-left) + 10px); padding-right: calc(env(safe-area-inset-right) + 10px); }
   .build { flex-direction: column; }
   .b-dock { width: auto; padding: 4px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px); }
@@ -166,6 +181,8 @@ html, #game, #canvas, #hud, #screen, #shop, #dev, button {
   .btn { min-height: 56px; font-size: 22px; }
   #shop { gap: 5px; }
   .shop-grid { gap: 6px; }
+  .store { gap: 5px; }
+  .s-reroll { min-height: 48px; font-size: 15px; } .s-reroll b { font-size: 13px; }
   .c-name { font-size: 14px; } .c-text { font-size: 12px; } .c-cost { font-size: 15px; }
   #dash { width: 76px; height: 76px; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 14px); }
   #game.actions-left #dash { right: auto; left: calc(env(safe-area-inset-left) + 14px); }
