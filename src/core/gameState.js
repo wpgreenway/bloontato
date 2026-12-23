@@ -1,6 +1,8 @@
-import { BASE, HERO } from '../data/config.js?v=my03fgfb';
-import { ROUNDS } from '../data/rounds.js?v=my03fgfb';
-import { makeRng } from './rng.js?v=my03fgfb';
+import { BASE, HERO } from '../data/config.js?v=my05ez10';
+import { ROUNDS } from '../data/rounds.js?v=my05ez10';
+import { OUTPOST } from '../data/defenses.js?v=my05ez10';
+import { MAP } from '../data/maps.js?v=my05ez10';
+import { makeRng } from './rng.js?v=my05ez10';
 
 // phase: 'title' | 'combat' | 'between' | 'won' | 'lost'
 // `rounds` is the run's round list; only the balance soak passes anything but the default.
@@ -8,6 +10,7 @@ export function createState(seed = 1, rounds = ROUNDS) {
   return {
     phase: 'title',
     round: 1,
+    seed,
     rounds,
     time: 0,
     rng: makeRng(seed),
@@ -31,7 +34,10 @@ export function createState(seed = 1, rounds = ROUNDS) {
     pulseRank: 0,
     towers: {},  // padId -> { type, level, cd, boost }
     dealt: { hero: 0, tower: 0, base: 0 },  // damage done this round, by source (read by the balance soak)
-    barricades: {},  // spot id -> { hp }; absent until bought, and again once destroyed
+    // outpost id -> { hp, hitT }; all stand from the start and are deleted when destroyed
+    outposts: Object.fromEntries(MAP.outposts.map(o => [o.id, { hp: OUTPOST.hp, hitT: 0 }])),
+    income: 0,  // Gold the outposts paid at the last round end
+    sweepT: 0,  // counts down after the last enemy dies while coins are still out
     spawn: { t: 0, queue: [] },
     enemies: [],
     shots: [],   // hero projectiles (air-to-ground)

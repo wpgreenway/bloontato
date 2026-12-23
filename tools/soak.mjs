@@ -38,6 +38,8 @@ export const POLICIES = {
   careful: { react: 0.18, dodge: 0.90, wobble: 0.10, goldReach: 450, spend: 'smart' },
   // Plays as well as `careful` but never leaves the Base. It should not be able to win this way.
   camper:  { react: 0.18, dodge: 0.90, wobble: 0.10, goldReach: 220, spend: 'smart', post: true },
+  // The hero sits out after round 1: towers and outposts alone. It should fall just short.
+  towers:  { react: 0.18, dodge: 0, wobble: 0, goldReach: 0, spend: 'smart', idle: true },
 };
 
 // What the `smart` shopper takes first. Items past SETTLE are only taken rather than reroll.
@@ -71,7 +73,7 @@ function shopXp(state, policy, rng, favour) {
 
 function shop(state, policy, rng, favour) {
   const pick = list => list[Math.floor(rng() * list.length)];
-  shopXp(state, policy, rng, favour);
+  if (!policy.idle) shopXp(state, policy, rng, favour);
   // Gold
   const pads = () => MAP.pads.filter(p => !state.towers[p.id] && B.padOpen(state, p));
   // `lazy` picks any pad; the others take a pad by the Base first (Zap only there), then work out along the lanes.
@@ -81,36 +83,37 @@ function shop(state, policy, rng, favour) {
     const pad = policy.spend === 'random' ? pick(free) : free.find(p => !p.join || count() === 0) || free[0];
     return B.buildTower(state, pad.id, type);
   };
-  // --no-bar / --no-tar / --no-up leave that defence or the upgrades out, to compare
-  const bar = id => !args.includes('--no-bar') && B.buyBarricade(state, id);
+  // --no-rebuild / --no-tar / --no-up leave that defence or the upgrades out, to compare
+  const rebuild = () => !args.includes('--no-rebuild') && MAP.outposts.forEach(o => B.buyOutpost(state, o.id));
   const upgrade = () => !args.includes('--no-up') && Object.keys(state.towers).some(id => B.upgradeTower(state, id));
-  const bars = MAP.barricades.map(b => b.id), types = args.includes('--no-tar') ? ['zap', 'mortar'] : ['zap', 'mortar', 'tar'];
+  const types = args.includes('--no-tar') ? ['zap', 'mortar'] : ['zap', 'mortar', 'tar'];
   const hurt = () => state.base.hp / state.base.maxHp;
   const count = () => Object.keys(state.towers).length;
   if (policy.spend === 'random') {
     const offers = [
       () => B.repairBase(state), () => B.upgradeBaseHp(state), () => B.upgradePulse(state),
-      () => tower(pick(types)), () => bar(pick(bars)), upgrade,
+      () => tower(pick(types)), () => B.buyOutpost(state, pick(MAP.outposts).id), upgrade,
     ];
     for (let n = 0; n < 30; n++) pick(offers)();
     return;
   }
   if (hurt() < (policy.spend === 'smart' ? 0.6 : 0.4)) while (hurt() < 0.75 && B.repairBase(state));
   if (policy.spend === 'smart') {
-    // towers first, upgrading as it goes; barricades and the Pulse with what is left
+    // towers first, upgrading as it goes; outposts and the Pulse with what is left
     const order = ['zap', 'zap', 'mortar', 'tar', 'mortar', 'zap', 'mortar', 'zap'];
     const want = () => { const t = order[count()] ?? 'zap'; return types.includes(t) && B.towerTypes(state).includes(t) ? t : 'zap'; };
+    if (count() >= 2) rebuild();
     for (let n = 0; n < 20; n++) {
       if (count() >= 3 && upgrade()) continue;
       if (count() < 8 && tower(want())) continue;
       break;
     }
-    if (count() >= 4) { bars.forEach(bar); B.upgradePulse(state); }
+    if (count() >= 4) B.upgradePulse(state);
   } else {
     if (count() < 2) tower(pick(['zap', 'mortar']));
     for (let n = 0; n < 2 && count() >= 1; n++) {
       const r = rng();
-      if (r < 0.2) B.upgradePulse(state); else if (r < 0.55) tower(pick(types)); else if (r < 0.75) upgrade(); else bar(pick(bars));
+      if (r < 0.2) B.upgradePulse(state); else if (r < 0.55) tower(pick(types)); else if (r < 0.75) upgrade(); else rebuild();
     }
   }
 }
@@ -170,9 +173,9 @@ function decide(state, policy, memory, rng) {
     let coin = null, near = policy.goldReach;
     for (const d of state.drops) {
       const gap = dist(h, d);
-      if (gap < near && gap / speed < d.t) { near = gap; coin = d; }
+      if (state.sweepT ? gap / speed < state.sweepT : gap < near) { if (!coin || gap < dist(h, coin)) { near = gap; coin = d; } }
     }
-    if (coin && (best > 1 || near < 90)) dir = toward(coin);
+    if (coin && (state.sweepT || best > 1 || near < 90)) dir = toward(coin);
     else if (post) dir = toward(post, owned(state, 'courier') ? COURIER[1].radius * 0.8 : 130);
     else if (threat && !policy.post) dir = toward(threat, owned(state, 'frost') ? FROST[owned(state, 'frost')].radius * 0.8 : BLASTER.range * 0.75);
     else dir = toward(MAP.heroSpawn, 20);
@@ -194,6 +197,7 @@ export function playRun(policy, seed, favour = [], free = []) {
     let input = { x: 0, y: 0 }, wait = 0, t = 0;
     while (state.phase === 'combat') {
       if ((wait -= DT) <= 0) { input = decide(state, policy, memory, rng); wait = policy.react; }
+      if (policy.idle && state.round > 1) state.hero.koT = 1e6;
       tick(state, input, DT);
       input.dash = false;
       state.events.length = 0;

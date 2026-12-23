@@ -5,10 +5,10 @@ export const UNLOCKS = {
   goldSpending: 2,
   towerPads: 2,       // the two pads by the Base
   zapTower: 2,
-  lanePads: 3,        // pads out along the lanes
+  lanePads: 2,        // pads out along the lanes
+  outposts: 2,        // one per lane: holds enemies and pays Gold
   mortarTower: 3,
   baseUpgrades: 3,    // repair, max HP, Defensive Pulse
-  barricades: 3,
   towerUpgrades: 3,
   tarTower: 4,
   wallBreakers: 4,

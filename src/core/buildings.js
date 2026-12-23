@@ -1,8 +1,8 @@
 // Unlock gating, plus every Gold purchase and its validation. UI only calls these.
-import { UNLOCKS } from '../data/unlocks.js?v=my03fgfb';
-import { BASE_HP, BARRICADE, BASE_UNLOCK, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=my03fgfb';
-import { MAP } from '../data/maps.js?v=my03fgfb';
-import { emit } from './events.js?v=my03fgfb';
+import { UNLOCKS } from '../data/unlocks.js?v=my05ez10';
+import { BASE_HP, BASE_UNLOCK, OUTPOST, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=my05ez10';
+import { MAP } from '../data/maps.js?v=my05ez10';
+import { emit } from './events.js?v=my05ez10';
 
 // The one place unlock flags are read. Derived from data + round every time, never stored.
 export const isUnlocked = (key, round) => round >= (UNLOCKS[key] ?? Infinity);
@@ -25,17 +25,16 @@ export const padOpen = (state, pad) => featureOpen(state, pad.unlock);
 // With a pad, only what that pad can take.
 export const towerTypes = (state, pad) => Object.keys(TOWERS).filter(type =>
   featureOpen(state, TOWERS[type].unlock) && !(pad?.join && !TOWERS[type].joinOk));
-export const barricadesOpen = state => featureOpen(state, BARRICADE.unlock);
+export const outpostsOpen = state => featureOpen(state, OUTPOST.unlock);
 
-// Buys an empty spot, or repairs a damaged barricade (priced by what is missing).
-export function barricadeOffer(state, id) {
-  const b = state.barricades[id], missing = b ? 1 - b.hp / BARRICADE.hp : 0;
-  const cost = !MAP.barricades.some(s => s.id === id) ? null : !b ? BARRICADE.cost : missing > 0 ? Math.ceil(BARRICADE.repair * missing) : null;
-  return offer(state, cost, barricadesOpen(state));
+// Rebuilds a fallen outpost. A standing one needs nothing.
+export function outpostOffer(state, id) {
+  const cost = MAP.outposts.some(o => o.id === id) && !state.outposts[id] ? OUTPOST.rebuild : null;
+  return offer(state, cost, outpostsOpen(state));
 }
-export function buyBarricade(state, id) {
-  if (!pay(state, barricadeOffer(state, id), 'barricade')) return false;
-  state.barricades[id] = { hp: BARRICADE.hp };
+export function buyOutpost(state, id) {
+  if (!pay(state, outpostOffer(state, id), 'outpost')) return false;
+  state.outposts[id] = { hp: OUTPOST.hp, hitT: 0 };
   return true;
 }
 

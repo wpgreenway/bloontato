@@ -1,7 +1,7 @@
 // Cosmetic particles, floating numbers and shake, built from core events. Capped pools drop the oldest.
-import { BASE, CAPS } from '../data/config.js?v=my03fgfb';
-import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=my03fgfb';
-import { circle, ring as drawRing } from './shapes.js?v=my03fgfb';
+import { BASE, CAPS } from '../data/config.js?v=my05ez10';
+import { BOLT_ART, FONT, FX, GOLD_ART, HERO_ART, ROLE, SHOT_ART, STROKE, TAR, TRACK } from './theme.js?v=my05ez10';
+import { circle, ring as drawRing } from './shapes.js?v=my05ez10';
 
 export function createVfx() {
   const parts = [], nums = [], rings = [], arcs = [];
@@ -38,14 +38,13 @@ export function createVfx() {
     enemy_die: e => { burst(e.x, e.y, ROLE[e.kind].top, e.kind === 'runner' ? 8 : 20, e.kind === 'runner' ? 160 : 220); num(e.x, e.y - 14, `+${e.xp} XP`, FX.xp, 19); },
     gold_pickup: e => { burst(e.x, e.y, GOLD_ART.face, 6); num(e.x, e.y - 10, `+${e.value}`, FX.gold, 27); },
     gold_bank: e => num(e.x, e.y - 36, `+${e.value}g`, FX.gold, 21),
-    gold_despawn: e => { burst(e.x, e.y, FX.smoke, 4, 60); num(e.x, e.y, '✕', FX.lost, 18); },
     hero_hit: e => { burst(e.x, e.y, BOLT_ART.body, 10); num(e.x, e.y - 24, `-${e.amount}`, FX.hurt, 29); shake = 8; },
     hero_ko: e => { burst(e.x, e.y, HERO_ART.cape, 30, 260); num(e.x, e.y - 40, e.xpLost ? `KO! -${e.xpLost} XP` : 'KO!', FX.ko, 34); shake = 14; },
     hero_revive: e => burst(e.x, e.y, HERO_ART.helmet, 24, 220),
     tower_zap: e => push(arcs, CAPS.fx, { points: [{ x: e.x, y: e.y - 24 }, { x: e.tx, y: e.ty }], t: 0.1 }),
     mortar_hit: e => { ring(e.x, e.y, e.radius, FX.blast, 0.3); burst(e.x, e.y, FX.spark, 10, 200); },
-    barricade_hit: e => burst(e.x, e.y, FX.splinter, 4, 100),
-    barricade_down: e => { burst(e.x, e.y, FX.splinter, 24, 240); num(e.x, e.y - 20, 'BARRICADE DOWN', FX.wall, 27); shake = Math.max(shake, 8); },
+    outpost_hit: e => burst(e.x, e.y, FX.splinter, 4, 100),
+    outpost_down: e => { burst(e.x, e.y, FX.splinter, 24, 240); num(e.x, e.y - 20, 'OUTPOST LOST', FX.wall, 27); shake = Math.max(shake, 8); },
     tar_fire: e => burst(e.x, e.y, FX.smoke, 4, 70),
     tar_hit: e => burst(e.x, e.y, TAR.body, 10, 150),
     pulse: e => { ring(e.x, e.y, e.radius, FX.pulse, 0.45); shake = Math.max(shake, 4); },

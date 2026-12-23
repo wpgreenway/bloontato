@@ -1,17 +1,19 @@
-import { BOLT, GOLD } from '../data/config.js?v=my03fgfb';
-import { BLASTER, COURIER, OVERCHARGE } from '../data/powers.js?v=my03fgfb';
-import { owned, pickupRadius } from '../core/items.js?v=my03fgfb';
-import { isBlinking } from '../core/pickups.js?v=my03fgfb';
-import { createViewport } from './viewport.js?v=my03fgfb';
-import { createDefenseArt, drawShells } from './defenses.js?v=my03fgfb';
-import { drawIndicators } from './indicators.js?v=my03fgfb';
-import { createTerrain } from './terrain.js?v=my03fgfb';
-import { drawBase } from './base.js?v=my03fgfb';
-import { drawEnemy } from './enemies.js?v=my03fgfb';
-import { createHeroArt } from './hero.js?v=my03fgfb';
-import { drawBolt, drawDrop, drawShot } from './items.js?v=my03fgfb';
-import { circle, ring } from './shapes.js?v=my03fgfb';
-import { WATER } from './theme.js?v=my03fgfb';
+import { BOLT, GOLD } from '../data/config.js?v=my05ez10';
+import { BLASTER, COURIER, OVERCHARGE } from '../data/powers.js?v=my05ez10';
+import { owned, pickupRadius } from '../core/items.js?v=my05ez10';
+import { sweepBlink } from '../core/pickups.js?v=my05ez10';
+import { createViewport } from './viewport.js?v=my05ez10';
+import { drawPreview } from './outposts.js?v=my05ez10';
+import { outpostsOpen } from '../core/buildings.js?v=my05ez10';
+import { createDefenseArt, drawShells } from './defenses.js?v=my05ez10';
+import { drawIndicators } from './indicators.js?v=my05ez10';
+import { createTerrain } from './terrain.js?v=my05ez10';
+import { drawBase } from './base.js?v=my05ez10';
+import { drawEnemy } from './enemies.js?v=my05ez10';
+import { createHeroArt } from './hero.js?v=my05ez10';
+import { drawBolt, drawDrop, drawShot } from './items.js?v=my05ez10';
+import { circle, ring } from './shapes.js?v=my05ez10';
+import { WATER } from './theme.js?v=my05ez10';
 
 export function createScene(canvas, input, vfx) {
   const ctx = canvas.getContext('2d');
@@ -46,13 +48,15 @@ export function createScene(canvas, input, vfx) {
       drawDefenses(ctx, state, build, t);
       drawBase(ctx, state.base, t);
       for (const e of state.enemies) drawEnemy(ctx, e, state.base, t);
-      for (const d of state.drops) drawDrop(ctx, d, GOLD.r, isBlinking(d), t);  // above enemies: gold must stay visible
+      const blink = sweepBlink(state);
+      for (const d of state.drops) drawDrop(ctx, d, GOLD.r, blink, t);  // above enemies: gold must stay visible
       for (const s of state.shots) drawShot(ctx, s);
       const grab = owned(state, 'prospector') ? pickupRadius(state) + GOLD.r : 0;
       if (!build) drawHero(ctx, state.hero, t, BLASTER.range, grab, OVERCHARGE[owned(state, 'overcharge')]?.radius);
       for (const b of state.bolts) drawBolt(ctx, b, BOLT.drawR);  // bolts on top: they must stay readable
       drawShells(ctx, state);
       vfx.draw(ctx);
+      if (build && outpostsOpen(state)) drawPreview(ctx, state);
       ctx.restore();
       if (state.phase === 'combat') { drawIndicators(ctx, view, state, t); stick(); }
     },

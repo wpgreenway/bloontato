@@ -1,13 +1,14 @@
 // Gold coins and projectiles: the things that must read instantly on both stone and grass.
-import { BOLT, GOLD } from '../data/config.js?v=my03fgfb';
-import { BOLT_ART, DEPTH, GOLD_ART, SHADOW, SHOT_ART, TRACK } from './theme.js?v=my03fgfb';
-import { circle, ellipse, glow, line, TAU } from './shapes.js?v=my03fgfb';
+import { BOLT } from '../data/config.js?v=my05ez10';
+import { BOLT_ART, DEPTH, GOLD_ART, SHADOW, SHOT_ART, TRACK } from './theme.js?v=my05ez10';
+import { circle, ellipse, glow, line, TAU } from './shapes.js?v=my05ez10';
 
-export function drawDrop(ctx, d, r, blinking, t) {
+// `blink` is null, or the share of the last-chance countdown left.
+export function drawDrop(ctx, d, r, blink, t) {
   ellipse(ctx, d.x + 4, d.y + 7, r, r * 0.6, SHADOW.fill);
-  if (blinking) {  // countdown arc over a dark track
+  if (blink !== null) {  // countdown arc over a dark track
     ctx.lineCap = 'round';
-    for (const [w, c, k] of [[6.5, TRACK, 1], [3.5, GOLD_ART.warn, Math.max(0, d.t / GOLD.blink)]]) {
+    for (const [w, c, k] of [[6.5, TRACK, 1], [3.5, GOLD_ART.warn, Math.max(0, blink)]]) {
       ctx.lineWidth = w; ctx.strokeStyle = c;
       ctx.beginPath(); ctx.arc(d.x, d.y, r + 7, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
     }

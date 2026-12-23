@@ -1,8 +1,8 @@
 // The hero store: what a break offers, buying and rerolling. UI only calls these.
-import { ITEMS, STORE } from '../data/shop.js?v=my03fgfb';
-import { isUnlocked } from './buildings.js?v=my03fgfb';
-import { emit } from './events.js?v=my03fgfb';
-import { maxHp, owned } from './items.js?v=my03fgfb';
+import { ITEMS, STORE } from '../data/shop.js?v=my05ez10';
+import { isUnlocked } from './buildings.js?v=my05ez10';
+import { emit } from './events.js?v=my05ez10';
+import { maxHp, owned } from './items.js?v=my05ez10';
 
 export const itemDef = id => ITEMS.find(i => i.id === id);
 

@@ -41,7 +41,7 @@ export const ICONS = {
   zap: svg(path('M7 22l2-10h6l2 10z') + '<circle cx="12" cy="7" r="4.500"/>' + line('M3 4l2.500 2M21 4l-2.500 2', 2)),
   mortar: svg(path('M9 13l5.500-9 5 3-5.500 9z') + '<circle cx="10" cy="16" r="4.500"/>' + path('M3 20h15v2.500H3z', soft)),
   upgrade: svg(line('M5 11l7-7 7 7M5 19l7-7 7 7', 3)),
-  barricade: svg(path('M4 21V8l2.500-4L9 8v13zM15 21V8l2.500-4L20 8v13z') + path('M2 11h20v3.500H2z', soft)),
+  outpost: svg(path('M5 21V10h14v11h-4.500v-5h-5v5z') + path('M2.500 10 12 3l9.500 7z', soft)),
   repair: svg(path('M4 5h10l3 2.500V11H4z') + line('M10 11v10', 3.6)),
   maxhp: svg(path(HEART) + line('M12 8.500v6M9 11.500h6', 2.2).replace('currentColor', 'var(--ink)')),
   pulse: svg('<circle cx="12" cy="12" r="3.500"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/>' +

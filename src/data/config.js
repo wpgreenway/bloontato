@@ -1,4 +1,4 @@
-import { MAP } from './maps.js?v=my03fgfb';
+import { MAP } from './maps.js?v=my05ez10';
 
 // Core balance values (logical px, seconds). Tune here, not in logic or render code.
 export const ARENA = MAP.size;          // the whole map
@@ -17,7 +17,8 @@ export const HERO = {
 
 export const KO = { time: 7, reviveHpFrac: 0.5, invuln: 1.5, xpLossFrac: 0.3 };
 
-export const GOLD = { r: 10, life: 5.5, blink: 2, scatter: 16 };
+// Coins stay until `sweep` seconds after the last enemy dies; they blink for the last `blink` of those.
+export const GOLD = { r: 10, sweep: 6, blink: 2, scatter: 16 };
 
 export const BOLT = { r: 9, drawR: 12, life: 5 };  // drawn larger than it hits, for phone readability
 

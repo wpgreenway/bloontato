@@ -1,7 +1,9 @@
 // Screen-space edge arrows for off-screen enemies and the Base.
-import { enemyShape } from './enemies.js?v=my03fgfb';
-import { circle, ngon, roundPoly, solid } from './shapes.js?v=my03fgfb';
-import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=my03fgfb';
+import { OUTPOST } from '../data/defenses.js?v=my05ez10';
+import { SPOTS, standing } from '../core/outposts.js?v=my05ez10';
+import { enemyShape } from './enemies.js?v=my05ez10';
+import { circle, ngon, roundPoly, solid } from './shapes.js?v=my05ez10';
+import { CREAM, FONT, INK, KEEP, ROLE, TRACK } from './theme.js?v=my05ez10';
 
 const HUD_H = 84;
 const THREAT = ['crusher', 'breaker', 'shooter', 'runner'];  // most dangerous first
@@ -62,6 +64,16 @@ export function drawIndicators(ctx, view, state, t) {
     g.x += s[0]; g.y += s[1]; g.n++; g.types.add(e.type);
   }
   for (const key in sides) marker(key, sides[key]);
+
+  // an outpost under attack off screen: fly there
+  for (const s of SPOTS) {
+    if (!standing(state, s.id) || state.outposts[s.id].hitT <= 0 || !offscreen(toScreen(s), OUTPOST.r * view.scale)) continue;
+    const p = edge(toScreen(s)), x = p.x - Math.cos(p.a) * 62, y = p.y - Math.sin(p.a) * 62;
+    const lit = Math.floor(t * 8) % 2 === 0;
+    circle(ctx, x, y, 17, lit ? ROLE.runner.top : TRACK, CREAM, 3);
+    solid(ctx, roundPoly([[x, y - 10], [x + 9, y - 1], [x + 6, y - 1], [x + 6, y + 8], [x - 6, y + 8], [x - 6, y - 1], [x - 9, y - 1]], 1), CREAM, CREAM, 0);
+    arrow({ x: x + Math.cos(p.a) * 26, y: y + Math.sin(p.a) * 26, a: p.a }, ROLE.runner.top, 9);
+  }
 
   const bs = toScreen(state.base);
   if (offscreen(bs, state.base.r * view.scale)) {

@@ -1,12 +1,13 @@
-import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=my03fgfb';
-import { ENEMIES } from '../data/enemies.js?v=my03fgfb';
-import { damageBarricade } from './barricades.js?v=my03fgfb';
-import { emit } from './events.js?v=my03fgfb';
-import { koTime } from './items.js?v=my03fgfb';
-import { explodeEmber } from './powers.js?v=my03fgfb';
-import { dist, moveProjectile } from './movement.js?v=my03fgfb';
-import { hurtEnemy } from './pickups.js?v=my03fgfb';
-import { loseXpOnKo } from './progression.js?v=my03fgfb';
+import { BASE, BOLT, CAPS, HERO, KO } from '../data/config.js?v=my05ez10';
+import { OUTPOST } from '../data/defenses.js?v=my05ez10';
+import { ENEMIES } from '../data/enemies.js?v=my05ez10';
+import { damageOutpost, spot, standing } from './outposts.js?v=my05ez10';
+import { emit } from './events.js?v=my05ez10';
+import { koTime } from './items.js?v=my05ez10';
+import { explodeEmber } from './powers.js?v=my05ez10';
+import { dist, moveProjectile } from './movement.js?v=my05ez10';
+import { hurtEnemy } from './pickups.js?v=my05ez10';
+import { loseXpOnKo } from './progression.js?v=my05ez10';
 
 export const heroTargetable = state => state.hero.koT <= 0;
 
@@ -100,9 +101,9 @@ export function tickShots(state, dt) {
   }
 }
 
-function fireBolt(state, e, target, aimedAt, damage, speed) {
+function fireBolt(state, e, target, aimedAt, damage, speed, post) {
   if (state.bolts.length >= CAPS.bolts) return false;
-  state.bolts.push({ ...aim(e, target, speed), life: BOLT.life, aimedAt, damage });
+  state.bolts.push({ ...aim(e, target, speed), life: BOLT.life, aimedAt, damage, post });
   emit(state, 'bolt_fire', { x: e.x, y: e.y });
   return true;
 }
@@ -110,6 +111,7 @@ function fireBolt(state, e, target, aimedAt, damage, speed) {
 export function tickEnemyAttacks(state, dt) {
   const { base, hero } = state;
   base.hitT = Math.max(0, base.hitT - dt);
+  for (const id in state.outposts) state.outposts[id].hitT = Math.max(0, state.outposts[id].hitT - dt);
   for (const e of state.enemies) {
     const def = ENEMIES[e.type];
     e.flashT = Math.max(0, e.flashT - dt);
@@ -120,12 +122,14 @@ export function tickEnemyAttacks(state, dt) {
       let fired = false;
       if (heroTargetable(state) && dist(e, hero) <= r.range)
         fired = fireBolt(state, e, hero, 'hero', r.heroDamage, r.boltSpeed);
+      else if (e.post && standing(state, e.post))
+        fired = fireBolt(state, e, spot(e.post), 'post', r.baseDamage, r.boltSpeed, e.post);
       else if (dist(e, base) <= r.range)
         fired = fireBolt(state, e, base, 'base', r.baseDamage, r.boltSpeed);
       if (fired) e.cooldown = def.interval;
-    } else if (e.chewing && e.cooldown <= 0) {
-      emit(state, 'barricade_hit', { x: e.x, y: e.y });
-      damageBarricade(state, e.chewing, def.bite);
+    } else if (e.post) {
+      if (!e.attacking || e.cooldown > 0 || !standing(state, e.post)) continue;
+      damageOutpost(state, e.post, def.postDamage ?? def.damage);
       e.cooldown = def.interval;
     } else if (e.attacking && e.cooldown <= 0) {
       damageBase(state, def.damage, e.x, e.y);
@@ -143,6 +147,9 @@ export function tickBolts(state, dt) {
     if (b.aimedAt === 'base' && dist(b, base) <= base.r) {
       state.bolts.splice(i, 1);
       damageBase(state, b.damage, b.x, b.y);
+    } else if (b.aimedAt === 'post' && dist(b, spot(b.post)) <= OUTPOST.r) {
+      state.bolts.splice(i, 1);
+      damageOutpost(state, b.post, b.damage);
     } else if (b.aimedAt === 'hero' && heroTargetable(state) && hero.invulnT <= 0 && dist(b, hero) <= HERO.hurtR + BOLT.r) {
       state.bolts.splice(i, 1);
       damageHero(state, b.damage);

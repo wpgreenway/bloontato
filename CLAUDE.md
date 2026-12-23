@@ -25,14 +25,15 @@ src/
     spawner.js         # Multi-direction/edge schedules, enemy pacing
     movement.js        # Hero flight bounds, lane walking, spacing, attack places, projectile travel
     lanes.js           # Lane geometry and the walkable() test
-    barricades.js      # Barricade wear and breaking; every ground slow
+    outposts.js        # Outposts: holding enemies, damage, round-end pay
+    slows.js           # Every ground slow and the tar damage bonus
     combat.js          # Range-limited auto-aim/fire, enemy bolts and attacks, KO penalty
     powers.js          # Hero weapons; chill, burn and mark timers
     store.js           # Hero store: offers, reroll, buying
     items.js           # Stats that owned items add up to
     defenses.js        # Towers, lobbed shells, tar puddles, Base pulse
-    pickups.js         # Gold drops, despawn timer/blink flag, pickup radius, XP auto-award
-    buildings.js       # Unlock gating and every Gold purchase (towers, barricades, Base)
+    pickups.js         # Gold drops, end-of-round blink, pickup radius, XP auto-award
+    buildings.js       # Unlock gating and every Gold purchase (towers, outposts, Base)
     progression.js     # Unspent XP and Gold, KO loss
     events.js          # emit() into the capped frame-event list
     rng.js             # Seeded RNG (no Math.random inside core logic)
@@ -52,15 +53,15 @@ Split a module before it passes the line target.
 - Events are for presentation only. The list is capped, so game logic and HUD values read **state**, never events.
 - Render and UI read state; they change it only through core functions.
 
-### Lanes, barricades and slows
+### Lanes, outposts and slows
 - Ground enemies never leave their lane or the court round the Base. Anything that moves them (walking, spacing, knockback) respects the `walkable()` test in `lanes.js`.
-- There are no walls and no line-of-sight blocking. Hero attacks, tower shots and enemy bolts all pass over barricades.
-- Barricades slow ground enemies without stopping them; only Wall-Breakers stop to break them.
-- Movement slows (barricade, tar, Frost Ring) never stack: `slowFactor()` in `barricades.js` takes the strongest.
+- There are no walls and no line-of-sight blocking. Hero attacks, tower shots and enemy bolts all pass over outposts.
+- A standing outpost stops every ground enemy in its lane until it falls; engagement is sticky, so crowding can't push one past.
+- Movement slows (tar, Frost Ring) never stack: `slowFactor()` in `slows.js` takes the strongest.
 - A slowed enemy must still get through: check any new slow or lane bend with slow walkers.
 
 ### Data-driven gating
-- Unlocks (hero store, Gold spending, pads, barricades, tower types, enemy types) come from flags in `src/data/`, read through one helper in `buildings.js`.
+- Unlocks (hero store, Gold spending, pads, outposts, tower types, enemy types) come from flags in `src/data/`, read through one helper in `buildings.js`.
 - No `if (round === N)` checks in core, render, or UI.
 - Derive unlocks from data + current round; do not store copies that Restart or Skip Round can leave stale.
 
@@ -91,7 +92,7 @@ Split a module before it passes the line target.
 
 At the end of every phase:
 1. `node --check` on all added/modified `.js` / `.mjs` files.
-2. If `src/core/` or `src/data/` changed, run a headless Node script ticking the simulation: spawns, auto-fire damage, pickups/despawn, KO penalty, purchases, gating, round clear, restart, zero `NaN`. Also: in every lane, with barricades built and with slows applied (lone walkers and crowds), no enemy gets stuck or leaves its lane. Delete scratch scripts unless asked to keep them.
+2. If `src/core/` or `src/data/` changed, run a headless Node script ticking the simulation: spawns, auto-fire damage, pickups/despawn, KO penalty, purchases, gating, round clear, restart, zero `NaN`. Also: in every lane, with outposts standing and fallen and with slows applied (lone walkers and crowds), no enemy gets stuck or leaves its lane. Delete scratch scripts unless asked to keep them.
 3. Confirm `src/core/` has no DOM/Canvas/Audio references and no imports from `render/`, `audio/`, `ui/`, `input/`.
 4. Update `MILESTONES.md`: check off items; add a Planned vs. Actual entry.
 5. State what to tap-test on a real iPhone/iPad.

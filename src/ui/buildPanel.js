@@ -1,10 +1,10 @@
 // The Base tab of the between-round shop: a see-through map view (tap tower pads, drag to scroll)
 // and a small dock of Gold purchases for whatever is selected. All validation is in core/buildings.js.
-import { BARRICADE, BASE_HP, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=my03fgfb';
-import { MAP } from '../data/maps.js?v=my03fgfb';
-import { barricadeOffer, barricadesOpen, baseUpgradesOpen, buildTower, buyBarricade, maxHpOffer, padOpen, pulseOffer, repairBase, repairOffer, towerOffer, towerTypes, upgradable, upgradeBaseHp, upgradeOffer, upgradePulse, upgradesOpen, upgradeTower } from '../core/buildings.js?v=my03fgfb';
+import { BASE_HP, OUTPOST, PULSE, REPAIR, TOWERS } from '../data/defenses.js?v=my05ez10';
+import { MAP } from '../data/maps.js?v=my05ez10';
+import { baseUpgradesOpen, buildTower, buyOutpost, maxHpOffer, padOpen, outpostOffer, outpostsOpen, pulseOffer, repairBase, repairOffer, towerOffer, towerTypes, upgradable, upgradeBaseHp, upgradeOffer, upgradePulse, upgradesOpen, upgradeTower } from '../core/buildings.js?v=my05ez10';
 
-import { ICONS } from './icons.js?v=my03fgfb';
+import { ICONS } from './icons.js?v=my05ez10';
 const DRAG_PX = 10, TAP_PX = 34;
 
 // Card descriptions for the current selection.
@@ -22,15 +22,15 @@ function cardsFor(s, sel) {
     return { title: 'Empty tower pad', cards: towerTypes(s, pad).map(type =>
       ({ icon: type, name: TOWERS[type].name, text: TOWERS[type].text, offer: towerOffer(s, sel.id, type), buy: () => buildTower(s, sel.id, type) })) };
   }
-  if (sel?.kind === 'bar') {
-    const b = s.barricades[sel.id], offer = barricadeOffer(s, sel.id);
-    return { title: b ? `Barricade ${Math.ceil(b.hp)}/${BARRICADE.hp}` : 'Barricade spot', cards: [b
-      ? { icon: 'repair', name: 'Repair', text: 'Restore the barricade', offer, label: offer.done ? 'FULL' : null, buy: () => buyBarricade(s, sel.id) }
-      : { icon: 'barricade', name: 'Barricade', text: 'Slows the lane, can break', offer, buy: () => buyBarricade(s, sel.id) }] };
+  if (sel?.kind === 'post') {
+    const up = !!s.outposts[sel.id], offer = outpostOffer(s, sel.id);
+    return { title: up ? 'Outpost' : 'Fallen outpost', cards: [
+      { icon: 'outpost', name: up ? 'Outpost' : 'Rebuild', text: `Holds the lane · pays ${OUTPOST.income}g`, offer, label: up ? 'STANDING' : null, done: up, buy: () => buyOutpost(s, sel.id) }] };
   }
-  if (!baseUpgradesOpen(s)) return { title: 'Tap a pad by the Base', cards: [] };
+  const paid = s.income ? `Outposts paid ${s.income}g · ` : '';
+  if (!baseUpgradesOpen(s)) return { title: `${paid}Tap a pad or outpost`, cards: [] };
   const pulse = PULSE.ranks[s.pulseRank + 1];
-  return { title: 'Base · tap a pad, drag to look', cards: [
+  return { title: `${paid || 'Base · '}tap a pad, drag to look`, cards: [
     { icon: 'repair', name: 'Repair', text: `+${REPAIR.amount} Base HP`, offer: repairOffer(s), label: s.base.hp >= s.base.maxHp ? 'FULL' : null, buy: () => repairBase(s) },
     { icon: 'maxhp', name: 'Max HP', text: `Base HP +${BASE_HP.bonus}`, offer: maxHpOffer(s), buy: () => upgradeBaseHp(s) },
     { icon: 'pulse', name: s.pulseRank ? 'Pulse II' : 'Pulse', text: pulse ? 'Base pushes foes back' : 'Fully upgraded', offer: pulseOffer(s), buy: () => upgradePulse(s) },
@@ -67,7 +67,7 @@ export function createBuildPanel(root, { getState, toWorld, armed }) {
       if (d < bd) { bd = d; best = { kind, id }; }
     };
     for (const p of MAP.pads) if (s.towers[p.id] || padOpen(s, p)) consider('pad', p.id, p);
-    for (const b of MAP.barricades) if (s.barricades[b.id] || barricadesOpen(s)) consider('bar', b.id, b);
+    if (outpostsOpen(s)) for (const o of MAP.outposts) consider('post', o.id, o);
     return bd <= Math.max(TAP_PX, 36 * w.scale) ? best : null;
   }
 

@@ -103,12 +103,12 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 **Playtest gate:** Do runs build differently? Is each store a real choice?
 
 ### V2 Phase 5: Outposts, coins and lane preview
-**Status:** Not started
-- [ ] One outpost per lane that holds enemies, pays Gold if it survives and can be rebuilt (position, HP, income and price agreed first).
-- [ ] Remove barricades; Wall-Breakers target outposts. Update `CLAUDE.md` §2 and §6.
-- [ ] Coins stay until a short countdown after the last enemy dies.
-- [ ] Lane preview between rounds.
-- [ ] Soak player: towers alone against towers plus hero.
+**Status:** Built 2026-12-23; awaiting playtest
+- [x] One outpost per lane that holds enemies, pays Gold if it survives and can be rebuilt (position, HP, income and price agreed first).
+- [x] Remove barricades; Wall-Breakers target outposts. Update `CLAUDE.md` §2 and §6.
+- [x] Coins stay until a short countdown after the last enemy dies.
+- [x] Lane preview between rounds.
+- [x] Soak player: towers alone against towers plus hero.
 
 **Playtest gate:** Is leaving the Base worth it and fun? Is choosing what to defend or rebuild a real decision?
 
@@ -277,6 +277,15 @@ Direction and first map: `DESIGN.md` §10. Same rule as before: **one phase per 
 - **2026-12-23 / Outposts and hero support planning:**
   - *Actual:* Docs only. Recorded the direction in DESIGN.md §10; added V2 Phases 5-6 and moved the 10-round run and UI QA to Phases 7-8.
   - *Files touched:* DESIGN.md, MILESTONES.md.
+
+- **2026-12-23 / V2 Phase 5:**
+  - *Planned:* Outposts replacing barricades, coins kept until a countdown, lane preview, towers-only soak player.
+  - *Actual:* Done. New `core/outposts.js` and `core/slows.js`; `render/outposts.js`. The preview is exact: each round's arrivals now come from their own seeded stream. Off-screen marker for an outpost under attack. Build view zoomed out so all three lanes show.
+  - *Chosen values:* Outpost 200 HP, 12 Gold a round, 15 to rebuild, restored free if it survives. Outposts and lane pads unlock before Round 2 (lane pads were Round 3). Countdown 6s. Wall-Breakers do 20 per hit.
+  - *Soak (60 seeds, % winning; lazy / casual / careful / camper):* 32 / 50 / 100 / 3 (Phase 4: 7 / 37 / 98 / 43). Towers alone (hero sits out after Round 1) lose in Round 2 every time.
+  - *Known gaps:* Not tuned. The careful player never loses Base HP, so it is still too easy for good play, while towers alone are far weaker than "just short". Not run on real iOS Safari; new marks and sounds not checked on a device.
+  - *Verified:* `node --check`; headless checks (every lane and enemy type, alone and in crowds, with outposts standing and fallen and tar: none off the lane or stuck; pay, restore, rebuild, countdown, preview matches arrivals, restart); no DOM/Canvas/Audio in `core/`; Chromium touch emulation at 844x390, 390x844, no errors.
+  - *Files touched:* `src/{core,data,render,audio,ui}`, tools/soak.mjs, index.html, CLAUDE.md, DESIGN.md, MILESTONES.md.
 
 ## Playtest & Tuning Log
 *(Latest entry is at the end.)*

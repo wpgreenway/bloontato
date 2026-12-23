@@ -1,16 +1,16 @@
 // Built defences in action: Zap Coil, Boom Mortar and Tar Pot (both lobbed) and the Base's Defensive Pulse.
-import { ARENA, CAPS } from '../data/config.js?v=my03fgfb';
-import { ENEMIES } from '../data/enemies.js?v=my03fgfb';
-import { PULSE } from '../data/defenses.js?v=my03fgfb';
-import { COURIER, OVERCHARGE } from '../data/powers.js?v=my03fgfb';
-import { towerSpec } from './buildings.js?v=my03fgfb';
-import { MAP } from '../data/maps.js?v=my03fgfb';
-import { inCourt, project, walkable } from './lanes.js?v=my03fgfb';
-import { slowFactor } from './barricades.js?v=my03fgfb';
-import { emit } from './events.js?v=my03fgfb';
-import { owned } from './items.js?v=my03fgfb';
-import { dist, clamp } from './movement.js?v=my03fgfb';
-import { hurtEnemy } from './pickups.js?v=my03fgfb';
+import { ARENA, CAPS } from '../data/config.js?v=my05ez10';
+import { ENEMIES } from '../data/enemies.js?v=my05ez10';
+import { PULSE } from '../data/defenses.js?v=my05ez10';
+import { COURIER, OVERCHARGE } from '../data/powers.js?v=my05ez10';
+import { towerSpec } from './buildings.js?v=my05ez10';
+import { MAP } from '../data/maps.js?v=my05ez10';
+import { inCourt, project, walkable } from './lanes.js?v=my05ez10';
+import { slowFactor } from './slows.js?v=my05ez10';
+import { emit } from './events.js?v=my05ez10';
+import { owned } from './items.js?v=my05ez10';
+import { dist, clamp } from './movement.js?v=my05ez10';
+import { hurtEnemy } from './pickups.js?v=my05ez10';
 
 // Closest enemy inside `range` and outside the court, leaving out any in `skip`.
 function nearest(state, from, range, skip) {
@@ -40,7 +40,7 @@ function lob(state, pad, spec, kind, level, skip) {
   const e = (skip && nearest(state, pad, spec.range, skip)) || nearest(state, pad, spec.range);
   if (!e || state.shells.length >= CAPS.shells) return false;
   skip?.add(e);
-  const stopped = e.attacking || e.chewing || (ENEMIES[e.type].ranged && dist(e, state.base) <= e.stand);
+  const stopped = e.attacking || (ENEMIES[e.type].ranged && (e.post || dist(e, state.base) <= e.stand));
   const lead = stopped ? 0 : ENEMIES[e.type].speed * e.pace * slowFactor(state, e) * spec.flight;
   state.shells.push({ kind, level, radius: spec.radius, x0: pad.x, y0: pad.y, x: e.x + e.hx * lead, y: e.y + e.hy * lead, t: 0, dur: spec.flight });
   emit(state, `${kind}_fire`, { x: pad.x, y: pad.y });

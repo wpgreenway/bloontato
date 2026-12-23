@@ -1,11 +1,13 @@
-import { ARENA, CAPS, HERO } from '../data/config.js?v=my03fgfb';
-import { emit } from './events.js?v=my03fgfb';
-import { DASH, DASH_RANKS, TRAIL } from '../data/traits.js?v=my03fgfb';
-import { heroSpeed, owned } from './items.js?v=my03fgfb';
-import { ENEMIES } from '../data/enemies.js?v=my03fgfb';
-import { MAP } from '../data/maps.js?v=my03fgfb';
-import { blocking, slowFactor, wearBarricade } from './barricades.js?v=my03fgfb';
-import { confine, corner, turned, walkable } from './lanes.js?v=my03fgfb';
+import { ARENA, CAPS, HERO } from '../data/config.js?v=my05ez10';
+import { emit } from './events.js?v=my05ez10';
+import { DASH, DASH_RANKS, TRAIL } from '../data/traits.js?v=my05ez10';
+import { heroSpeed, owned } from './items.js?v=my05ez10';
+import { ENEMIES } from '../data/enemies.js?v=my05ez10';
+import { MAP } from '../data/maps.js?v=my05ez10';
+import { OUTPOST } from '../data/defenses.js?v=my05ez10';
+import { holdingPost } from './outposts.js?v=my05ez10';
+import { slowFactor } from './slows.js?v=my05ez10';
+import { confine, corner, turned, walkable } from './lanes.js?v=my05ez10';
 
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -15,7 +17,7 @@ function placeHero(h, x, y) {
   h.y = clamp(y, HERO.margin, ARENA.h - HERO.margin);
 }
 
-// Tar Trail: a slowing puddle under the dashing hero. Slows never stack (barricades.js).
+// Tar Trail: a slowing puddle under the dashing hero. Slows never stack (slows.js).
 function dropTar(state) {
   const spec = TRAIL[owned(state, 'tar')], h = state.hero;
   if (!spec) return;
@@ -64,7 +66,7 @@ const slotAngle = i => Math.PI / 2 + i * Math.PI / (SLOTS - 1);
 function claimSlot(state, e) {
   const load = new Array(SLOTS).fill(0);
   for (const o of state.enemies)
-    if (o !== e && o.slot && !ENEMIES[o.type].ranged) {
+    if (o !== e && o.slot && !o.post && !ENEMIES[o.type].ranged) {
       const spread = o.r > 20 ? 1 : 0;  // big enemies also crowd the neighbouring angles
       for (let k = o.slot.i - spread; k <= o.slot.i + spread; k++) if (k >= 0 && k < SLOTS) load[k]++;
     }
@@ -114,7 +116,7 @@ function separate(state, dt) {
   for (let i = 0; i < list.length; i++)
     for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j], want = (a.r + b.r) * OVERLAP;
-      if (a.slot || b.slot || a.chewing || b.chewing) continue;  // attackers have their own places, and don't block the way in
+      if (a.slot || b.slot) continue;  // attackers have their own places, and don't block the way in
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
       if (d >= want) continue;
       // a slowed body is pushed less too, so a crowd can't hold it back
@@ -130,24 +132,44 @@ function nudge(e, dx, dy) {
   e.x = to.x; e.y = to.y;
 }
 
+// Places on an arc facing up the lane, kept inside its width. Crowded ones stack further back.
+const POST_SLOTS = 5, POST_SPREAD = 0.5;
+function claimPostSlot(state, e) {
+  const load = new Array(POST_SLOTS).fill(0);
+  for (const o of state.enemies) if (o !== e && o.post === e.post && o.slot) load[o.slot.i]++;
+  let best = 0;
+  for (let i = 1; i < POST_SLOTS; i++) if (load[i] < load[best]) best = i;
+  return { i: best, ring: Math.min(load[best], 3) };
+}
+function takePostSlot(e, post, step) {
+  const a = (e.slot.i - (POST_SLOTS - 1) / 2) * POST_SPREAD, far = OUTPOST.r + e.r + e.slot.ring * 24;
+  const max = MAP.laneHalf - e.r, side = clamp(Math.sin(a) * far, -max, max), back = Math.cos(a) * far;
+  const there = stepToward(e, post.x - post.dx * back - post.dy * side, post.y - post.dy * back + post.dx * side, step);
+  confine(e.lane, e);
+  return there;
+}
+
 export function moveEnemies(state, dt) {
   const base = state.base;
   for (const e of state.enemies) {
     const def = ENEMIES[e.type];
     e.slowF = slowFactor(state, e);
     const step = def.speed * e.pace * e.slowF * dt;
-    const x = e.x, y = e.y;
-    e.chewing = blocking(state, e);
-    if (e.chewing) continue;  // stays put and bites (combat.js)
+    const post = holdingPost(state, e);
+    if (post) {
+      if (def.ranged) continue;  // stands and shoots
+      e.slot ||= claimPostSlot(state, e);
+      e.attacking = takePostSlot(e, post, step);
+      continue;
+    }
     if (def.ranged) {
       const gap = dist(e, base) - e.stand;
       if (gap > 0) march(state, e, Math.min(step, gap));
-      wearBarricade(state, e, Math.hypot(e.x - x, e.y - y));
       continue;
     }
     // claimed only once inside the court, so the way to the slot never crosses open ground
     if (!e.slot && dist(e, base) <= MAP.court - e.r) e.slot = claimSlot(state, e);
-    if (!e.slot) { march(state, e, step); wearBarricade(state, e, Math.hypot(e.x - x, e.y - y)); }
+    if (!e.slot) march(state, e, step);
     else e.attacking = takeSlot(state, e, step);
   }
   separate(state, dt);

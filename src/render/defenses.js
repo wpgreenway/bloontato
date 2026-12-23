@@ -1,11 +1,12 @@
-// Tower pads, towers, lobbed shells and the Base pulse (barricades and puddles: barricades.js).
-import { PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=my03fgfb';
-import { MAP } from '../data/maps.js?v=my03fgfb';
-import { barricadesOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=my03fgfb';
-import { owned } from '../core/items.js?v=my03fgfb';
-import { drawBarricades, drawPuddles } from './barricades.js?v=my03fgfb';
-import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=my03fgfb';
-import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my03fgfb';
+// Tower pads, towers, lobbed shells and the Base pulse (outposts and puddles: outposts.js).
+import { OUTPOST, PAD_R, PULSE, TOWERS } from '../data/defenses.js?v=my05ez10';
+import { outpostsLive } from '../core/outposts.js?v=my05ez10';
+import { MAP } from '../data/maps.js?v=my05ez10';
+import { outpostsOpen, padOpen, towerSpec, towerTypes } from '../core/buildings.js?v=my05ez10';
+import { owned } from '../core/items.js?v=my05ez10';
+import { drawOutposts, drawPuddles } from './outposts.js?v=my05ez10';
+import { BARRIER, BUILD, DEPTH, FX, INK, SHADOW, TAR, TOWER } from './theme.js?v=my05ez10';
+import { castShadow, circle, ellipse, glow, line, local, ring, rimLight, roundPoly, solid, TAU } from './shapes.js?v=my05ez10';
 
 function emptyPad(ctx, p) {
   circle(ctx, p.x, p.y, PAD_R, BUILD.socket);
@@ -111,9 +112,9 @@ export function createDefenseArt() {
   }
 
   function selection(ctx, state, sel) {
-    if (sel.kind === 'bar') {
-      const b = MAP.barricades.find(s => s.id === sel.id);
-      return ring(ctx, b.x, b.y, MAP.laneHalf + 8, BUILD.select, 4);
+    if (sel.kind === 'post') {
+      const o = MAP.outposts.find(p => p.id === sel.id);
+      return ring(ctx, o.x, o.y, OUTPOST.r + 16, BUILD.select, 4);
     }
     const pad = MAP.pads.find(p => p.id === sel.id);
     ring(ctx, pad.x, pad.y, PAD_R + 9, BUILD.select, 4);
@@ -124,7 +125,7 @@ export function createDefenseArt() {
 
   return function drawDefenses(ctx, state, build, t) {
     drawPuddles(ctx, state);
-    drawBarricades(ctx, state, !!build && barricadesOpen(state));
+    if (outpostsLive(state.round) || (build && outpostsOpen(state))) drawOutposts(ctx, state, state.round, !!build);
     for (const p of MAP.pads) {
       const tw = state.towers[p.id];
       if (tw) {

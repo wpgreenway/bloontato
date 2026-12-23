@@ -158,7 +158,7 @@ Why: in the fixed shop the best buys were obvious. Each run should build differe
 | Economy | Prospector | 45 | 2 | Wider grab; collected coins worth 50 / 100% more (not tower kills) |
 | Economy | Field Medic | 25 | 3 | Every 5 coins collected repairs the Base 5 / 10 / 15 HP |
 
-**Outposts and hero support (agreed 2026-12-23, not built; replaces barricades, and the Gold despawn in §4)**
+**Outposts and hero support (agreed 2026-12-23; outposts, coins and preview built, the rest not; replaces barricades, and the Gold despawn in §4)**
 
 Why: the lanes meet at the Base, so staying home is the best play, and each round asks the same question.
 
@@ -170,7 +170,9 @@ Why: the lanes meet at the Base, so staying home is the best play, and each roun
 - **Hero tuned for support:** the Blaster finishes off leaks but cannot hold a lane alone, store weapons lean toward control, and Courier no longer rewards camping a tower cluster **(default)**.
 - **Mid-round events (later phase, default):** towers answer what the preview shows, the hero answers what it doesn't. Each event gives a few seconds' warning and can be handled by flying there, whatever was built. Candidates: a flank party entering behind an outpost, a sapper heading for a tower, a fleeing Gold carrier, a surge in one lane.
 
-Still open: the outpost's position, HP, income and rebuild price; whether outposts later come in types (mine, beacon, barracks).
+Starting values, for playtest (`data/defenses.js`, `unlocks.js`): outposts stand from Round 2, along with the lane tower spots; 200 HP, restored if they survive; each pays 12 Gold at round end and costs 15 to rebuild; Wall-Breakers hit them hardest.
+
+Still open: whether these values are right and whether outposts later come in types (mine, beacon, barracks).
 
 **Ideas, not decided:** damaging the ground (holes) or other debuffs on ground enemies; mud or spikes; a castle theme in place of the superhero one; flying enemies that ignore ground traps.
 

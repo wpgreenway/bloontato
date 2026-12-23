@@ -1,14 +1,15 @@
-import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=my03fgfb';
-import { MARK } from '../data/powers.js?v=my03fgfb';
-import { MEDIC } from '../data/traits.js?v=my03fgfb';
-import { mod, owned, pickupRadius, towerDamageMul } from './items.js?v=my03fgfb';
-import { ENEMIES } from '../data/enemies.js?v=my03fgfb';
-import { tarAmp } from './barricades.js?v=my03fgfb';
-import { emit } from './events.js?v=my03fgfb';
-import { addGold, addXp } from './progression.js?v=my03fgfb';
-import { clamp, dist } from './movement.js?v=my03fgfb';
+import { ARENA, CAPS, GOLD, HERO } from '../data/config.js?v=my05ez10';
+import { MARK } from '../data/powers.js?v=my05ez10';
+import { MEDIC } from '../data/traits.js?v=my05ez10';
+import { mod, owned, pickupRadius, towerDamageMul } from './items.js?v=my05ez10';
+import { ENEMIES } from '../data/enemies.js?v=my05ez10';
+import { tarAmp } from './slows.js?v=my05ez10';
+import { emit } from './events.js?v=my05ez10';
+import { addGold, addXp } from './progression.js?v=my05ez10';
+import { clamp, dist } from './movement.js?v=my05ez10';
 
-export const isBlinking = drop => drop.t <= GOLD.blink;
+// Share of the blink time left for every coin, or null while they are safe.
+export const sweepBlink = state => state.sweepT > 0 && state.sweepT <= GOLD.blink ? state.sweepT / GOLD.blink : null;
 
 export function dropGold(state, x, y, value) {
   // keep every drop somewhere the hero can reach
@@ -17,10 +18,9 @@ export function dropGold(state, x, y, value) {
     let best = state.drops[0];
     for (const d of state.drops) if (Math.hypot(d.x - px, d.y - py) < Math.hypot(best.x - px, best.y - py)) best = d;
     best.value += value;
-    best.t = GOLD.life;
     return;
   }
-  state.drops.push({ x: px, y: py, value, t: GOLD.life });
+  state.drops.push({ x: px, y: py, value });
 }
 
 // Single exit for every enemy death. A tower kill banks its Gold at once: it is too far out to fetch.
@@ -68,19 +68,13 @@ function collect(state, d) {
   emit(state, 'base_heal', { amount });
 }
 
-export function tickPickups(state, dt) {
+export function tickPickups(state) {
   const h = state.hero;
   for (let i = state.drops.length - 1; i >= 0; i--) {
     const d = state.drops[i];
     if (h.koT <= 0 && dist(h, d) <= pickupRadius(state) + GOLD.r) {
       state.drops.splice(i, 1);
       collect(state, d);
-      continue;
-    }
-    d.t -= dt;
-    if (d.t <= 0) {
-      state.drops.splice(i, 1);
-      emit(state, 'gold_despawn', { x: d.x, y: d.y });
     }
   }
 }

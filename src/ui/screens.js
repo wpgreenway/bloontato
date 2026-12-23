@@ -1,7 +1,7 @@
 // Title, win, defeat (and the between-round screen while the shop is locked; ui/shop.js replaces it after). Rebuilt only when the phase or round changes.
-import { shopOpen } from '../core/store.js?v=my03fgfb';
-import { buildOpen } from '../core/buildings.js?v=my03fgfb';
-import { ICONS } from './icons.js?v=my03fgfb';
+import { shopOpen } from '../core/store.js?v=my05ez10';
+import { buildOpen } from '../core/buildings.js?v=my05ez10';
+import { ICONS } from './icons.js?v=my05ez10';
 
 const ARM_MS = 450;  // ignore taps right after a screen appears under a busy thumb
 
@@ -37,7 +37,7 @@ export function createScreens(rounds, { start, restart }) {
 
   function content(s, best) {
     switch (s.phase) {
-      case 'title': return ['<h1 class="logo">CAPE WATCH</h1><div class="panel intro"><p>Defend the Base. Grab the gold before it fades.</p>' +
+      case 'title': return ['<h1 class="logo">CAPE WATCH</h1><div class="panel intro"><p>Defend the Base. Hold the outposts. Grab the gold.</p>' +
         '<p class="hint">Drag anywhere to fly (or WASD / arrows). You fire on your own.</p>' +
         (best ? `<p class="hint">Best round cleared: ${best}</p>` : '') + '</div>', 'START', start];
       case 'between': return shopOpen(s) || buildOpen(s) ? null

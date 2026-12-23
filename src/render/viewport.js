@@ -1,9 +1,9 @@
 // Canvas sizing: DPR fit, safe areas, and a camera that follows the hero over maps larger than the screen.
-import { ARENA, VIEW } from '../data/config.js?v=my03fgfb';
-import { MAP } from '../data/maps.js?v=my03fgfb';
+import { ARENA, VIEW } from '../data/config.js?v=my05ez10';
+import { MAP } from '../data/maps.js?v=my05ez10';
 
 // Base tab: zoomed out to show much of the map at once; drag to see the rest.
-const BUILD_SCALE = 0.36;
+const BUILD_SCALE = 0.26;
 const PORTRAIT_MIN_VIEW = 480, PORTRAIT_MAX_VIEW = 560, PORTRAIT_HEIGHT_FRAC = 0.7;
 
 export function createViewport(canvas) {

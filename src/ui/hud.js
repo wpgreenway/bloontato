@@ -1,6 +1,6 @@
 // Dirty-checked DOM HUD: reads state, writes only what changed.
-import { BASE } from '../data/config.js?v=my03fgfb';
-import { ICONS } from './icons.js?v=my03fgfb';
+import { BASE } from '../data/config.js?v=my05ez10';
+import { ICONS } from './icons.js?v=my05ez10';
 
 export function createHud(rounds) {
   const $ = id => document.getElementById(id);
@@ -16,7 +16,7 @@ export function createHud(rounds) {
   return {
     update(s) {
       set('show', s.phase === 'combat', v => { el.hud.hidden = !v; });
-      set('round', s.round, v => { text.round.textContent = `Round ${v}/${rounds}`; });
+      set('round', s.sweepT > 0 ? `Grab gold ${Math.ceil(s.sweepT)}s` : `Round ${s.round}/${rounds}`, v => { text.round.textContent = v; });
       set('base', s.base.hp, v => { text.base.textContent = `Base ${v}`; });
       set('baseLow', s.base.hp <= s.base.maxHp * BASE.lowFrac, v => el.base.classList.toggle('low', v));
       const h = s.hero;

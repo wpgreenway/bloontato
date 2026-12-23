@@ -1,4 +1,4 @@
-// Gold spending: towers, barricades and Base upgrades. Their positions live in maps.js. All prices are Gold.
+// Gold spending: towers, outposts and Base upgrades. Their positions live in maps.js. All prices are Gold.
 // `unlock` keys are flags in unlocks.js.
 
 export const PAD_R = 28;
@@ -22,12 +22,12 @@ export const TOWERS = {
     upgrade: { cost: 45, text: 'Bigger · foes +35% dmg', radius: 75, duration: 4.5, amp: 1.35 },
   },
 };
-// Slows never stack: the strongest one on an enemy applies (tar, barricade or the hero's Frost Ring).
+// Slows never stack: the strongest one on an enemy applies (tar or the hero's Frost Ring).
 
-// Lies across a lane and slows ground enemies without stopping them (Wall-Breakers stop and break it).
-// Each enemy wears it as it pushes through: see `barricade` in enemies.js. `repair` is the price from empty.
-// `depth` is the length of lane it slows; `front` is how far its stakes reach from the middle, where a breaker stops.
-export const BARRICADE = { cost: 25, repair: 12, hp: 150, depth: 110, front: 22, unlock: 'barricades' };
+// Stands in a lane. Ground enemies stop to attack it until it falls. Each one still standing when the round
+// ends pays `income` Gold and is restored; a fallen one stays down until rebuilt. `reach` is how far up the
+// lane an enemy notices it (`rangedReach` for Shooters).
+export const OUTPOST = { r: 30, hp: 200, income: 12, rebuild: 15, reach: 90, rangedReach: 190, unlock: 'outposts' };
 
 export const REPAIR = { cost: 20, amount: 60 };
 // costs[i] buys level i+1

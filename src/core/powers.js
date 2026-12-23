@@ -1,11 +1,11 @@
 // The hero's weapons, and the burn, chill and mark they leave behind. All hero attacks are air-to-ground.
-import { ARC, BLASTER, EMBER, EMBER_SHOT, FROST, SHOT } from '../data/powers.js?v=my03fgfb';
-import { fireShot, nearestEnemy } from './combat.js?v=my03fgfb';
-import { emit } from './events.js?v=my03fgfb';
-import { heroDamageMul, mod, owned } from './items.js?v=my03fgfb';
-import { dist } from './movement.js?v=my03fgfb';
-import { hurtEnemy, killEnemy } from './pickups.js?v=my03fgfb';
-import { tarAmp } from './barricades.js?v=my03fgfb';
+import { ARC, BLASTER, EMBER, EMBER_SHOT, FROST, SHOT } from '../data/powers.js?v=my05ez10';
+import { fireShot, nearestEnemy } from './combat.js?v=my05ez10';
+import { emit } from './events.js?v=my05ez10';
+import { heroDamageMul, mod, owned } from './items.js?v=my05ez10';
+import { dist } from './movement.js?v=my05ez10';
+import { hurtEnemy, killEnemy } from './pickups.js?v=my05ez10';
+import { tarAmp } from './slows.js?v=my05ez10';
 
 const FIRE = {
   // Twin Blaster adds a second, weaker bolt at another enemy.

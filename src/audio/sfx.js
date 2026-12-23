@@ -1,8 +1,8 @@
 // Procedural Web Audio synth. Nothing loads from the network. The context is created lazily on the first user gesture,
 // and every call is a silent no-op if audio is blocked or unsupported.
-import { isMuted, setMuted } from '../ui/storage.js?v=my03fgfb';
+import { isMuted, setMuted } from '../ui/storage.js?v=my05ez10';
 
-const GAP = { pew: 0.07, hit: 0.05, die: 0.06, coin: 0.04, fizzle: 0.15, bolt: 0.12, hurt: 0.15, ko: 0.5, revive: 0.5, base: 0.2, clear: 0.6, horn: 0.6, win: 1, lose: 1, dash: 0.1, frost: 0.3, bank: 0.08, boom: 0.12, buy: 0.08, coil: 0.2, bigdie: 0.1, growl: 1, alarm: 2, thump: 0.2, knock: 0.2, crumble: 0.4, pulse: 0.5, splat: 0.2, zap: 0.15, shuffle: 0.1, heal: 0.3 };  // min seconds between repeats
+const GAP = { pew: 0.07, hit: 0.05, die: 0.06, coin: 0.045, bolt: 0.12, hurt: 0.15, ko: 0.5, revive: 0.5, base: 0.2, clear: 0.6, horn: 0.6, win: 1, lose: 1, dash: 0.1, frost: 0.3, bank: 0.08, boom: 0.12, buy: 0.08, coil: 0.2, bigdie: 0.1, growl: 1, alarm: 2, thump: 0.2, knock: 0.2, crumble: 0.4, pulse: 0.5, splat: 0.2, zap: 0.15, shuffle: 0.1, heal: 0.3 };  // min seconds between repeats
 const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
 
 export function createSfx() {
@@ -48,7 +48,6 @@ export function createSfx() {
     hit:    () => noise(0.05, 0.16, 2400, 1.2),
     die:    () => tone('sawtooth', 300, 70, 0.14, 0.12),
     coin:   () => { tone('triangle', 988, 988, 0.07, 0.16); tone('triangle', 1319, 1319, 0.16, 0.16, 0.06); },
-    fizzle: () => tone('sine', 330, 180, 0.12, 0.07),
     bolt:   () => tone('sine', 620, 240, 0.18, 0.18),
     hurt:   () => { noise(0.14, 0.45, 700, 0.8, 'lowpass'); tone('square', 200, 90, 0.14, 0.15); },
     ko:     () => { tone('sawtooth', 440, 55, 0.7, 0.3); noise(0.4, 0.4, 350, 0.7, 'lowpass'); },
@@ -80,11 +79,11 @@ export function createSfx() {
 
   // core event type -> voice
   const CUES = {
-    shot: 'pew', hit: 'hit', enemy_die: 'die', gold_pickup: 'coin', gold_despawn: 'fizzle', bolt_fire: 'bolt',
+    shot: 'pew', hit: 'hit', enemy_die: 'die', gold_pickup: 'coin', bolt_fire: 'bolt',
     hero_hit: 'hurt', hero_ko: 'ko', hero_revive: 'revive', base_hit: 'base', round_start: 'horn',
     round_clear: 'clear', win: 'win', lose: 'lose', dash: 'dash', frost: 'frost', gold_bank: 'bank', buy: 'buy',
     arc: 'zap', ember_burst: 'boom', courier: 'zap', reroll: 'shuffle', base_heal: 'heal',
-    tower_zap: 'coil', mortar_fire: 'thump', mortar_hit: 'boom', barricade_hit: 'knock', barricade_down: 'crumble', tar_fire: 'thump', tar_hit: 'splat', pulse: 'pulse', base_low: 'alarm',
+    tower_zap: 'coil', mortar_fire: 'thump', mortar_hit: 'boom', outpost_hit: 'knock', outpost_down: 'crumble', tar_fire: 'thump', tar_hit: 'splat', pulse: 'pulse', base_low: 'alarm',
   };
   // some events pick a voice by the enemy involved
   const cueFor = e => e.type === 'enemy_die' && e.kind !== 'runner' ? 'bigdie'
